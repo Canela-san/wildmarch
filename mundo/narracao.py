@@ -125,6 +125,7 @@ Skulker
 skulker
 generator
 flashlight
+tin can
 gasoline
 diesel
 electricity

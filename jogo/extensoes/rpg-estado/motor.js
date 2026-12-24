@@ -783,6 +783,7 @@ export function processar(cru, anterior, op) {
     distribuir(e, op.msgUsuario);
     let trocas = {};   // nome de gente do mundo que o modelo não tinha como conhecer: coincidência
     if (op.sabe && op.gente && op.N?.nomes) { const g = op.M?.porId?.[e.regiao]?.gente; const h = semHomonimos(cru, { gente: op.gente, sabe: op.sabe, trocas: op.trocas, usado: op.jaDito, f: g?.f?.length ? g.f : op.N.nomes.f, m: g?.m?.length ? g.m : op.N.nomes.m, sorte: (x) => C.sorteio(`${op.semente || ''}${x}`) }); cru = h.texto; trocas = h.trocas; }
+    cru = C.presa(cru, anterior, op.msgUsuario, op.B);
     const blocos = emBlocos(cru);
     // pergunta fora do personagem: só a resposta; a ficha, a hora e o lugar ficam como estavam
     if (op.B && C.soPergunta(op.msgUsuario)) {
@@ -1270,6 +1271,8 @@ export function processar(cru, anterior, op) {
                     if (!d.leve && !d.fix && !/\(/.test(txt)) txt = `${txt.replace(/[.\s]+$/, '')} (about ${d.dias === 3 ? 'three' : 'five'} days, or until a healer sees it).`;
                 } } }
 
+        // "Skill used: Hard Carapace" ao dar uma pedrada: skill passiva não se usa, a não ser que o golpe tenha caído nela
+        const passiva = topo.match(/^\W*skills? (?:used|activated|triggered)\s*:\s*([A-Z][\w' -]+?)\s*(?:\([^)]*\))?\W*$/i); if (passiva && /passive/.test(tabela[passiva[1].trim()]?.tipo || '') && !/active/.test((tabela[passiva[1].trim()]?.tipo || '').replace(/passive/g, '')) && !/\byour (?:\w+ )?(?:plates?|skin|shell|carapace|hide|forearm|arm|chest|shoulder|ribs|back|side|leg|thigh)\b/i.test(prosa)) return [];
         // atributo só sobe com nível, item ou poção: "STR 5 → 6" por matar um besouro some da tela também
         if (!/equip|item|ring|amulet|weapon|armou?r|title|bless|curse|buff|potion|elixir|enemy|detected|scan|for \d+ (?:min|hour|sec)/i.test(topo)) {
             const ATR = '(?:STR|AGI|DEX|INT|VIT|MAG|LUK|WIS|CON|CHA|all stats|every stat|strength|agility|intelligence|vitality|magic|wisdom|charisma|constitution|dexterity|luck)';
@@ -1651,6 +1654,8 @@ export function processar(cru, anterior, op) {
     if (c.lugar && !c.lugar.includes(',') && e.lugar.includes(',') && !op.viagem && /\b(?:tannery|alley\w*|streets?|square|market|docks?|inn|tavern|shed|gate|wharf|pier|warehouses?|guild\w*|chapel|shop|cellar|rooms?|stables?|smithy|forge|bridge|well|rooftops?|lane|palisade|barracks|jail|cells?)\b/i.test(c.lugar)) {
         const a = e.lugar.split(',')[0].trim(); if (!c.lugar.toLowerCase().includes(a.toLowerCase()) && !C.BRAVO.has(C.terreno(e.lugar, e.terr))) c.lugar = `${a}, ${c.lugar.replace(/^(?:towards?|near|heading (?:to|for)|outside|inside)\s+/i, '').replace(/^The /, 'the ')}`;
     }
+    // "The Silver Grove" depois de "Wildmarch, the Silver Grove": é o mesmo lugar, e o nome completo fica
+    if (c.lugar && !c.lugar.includes(',') && e.lugar.includes(',')) { const nu = (t) => t.trim().toLowerCase().replace(/^the /, ''); if (nu(e.lugar.split(',').slice(1).join(',')) === nu(c.lugar)) c.lugar = e.lugar; }
     // "Greywater docks" depois de "Greywater, docks": a cidade continua sendo a cidade
     if (c.lugar && !c.lugar.includes(',')) { const a = e.lugar.split(',')[0].trim(); const w = c.lugar.split(' ')[0]; if (w !== a && a.length > 5 && !/\s/.test(a) && c.lugar.includes(' ') && w.slice(0, 5) === a.slice(0, 5) && Math.abs(w.length - a.length) < 4 && !prosa.includes(w)) c.lugar = a + c.lugar.slice(w.length); if (a.length > 3 && c.lugar.startsWith(`${a} `) && /^[a-z]|^(?:The|Old|North|South|East|West|Upper|Lower|Market|Docks?|Gate|Square|Harbou?r)\b/.test(c.lugar.slice(a.length + 1))) c.lugar = `${a}, ${c.lugar.slice(a.length + 1)}`; }
     if (c.lugar && e.lugar) {   // "North of the slaver camp, the Wildmarch", "The Wildmarch, north...": a cidade ou a mata vem primeiro e sem artigo
@@ -1710,6 +1715,15 @@ export function processar(cru, anterior, op) {
     if (op.M) {   // região nova, dias de estrada, quem ficou para trás
         const dias = W.depois(e, anterior, op.viagem, op.M, prosa, op.msgUsuario || '');
         if (dias >= 1 && op.viagem && !danoHp && hpExato === null) { e.hp = e.hpMax; e.mp = e.mpMax; }
+    }
+    // quem anda com ele de um lugar para outro é companhia; se ele a deixa num canto da cidade, ela não some do mundo
+    if (cena) {
+        const de = (n, l) => (l || []).some(x => mesmaPessoa(x, n)); const mudou = anterior.lugar && e.lugar !== anterior.lugar;
+        const segue = {}; for (const n of e.com) segue[n] = (anterior.segue?.[n] || 0) + (mudou && de(n, anterior.com) ? 1 : 0); for (const [n, q] of Object.entries(anterior.segue || {})) if (q > 0 && !(n in segue) && Object.keys(segue).length < 10) segue[n] = q;
+        const perdido = (n) => (e.mortos || []).some(x => mesmaPessoa(x.n, n)) || (e.levados || []).some(x => mesmaPessoa(x.n, n));
+        let ficou = (anterior.ficou || []).filter(x => !de(x.n, e.com) && !perdido(x.n) && e.dia - x.d <= 4 && (!x.r || !e.regiao || x.r === e.regiao));
+        for (const n of anterior.com || []) if ((anterior.segue?.[n] || 0) >= 2 && !de(n, e.com) && !perdido(n) && !ficou.some(x => mesmaPessoa(x.n, n))) ficou = [...ficou, { n, l: anterior.lugar, d: anterior.dia, h: anterior.hora, ...(e.regiao ? { r: e.regiao } : {}) }].slice(-3);
+        const segura = Object.fromEntries(Object.entries(segue).filter(([, q]) => q > 0)); if (Object.keys(segura).length) e.segue = segura; else delete e.segue; if (ficou.length && e.hp > 0) e.ficou = ficou; else delete e.ficou;
     }
     acertarFeridas(e);
     for (const f of e.feridas || []) if (f.nova) { if (!f.fix) f.ate = e.dia + (f.d || 1); delete f.nova; delete f.d; }   // conta a partir do dia em que a resposta terminou

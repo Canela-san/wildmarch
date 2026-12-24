@@ -382,6 +382,18 @@ export function parMata(p, nome) {
     return false;
 }
 const GOLPE = 'stab|driv|slash|cut|strik|crush|smash|swing|slam|bring|shoot|throw|hit|kill|finish|plung|thrust|chok|strangl|punch|kick|burn|blast|bur(?:y|ies)|hurl|bash|ram|twist|loos|releas|lung|charg|attack|spit|snap|pin|drown|push|step on|stomp|heav|launch|fling|flung|lob|batter|bludgeon|skewer|impal';
+/** Caça pequena morta só na narração ("The rat twitches once, then goes still"): entra a linha do abate, que vale EXP e skill como outra qualquer. */
+export function presa(cru, e, msg, B) {
+    if (e.luta || e.hp <= 0 || !B?.reMiudo || !/\b(?:hunt|trap|snare|catch|fish|kill|shoot|stalk|prey|rats?|rabbits?|hares?|birds?)\w*\b/i.test(msg || '') || /\[System\][^\n]*\b(?:killed|slain|dead|caught|captured|detected)\b/i.test(cru)) return cru;
+    const ps = cru.split(/\n{2,}/); const FIM = /\b(?:goes|falls|lies|hangs) (?:still|limp|dead)\b|\b(?:is|drops) dead\b|\bdies\b|\bstops (?:moving|kicking|twitching|struggling|breathing)\b/i;
+    for (let i = 0; i < ps.length; i++) {
+        if (/^\W*\[?(?:System|Scene)\b/i.test(ps[i])) continue; const p = ps[i].replace(/["“][^"”]*["”]/g, ' '); const fs = p.split(/(?<=[.!?…])\s+/); const k = fs.findIndex(f => FIM.test(f) && !/\b(?:almost|nearly|as if|like|not|never|before|until)\b[^.!?]{0,20}$/i.test(f.slice(0, f.search(FIM)))); if (k < 0) continue;
+        if (!/\byour?\b/i.test(`${ps.slice(0, i).filter(x => !/^\W*\[?System\b/i.test(x)).at(-1) || ''} ${p}`)) continue;
+        const b = [fs[k], ...fs.slice(0, k).reverse()].map(f => acharMiudo(f, B) || achar(f, B)[0]?.b).find(Boolean); if (!b || b.corpo === 'humano' || b.lv[0] > 2) continue;
+        ps.splice(i + 1, 0, `**[System] ${b.nome} killed.**`); return ps.join('\n\n');
+    }
+    return cru;
+}
 /** Ele lutou nesta resposta? "You drive the knife..." sim; "You watch as Varrick..." não. */
 const MIUDO = /\b(?:small|little|tiny|weak|minor)\w*\b[^.!?\n]{0,24}\b(?:animals?|creatures?|things?|critters?|prey|monsters?|enem(?:y|ys|ies)|beasts?)\b|\b(?:bugs?|insects?|critters?|vermin|mice|mouse|frogs?|birds?|squirrels?|rodents?)\b|\b(?:bichinhos?|insetos?|animais pequenos|ratos?)\b/i;
 export function lutou(prosa, msg) {

@@ -212,6 +212,11 @@ export function notas(e, op) {
 
     if (e.condicoes.includes('Captive')) linhas.push(`You (the player) are a prisoner. ${e.tomado?.length ? `They took: ${e.tomado.join(', ')}. ` : ''}Each reply must change something: what they want from you, a routine, a cost, a crack in the wall or in somebody. Nobody here befriends or recruits you for free. When you are truly free write **[System] Condition removed: Captive.**`);
     for (const x of (e.levados || []).slice(0, 2)) linhas.push(`${x.n} was taken ${e.dia === x.d ? 'today' : `${e.dia - x.d} day(s) ago`} and is ${estadoDeLevado(x, e.dia, N)}. Nobody waits for {{user}}.`);
+    // companheira que ele deixou num canto da cidade: continua existindo, e às vezes aparece
+    if (e.ficou?.length && !brigando && !viagem && !forte) {
+        const pediu = e.ficou.find(x => new RegExp(`\\b${x.n.split(' ')[0]}\\b`, 'i').test(pedido)); const x = pediu || (/\b(?:inn|room|sleep|rest|camp|supper|dinner|evening|night)\b/i.test(`${pedido} ${e.hora || ''}`) ? rnd() < 0.6 : rnd() < 0.2) && e.ficou[0];
+        if (x) linhas.push(`${x.n} travels with {{user}} and was last with him at ${x.l}, ${e.dia === x.d ? `earlier today` : `on day ${x.d}`}. ${x.n.split(' ')[0]} did not vanish: ${pediu ? 'he can find or meet that person now, busy with something of their own' : 'if the scene allows it, that person turns up here or left word, busy with something of their own'}, with an opinion about being left. If they parted for good, respect that.`);
+    }
     // a cabeça dele tem preço nesta cidade: quem anda de cara limpa acaba reconhecido
     const caca = (e.condicoes || []).find(c => /^Wanted in /.test(c) && (op.povoado === c.slice(10) || (e.lugar || '').toLowerCase().includes(c.slice(10).toLowerCase())));
     if (caca && !brigando && !calma && !forte && !viagem && rnd() < 0.55) linhas.push(`{{user}} is wanted in ${caca.slice(10)}: somebody here has seen the paper with his face on it. It shows first in something small (a look held too long, a price that changes, a boy who runs off). If he stays in the open, somebody acts on it before this reply ends.`);
