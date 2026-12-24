@@ -25,7 +25,8 @@ MUNDO = [
  "unique class nobody else can take. Basic classes: Warrior, Rogue, Mage, Cleric, Ranger, Tamer, Alchemist, "
  "Necromancer (outlawed in Lorvane). Advanced classes at Lv 40 (Blademaster, Berserker, Assassin, Shadowdancer, "
  "Archmage, Spellblade, Inquisitor, Beastlord). Legendary classes at Lv 80 (Sword Saint, Archon, Sovereign, "
- "Death Knight). A class adds stat growth and class skills.", 2),
+ "Death Knight). A class adds class skills and extra free points at every level (basic 2, advanced 4, legendary 6, a unique class 1 more). "
+ "Announce it as **[System] Class acquired: NAME.**", 2),
 ("System: skill fusion and skill items",
  ["fusion", "fuse", "fused", "fusing", "skill crystal", "skill crystals", "skill book", "skill books"],
  "[The System - fusion and skill items]\nNatives cannot fuse skills; only a Unique Skill that allows it can. When "

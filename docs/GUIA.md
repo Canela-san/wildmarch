@@ -313,6 +313,10 @@ Uma régua só para gente, monstros e skills (fica em `mundo/poder.py`):
 
 - **Diferença de rank:** cada rank que o inimigo está acima da skill corta o efeito dela pela metade.
 - **Várias defesas:** só a melhor vale inteira; as outras somam 15% do que valem. O total nunca passa de 75%.
+- **Subir de nível:** +30 HP, +25 MP, +2 em cada atributo e pontos livres para gastar: 4 sem classe, 6 com uma classe básica, 8 com uma avançada
+  e 10 com uma lendária. Uma classe única, fora da lista, dá 1 a mais. A classe se escolhe num **Class Altar** (guildas, templos e núcleos de
+  masmorra) a partir do Lv 10, a avançada a partir do Lv 40 e a lendária do Lv 80; o Sistema avisa quando você chega lá. Peça na história:
+  `I put my hand on the Class Altar and see what it offers`.
 - **Subir o rank de uma skill:** cópia do mesmo rank vale 3 pontos e do rank logo abaixo vale 1. Mais fraca que isso não
   ensina nada, então inseto leva uma skill no máximo até o E. Usar a skill contra alguém do rank dela dá 1 ponto, e
   treinar também, uma vez por dia ("I practise throwing my web at a branch"). Copiar

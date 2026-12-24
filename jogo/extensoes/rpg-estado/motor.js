@@ -744,18 +744,28 @@ export function distribuir(estado, msg) {
     return feito;
 }
 
+// Classe (Class Altar, a partir do Lv 10): pontos livres a mais em cada nível. As mesmas classes estão descritas em mundo/lore.py.
+const CLASSES = [[], ['warrior', 'rogue', 'mage', 'cleric', 'ranger', 'tamer', 'alchemist', 'necromancer'], ['blademaster', 'berserker', 'assassin', 'shadowdancer', 'archmage', 'spellblade', 'inquisitor', 'beastlord'], ['sword saint', 'archon', 'sovereign', 'death knight']];
+const grauPorNivel = (lv) => (lv >= 80 ? 3 : lv >= 40 ? 2 : lv >= 10 ? 1 : 0);
+export const SEM_CLASSE = /^\W*(?:none|no class|classless|unknown|unassigned|n\/?a|commoner|civilian|nenhuma|sem classe|\?+|-*)\W*$/i;
+/** Pontos livres que a classe soma a cada nível: básica 2, avançada 4, lendária 6; a que não está na lista é única e dá 1 a mais. O degrau nunca passa do nível dele. */
+export function pontosDaClasse(classe, lv, lvDaClasse) {
+    if (!classe || SEM_CLASSE.test(classe)) return 0; const n = classe.toLowerCase().trim(); const g = CLASSES.findIndex(l => l.includes(n));
+    const degrau = Math.min(g > 0 ? g : grauPorNivel(lvDaClasse || lv) || 1, grauPorNivel(lv)); return degrau ? degrau * 2 + (g > 0 ? 0 : 1) : 0;
+}
 export function subirNiveis(e, auto) {
     const linhas = [];
     let guarda = 0;
     while (e.exp >= precisa(e.lv) && guarda++ < 5) {
         e.exp -= precisa(e.lv); const de = e.lv; e.lv++;
-        e.hpMax += 30; e.mpMax += 25; for (const s of STATS) e[s] += 2; e.pontos += 4;
+        e.hpMax += 30; e.mpMax += 25; for (const s of STATS) e[s] += 2; const daClasse = auto ? 0 : pontosDaClasse(e.classe, e.lv, e.classeLv), livres = 4 + daClasse; e.pontos += livres;
         e.hp = e.hpMax; e.mp = e.mpMax;
         if (auto) {   // só usado para reconstruir o começo do chat, com a distribuição que já tinha acontecido
             const gasto = Object.entries(auto).map(([s, n]) => { e[s] += n; e.pontos -= n; return `${s} +${n}`; });
             linhas.push(`LEVEL UP! Lv ${de} → Lv ${e.lv}. HP +30, MP +25, every stat +2, and 4 points spent: ${gasto.join(', ')}.`); continue;
         }
-        linhas.push(`LEVEL UP! Lv ${de} → Lv ${e.lv}. HP +30, MP +25, every stat +2 and 4 free points to spend (${e.pontos} unspent).`);
+        linhas.push(`LEVEL UP! Lv ${de} → Lv ${e.lv}. HP +30, MP +25, every stat +2 and ${livres} free points to spend (${daClasse ? `${e.classe} +${daClasse}; ` : ''}${e.pontos} unspent).`);
+        if ([10, 40, 80].includes(e.lv)) linhas.push(`Class Altar: ${e.lv === 10 ? 'at Lv 10 you can choose a class' : `at Lv ${e.lv} you can take ${e.lv === 40 ? 'an advanced' : 'a legendary'} class`} (guild halls, temples, dungeon cores). A class gives more free points at every level.`);
     }
     if (e.exp >= precisa(e.lv)) e.exp = precisa(e.lv) - 1;   // no máximo 5 níveis numa resposta: a sobra não fica acumulada
     return linhas;
@@ -943,7 +953,7 @@ export function processar(cru, anterior, op) {
                 cura[cr[1]] += n; saida.push(sys(cr[2] ? `${cr[1]} +${n}.` : b.linhas[0])); continue;
             }
             const ent = b.linhas[0].match(/^(.+) has joined the party\.$/); if (ent) { entraram.push(ent[1]); saida.push(sys(b.linhas[0])); continue; }
-            const cl = b.linhas[0].match(/^Class acquired: (.+)\.$/); if (cl) { e.classe = cl[1]; saida.push(sys(b.linhas[0])); continue; }
+            const cl = b.linhas[0].match(/^Class acquired: (.+)\.$/); if (cl) { if (chaveNome(e.classe) !== chaveNome(cl[1])) e.classeLv = Math.max(10, e.lv); e.classe = cl[1]; const p = pontosDaClasse(e.classe, Math.max(10, e.lv), e.classeLv); saida.push(sys(`${b.linhas[0]}${p ? ` ${4 + p} free points at every level${e.lv < 10 ? ', from Lv 10 on' : ''}.` : ''}`)); continue; }
             const foi = b.linhas[0].match(/^(.+) has left the party\.$/); if (foi) { foramEmbora.push(foi[1]); saida.push(sys(b.linhas[0])); continue; }
             if (/\bpermanent/i.test(b.linhas[0])) {   // o que se perde de vez sai da ficha, no máximo três pontos por vez
                 const DE = { strength: 'STR', agility: 'AGI', intelligence: 'INT', vitality: 'VIT', magic: 'MAG' }; let tirou = false;
