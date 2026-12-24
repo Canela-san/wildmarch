@@ -1218,6 +1218,8 @@ export function processar(cru, anterior, op) {
             return [sys(`${comp.bolsa ? 'Item bought' : 'Paid'}: ${comp.nome}.${comp.preco ? ` -${dinheiro(comp.preco)}.` : ''}`)];
         }
         // "+2 silver." no meio de uma conversa em que ninguém falou de moeda: o modelo gosta de fechar a cena com um prêmio
+        // "+2 silver (stolen from the bleeding man's pouch)": só se a história mostra a mão dele na bolsa
+        if (m0 && /^\W*\+\s*\d+\s*(?:gold|silver|copper)\s*\([^)]*\b(?:stolen|found|looted|picked|taken|pickpocket\w*)\b[^)]*\)\W*$/i.test(topo) && !/\byou(?:r)?\b[^.!?]{0,80}\b(?:tak|grab|snatch|pocket|lift|scoop|cut|rifl|search|pull|slip|palm|pick|find|steal|loot|clos)\w*\b[^.!?]{0,80}\b(?:coins?|pouch|purse|silver|copper|gold|money)\b/i.test(prosa.replace(/["“][^"”]*["”]/g, ' '))) return [];
         if (m0 && /^\W*\+\s*\d+\s*(?:gold|silver|copper)\W*$/i.test(topo) && !/\b(?:coins?|silver|gold|copper|pouch|purse|pay(?:s|ment|ing)?|paid|rewards?|bounty|sells?|sold|loot\w*|pockets?|wages?|tips?|share|earn\w*|w[io]ns?|winnings|bet|wager|clinks?|money|debt|half|fee)\b/i.test([...saida.filter(l => l.trim() && !/^\*\*\[System\]|^@/.test(l)).slice(-2)].join(' ')) && prosa.length > 1500 && !/\[System\][^\n]*\b(?:Quest|Reward|Bounty|sold|Loot)\b/i.test(saida.join('\n'))) return [];
         // --- itens e dinheiro
         const it = topo.match(/^(?:New )?(?:Items?|Loot|Equipment)\s*(?:obtained|acquired|gained|received|found|looted|added)?\s*[:\-–]\s*(.+)$/i) || topo.match(/^(?:Obtained|Looted|Found|Received)\s*[:\-–]\s*(.+)$/i);
@@ -1645,6 +1647,10 @@ export function processar(cru, anterior, op) {
     }
     e.hp = Math.min(e.hpMax, Math.round(e.hp)); e.mp = Math.max(0, Math.min(e.mpMax, Math.round(e.mp)));
     
+    // "Towards the Tannery", sem a cidade: ele não saiu dela
+    if (c.lugar && !c.lugar.includes(',') && e.lugar.includes(',') && !op.viagem && /\b(?:tannery|alley\w*|streets?|square|market|docks?|inn|tavern|shed|gate|wharf|pier|warehouses?|guild\w*|chapel|shop|cellar|rooms?|stables?|smithy|forge|bridge|well|rooftops?|lane|palisade|barracks|jail|cells?)\b/i.test(c.lugar)) {
+        const a = e.lugar.split(',')[0].trim(); if (!c.lugar.toLowerCase().includes(a.toLowerCase()) && !C.BRAVO.has(C.terreno(e.lugar, e.terr))) c.lugar = `${a}, ${c.lugar.replace(/^(?:towards?|near|heading (?:to|for)|outside|inside)\s+/i, '').replace(/^The /, 'the ')}`;
+    }
     // "Greywater docks" depois de "Greywater, docks": a cidade continua sendo a cidade
     if (c.lugar && !c.lugar.includes(',')) { const a = e.lugar.split(',')[0].trim(); const w = c.lugar.split(' ')[0]; if (w !== a && a.length > 5 && !/\s/.test(a) && c.lugar.includes(' ') && w.slice(0, 5) === a.slice(0, 5) && Math.abs(w.length - a.length) < 4 && !prosa.includes(w)) c.lugar = a + c.lugar.slice(w.length); if (a.length > 3 && c.lugar.startsWith(`${a} `) && /^[a-z]|^(?:The|Old|North|South|East|West|Upper|Lower|Market|Docks?|Gate|Square|Harbou?r)\b/.test(c.lugar.slice(a.length + 1))) c.lugar = `${a}, ${c.lugar.slice(a.length + 1)}`; }
     if (c.lugar && e.lugar) {   // "North of the slaver camp, the Wildmarch", "The Wildmarch, north...": a cidade ou a mata vem primeiro e sem artigo
