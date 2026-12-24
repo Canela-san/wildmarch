@@ -1,0 +1,11 @@
+{
+    "display_name": "RPG: respostas em segundo plano",
+    "loading_order": 1,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "",
+    "author": "local",
+    "version": "1.0.0",
+    "auto_update": false
+}

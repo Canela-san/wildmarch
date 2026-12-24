@@ -1,0 +1,253 @@
+# Tabela das skills: o que cada uma faz em cada rank. É a fonte única dos números do jogo:
+#   gerar_estado.py -> extensão rpg-estado (o código escreve o efeito certo na ficha, nas janelas e na nota do inimigo)
+# Para criar uma skill: acrescente uma linha com sk("Nome", "tipo", "o que é", F="...", E="...", ...).
+# Só escreva os ranks em que algo muda; os outros herdam o anterior. O S+ usa "SS=" (o Python não aceita S+ como nome).
+# {p} vira a porcentagem do rank e {d} o multiplicador de dano (os valores ficam em poder.py).
+# Tipo com a palavra "defense" e {p}% no texto entra na conta de redução de dano.
+from poder import RANKS, PCT, DANO
+SKILLS = {}
+
+
+# ef="poison paralysis": os efeitos que ela põe no inimigo (efeitos.js), quando o nome não basta para saber. faz="veneno" ou "teia": skill que cria e
+# aprende: guarda os tipos do que foi fundido nela e absorve os novos que ele roubar depois.
+def sk(nome, tipo, base, uso="", funde="", ef="", faz="", **ranks):
+    ranks = {("S+" if r == "SS" else r): t for r, t in ranks.items()}
+    SKILLS[nome] = {"tipo": tipo, "base": base, "uso": uso, "funde": funde, "ranks": ranks, **({"ef": ef.split()} if ef else {}), **({"faz": faz} if faz else {})}
+
+
+sk("Hard Carapace", "passive, defense", "takes {p}% less physical damage; skin hardens like beetle shell under a blow",
+   D="insect bites and small cuts do nothing", B="'Shell Up': 3 seconds braced and still, double protection (never above 75%), 25 MP", S="spikes throw back 10% of melee damage",
+   uso="body-check, shield someone, punch without breaking your hand", funde="Thick Hide -> Iron Skin")
+sk("Horn Charge", "active, attack", "a head-down rush that rams for {d}x a normal blow; needs a 3 m run-up, can be dodged; 10 MP",
+   D="knocks small foes down", C="run-up of only 1 m, 8 MP", B="breaks shields and doors", S="a shockwave hits everyone in the line, 5 MP",
+   uso="open a fight, break a door, push someone off a ledge", funde="Leap -> Meteor Ram")
+sk("Bioluminescence", "active, utility", "skin, palms or eyes glow as long as wanted (3 MP a minute)",
+   F="candle light, 1 m; draws moths and curious night creatures",
+   E="torchlight, 3 m, green, gold or blue; 'Flash': dazzles anything within 2 m for 1 second (5 MP); a small floating light 1 m away",
+   D="lamp light, 6 m; Flash dazzles within 4 m for 2 seconds; floating decoy lights up to 5 m away",
+   C="lights a whole room, 10 m; Flash blinds within 5 m for 3 seconds; decoys up to 20 m away",
+   B="daylight in 20 m; 'Flashbang': blinds and stuns everyone within 8 m for 3 seconds (15 MP); the light burns spirits and undead a little",
+   A="40 m; moving patterns of light hypnotize animals and weak minds", S="a miniature sun for a minute: burns undead, blinds anyone looking within 30 m (40 MP)",
+   uso="lantern, lure, signal, distraction, ruin someone's night vision", funde="Light Lure -> Siren Light")
+sk("Mandible Bite", "active, attack", "hands or jaws clamp with insect force for {d}x damage to anything held",
+   F="cracks nuts", E="snaps branches", D="breaks small bones", C="holds a sword blade", B="crushes armor plates", A="crushes stone", S="bends steel bars",
+   uso="cut rope, hold a weapon, never drop anything")
+sk("Formic Acid", "active, attack", "coats the hands with burning acid, {d}x damage spread over a few seconds; 5 MP",
+   F="eats cloth", E="lasts 5 seconds", D="eats leather and rope; can be spat 3 m", C="slowly eats iron", B="a 6 m cone; blinds if it hits the eyes",
+   A="dissolves locks in seconds", S="a pool of acid that melts steel", uso="open a lock, ruin armor, erase tracks")
+sk("Swarm Tactics", "passive, support", "hits {p}% harder against a target an ally is also fighting", C="feels where nearby allies are", uso="fight beside a partner")
+sk("Carry Strength", "passive, utility", "lifts and carries far more than he should (no extra damage)",
+   F="10% more", E="25% more", D="half as much again", C="twice as much", B="three times", A="five times", S="ten times, an ox cart", uso="carry loot or a wounded friend")
+sk("Leap", "active, movement", "a burst jump; 3 MP", F="1.5 m", E="2 m", D="3 m, over a man's head", C="5 m", B="8 m, onto rooftops", A="12 m",
+   S="20 m, and the landing hurts what is under it", uso="cross gaps, attack from above, escape")
+sk("Web Shot", "active, control", "shoots silk from the hands; 5 MP", F="a sticky 3 m string that holds a small animal", E="5 m, glues a foot to the ground; or dry thread, too thin to see, for a trip line",
+   D="a sticky net 2 m wide that holds a man for 3 seconds; or an 8 m line that takes his weight: he swings from branch to branch", C="he chooses the silk: sticky, iron wire as thin as a hair that cuts, fireproof, or soft cloth; 15 m lines",
+   B="holds an ogre for 5 seconds; swings between towers without touching the ground", A="weaves walls, bridges and armor", S="silk as strong as steel cable, by the hundred meters",
+   uso="trap, rope, trip line, swing, steal things from afar", funde="Silk Weaving -> Silk Maker; any venom -> Venom Silk")
+sk("Poison Bite", "active, attack", "bites or scratches carry venom; 5 MP", F="nausea, target 5% weaker for a minute", E="target 10% weaker for 3 minutes",
+   D="also burns over time; works through a weapon", C="target 20% weaker and slowed", B="30% weaker, 30% chance to paralyze", A="kills a man without an antidote",
+   S="kills most creatures of rank B or lower within minutes", uso="coat a blade, hunt big prey patiently", funde="Venom Bite -> Toxic Fang; two or more other venoms -> Poison Maker")
+sk("Venom Bite", "active, attack", "nerve venom with a {p}% chance to paralyze; 5 MP", F="2 seconds", D="5 seconds", B="15 seconds", S="30 seconds", funde="Poison Bite -> Toxic Fang; two or more other venoms -> Poison Maker", ef="paralysis")
+sk("Wall Crawl", "passive, movement", "climbs sheer surfaces", F="bark and rough stone, slowly", E="at walking speed", D="smooth walls", C="ceilings", B="glass and ice",
+   A="runs on walls", S="can sleep upside down", uso="ambush from above, enter by a window")
+sk("Sting", "active, attack", "a piercing jab that ignores {p}% of armor; 4 MP", C="leaves a welt that slows the limb")
+sk("Thick Hide", "passive, defense", "takes {p}% less blunt damage and resists cold (does not add to Hard Carapace unless fused)", funde="Hard Carapace -> Iron Skin")
+sk("Iron Skin", "passive, defense", "takes {p}% less damage from blades and blows", D="cannot be cut by plain knives", B="arrows bounce off")
+sk("Charge", "active, attack", "a full-body charge for {d}x damage; 8 MP", D="knocks men down", B="tramples small enemies in the way")
+sk("Light Lure", "active, utility", "a floating light that draws the will; 5 MP", F="animals follow it", D="people walk toward it, curious", B="weak minds follow it into traps",
+   S="whole crowds follow", funde="Bioluminescence -> Siren Light")
+sk("Spirit Body", "passive, defense", "{p}% chance that a physical attack passes through; magic hits normally", B="walks through thin walls for 1 second, 20 MP")
+sk("Keen Nose", "passive, sense", "tracks by smell", F="blood at 10 m", D="a day-old trail", B="the smell of fear: tells lies", S="across a city, a week later")
+sk("Pack Tactics", "passive, support", "hits {p}% harder beside an ally on the same target", C="allies feel where he will move")
+sk("Night Vision", "passive, sense", "sees in the dark", F="moonlight is enough", D="starlight is enough", B="total darkness, 20 m", S="in color, even through magic darkness")
+sk("Sneak", "active, stealth", "{p}% chance that an alert guard misses him; double if distracted", C="no sound on gravel or dry leaves")
+sk("Silent Step", "passive, stealth", "footsteps make no sound", F="on soft ground", D="running indoors", B="in armor", S="sprinting on dry leaves")
+sk("Dirty Fighting", "active, attack", "a mean trick (sand, thumb, knee) for {d}x damage on a surprised enemy", D="leaves them blinking or limping for 3 seconds")
+sk("Dig", "active, utility", "digs with bare hands", F="soft earth", D="packed clay", B="stone, a tunnel in an hour", S="rock like water")
+sk("Acid Body", "passive, defense", "what touches the body corrodes", F="cloth", D="blades lose their edge", B="burns bare-handed attackers", S="melts steel")
+sk("Regeneration", "passive, recovery", "wounds close by themselves; fire and acid heal at half speed", F="1% HP a minute", E="2% HP a minute", D="3% HP a minute",
+   C="5% HP a minute", B="8% HP a minute, regrows teeth and nails", A="12% HP a minute, regrows fingers", S="20% HP a minute, regrows a limb in a day")
+sk("Brute Force", "passive, attack", "melee hits {p}% harder", D="breaks doors", B="lifts a horse")
+sk("Crushing Blow", "active, attack", "an overhead blow for {d}x damage; 8 MP", D="cracks shields", B="cracks stone")
+sk("Iron Grip", "passive, control", "what he grabs stays grabbed; {p}% harder to break free", C="can crush what he holds")
+sk("Paralyzing Touch", "active, control", "a touch that locks muscles; 10 MP", F="1 second", D="3 seconds", B="6 seconds", S="15 seconds")
+sk("Disease Bite", "active, attack", "wounds that fester; 5 MP", F="a day of fever", D="10% weaker for three days", B="spreads to others", S="a plague")
+sk("Bone Body", "passive, defense", "takes {p}% less piercing damage")
+sk("Command Dead", "active, summon", "commands undead nearby", F="one skeleton", D="five", B="twenty", S="an army")
+sk("Net Throw", "active, control", "throws nets perfectly", F="one man, 2 seconds", D="two men, 4 seconds", B="three men, 6 seconds", S="five men, 10 seconds")
+sk("Trap Making", "active, utility", "builds traps fast", F="a snare in ten minutes", D="a spiked pit in an hour", B="hidden collapsing tunnels", S="fools trap-sensing skills")
+sk("War Cry", "active, support", "a roar: allies hit {p}% harder for 30 seconds; 10 MP", C="weak enemies may run")
+sk("Terrifying Roar", "active, control", "{p}% chance to freeze weaker enemies for 2 seconds; 10 MP", S="weak creatures simply flee")
+sk("Maul", "active, attack", "a heavy swipe for {d}x damage; 6 MP", D="causes bleeding")
+sk("Shock", "active, attack", "an electric touch for {d}x damage; 6 MP", D="stuns for 1 second", B="jumps to a second target")
+sk("Keen Eyes", "passive, sense", "sharp sight", F="reads a sign at 100 m", D="spots hidden enemies", B="sees weak points in armor", S="sees the wind and the path of arrows")
+sk("Flight", "active, movement", "flies", F="glides down from heights", D="short hops of 10 m", B="minutes at a time", S="hours, as fast as a galloping horse")
+sk("Spawn Larva", "active, summon", "makes larvae that fight for him", F="one a day (Lv 1)", D="three", B="ten, and they grow into beetles", S="a swarm")
+sk("Tracking", "active, sense", "reads tracks", F="fresh prints in mud", E="a trail a few hours old", D="a day-old trail, and how many passed", C="three days old", B="over stone", A="a week old, in rain", S="any trail at all")
+sk("Quick Shot", "active, attack", "a fast arrow for {d}x damage; 5 MP", D="two arrows at once", B="four arrows at once")
+sk("Camouflage", "active, stealth", "{p}% chance to go unseen while standing still in the wild; double in thick cover")
+sk("Light Step", "passive, movement", "walks without leaving clear tracks and {p}% faster")
+
+# ---- skills de monstros e pessoas do bestiário (bestiario.py)
+sk("Swim", "passive, movement", "swims like a water creature", F="holds breath 2 minutes", D="10 minutes, fast as a horse trots", B="breathes water", S="the deep sea does not crush him")
+sk("Scale Armor", "passive, defense", "scales under the skin take {p}% less damage from blades and claws", C="shrugs off fire for a few seconds")
+sk("Hard Shell", "passive, defense", "takes {p}% less physical damage while standing his ground", C="holds a doorway alone")
+sk("Grasping Hands", "active, control", "grabs from water, mud or shadow; {p}% harder to shake off; 4 MP", C="pulls a horse down")
+sk("Poison Tail", "active, attack", "a venomous whip strike for {d}x damage; 6 MP", E="nausea", C="numbs the limb it hits", A="kills without an antidote")
+sk("Blood Drain", "active, attack", "drinks blood through a bite for {d}x damage and heals half of it; 8 MP", D="the bitten feel no pain", B="dulls the will of the bitten", S="drains at a touch")
+sk("Mist Form", "active, defense", "becomes mist for a few breaths; 20 MP", F="only a hand", D="2 seconds", B="10 seconds, passes under doors", S="a minute; can drift on the wind")
+sk("Charm", "active, control", "makes people want to agree; {p}% chance to turn a suspicious person friendly; 10 MP", D="holds for an hour", B="a day", S="until it is broken on purpose")
+sk("Petrifying Gaze", "active, control", "flesh stiffens under his stare; 15 MP", F="fingers go numb", D="a leg locks for 5 seconds", B="turns a held man to stone in a minute", S="at a glance")
+sk("Hex of Fear", "active, control", "{p}% chance to make a weaker mind run or freeze for 3 seconds; 8 MP", C="a whole group")
+sk("Fire Bolt", "active, attack", "a bolt of fire for {d}x damage; 6 MP", D="sets dry things alight", B="bursts on impact", S="melts armor")
+sk("Bone Ward", "active, defense", "a shell of bone splinters takes {p}% less damage for ten seconds; 10 MP")
+sk("Shadow Bolt", "active, attack", "a cold dark bolt for {d}x damage; 7 MP", C="the wound goes numb")
+sk("Glamour", "active, illusion", "changes how something looks; 10 MP", F="a small object", D="a face, seen in passing", B="a whole person, for an hour", S="a building")
+sk("Shield Wall", "active, defense", "braced behind a shield takes {p}% less damage; {p}% for allies beside him too; 5 MP")
+sk("Bloodlust", "passive, attack", "hits {p}% harder once blood is spilled, and finds it hard to stop", B="no pain until the fight ends")
+sk("Ambush", "active, stealth", "the first blow from hiding does {d}x damage; 5 MP", C="the victim cannot cry out")
+sk("Mounted Charge", "active, attack", "a rider's charge for {d}x damage; 8 MP", C="breaks a shield line")
+sk("Poisoned Darts", "active, attack", "blowpipe darts; 3 MP", F="a dead arm for a minute", D="sleep in three breaths", B="stops a horse")
+sk("Tetanus Edge", "passive, attack", "his cuts fester", F="a day of fever", D="jaw and limbs lock after an hour", B="only magic cures it")
+sk("Command", "active, support", "his orders carry: followers hit {p}% harder and do not run", C="heard across a battlefield")
+sk("Root Grasp", "active, control", "roots seize ankles; 8 MP", F="a stumble", D="holds a man 3 seconds", B="holds ten men", S="a whole grove obeys")
+sk("Strangling Branches", "active, attack", "vines or branches crush for {d}x damage; 10 MP", C="holds three victims at once")
+sk("Sap Drain", "active, recovery", "heals himself with the life of what he holds; {p}% of the damage done")
+sk("Seed of Thorns", "active, attack", "a thorn that sprouts inside the wound for {d}x damage over a minute; 9 MP")
+sk("Moonlight Lance", "active, attack", "a lance of cold light for {d}x damage; 12 MP", B="passes through armor")
+sk("Forest Ward", "active, defense", "the wild itself shields him: {p}% less damage while standing on living ground; 12 MP")
+sk("Ember Skin", "passive, defense", "skin like banked coals: {p}% less damage from blades, and fire does nothing", C="burns whoever grapples him")
+sk("Burning Fist", "active, attack", "a fist wrapped in flame for {d}x damage; 7 MP", D="sets clothes alight")
+sk("Fire Breath", "active, attack", "a cone of flame for {d}x damage; 15 MP", F="2 m", D="5 m", B="15 m", S="a street")
+sk("Iron Carapace", "passive, defense", "takes {p}% less physical damage; heavy, a little slower", B="breaks cheap blades")
+sk("Hive Command", "active, support", "insects nearby obey", F="a dozen ants", D="a hill", B="a swarm that darkens the sky", S="every insect in a valley")
+sk("Royal Jelly", "active, recovery", "makes a sweet jelly that closes wounds; once a day", F="heals a cut", D="a quarter of a man's HP", B="half", S="almost anything short of death")
+sk("Web Prison", "active, control", "wraps prey in silk; 10 MP", F="a dog", D="a man, until cut out", B="a horse and rider", S="a house")
+sk("Bog Breath", "active, control", "a belch of marsh gas; 6 MP", F="eyes water", D="people within 4 m retch", B="unconscious in ten breaths")
+sk("Stone Skin", "passive, defense", "takes {p}% less damage from blades, but bells and hammers hurt", C="can pass for a statue")
+sk("Shriek", "active, control", "a scream that breaks concentration; 6 MP", F="ears ring", D="{p}% chance to stagger everyone near", B="shatters glass, stuns 2 seconds")
+sk("Life Sense", "passive, sense", "feels living things nearby", F="5 m", D="20 m, through walls", B="100 m, and how badly they are hurt", S="a whole town")
+sk("Frost Touch", "active, attack", "cold that bites for {d}x damage; 6 MP", D="slows the limb", B="freezes a pond")
+sk("Phase Step", "active, movement", "is suddenly a little to the left; 10 MP", F="half a step", D="3 m", B="10 m, through a wall", S="as far as he can see")
+sk("Mimicry", "active, utility", "copies sounds and voices", F="animal calls", D="a voice he has heard", B="a voice and a face, in poor light", S="a person, perfectly")
+sk("Devour", "active, recovery", "eating what he killed heals him; {p}% of his HP, slowly", C="raw meat cannot sicken him")
+sk("Thunderclap", "active, attack", "a clap that hits everyone close for {d}x damage; 12 MP", D="deafens", B="knocks men off their feet")
+sk("Gust", "active, control", "a push of wind; 5 MP", F="blows out torches", D="turns arrows", B="throws a man 5 m")
+sk("Arcane Bolt", "active, attack", "raw magic for {d}x damage; 6 MP", C="curves around cover")
+sk("Heal", "active, recovery", "closes wounds by touch; 10 MP", F="stops bleeding", E="10% of HP", D="20% of HP, sets bones", C="35% of HP", B="half of HP, cures poison", A="regrows a hand in a day", S="pulls back the dying")
+sk("Smite", "active, attack", "a blow of light for {d}x damage, twice that on undead and demons; 10 MP")
+sk("Swordsmanship", "passive, attack", "sword blows hit {p}% harder and rarely miss", D="can parry arrows now and then", B="cuts what steel should not cut")
+sk("Archery", "passive, attack", "arrows hit {p}% harder", E="80 m", C="200 m, in wind", A="in the dark, by sound")
+sk("Spear", "passive, attack", "spear thrusts hit {p}% harder and keep foes at a distance", C="holds off three at once")
+sk("Dual Daggers", "passive, attack", "two quick cuts instead of one, each {p}% stronger than a plain stab", C="cannot be disarmed by force")
+sk("Pickpocket", "active, stealth", "{p}% better odds of lifting a purse unnoticed; double in a crowd", C="takes rings off fingers")
+sk("Lockpick", "active, utility", "opens locks", F="a chest, in ten minutes", D="a house door in one", B="a vault", S="sealed magic")
+sk("Appraisal", "active, sense", "reads status windows", F="level only", E="level and class", D="also skills of rank D and lower", B="everything except Unique Skills", S="everything")
+sk("Holy Chains", "active, control", "chains of light bind; 15 MP", D="one man, 5 seconds", B="five men; burns demons", S="binds spirits")
+sk("Death Curse", "active, attack", "marks a victim who weakens {p}% until dawn; 20 MP", B="passes to whoever touches the body")
+sk("Slime Split", "passive, defense", "a wound that does not kill leaves half of him somewhere else", F="loses only a little blood", D="can slip out of ropes", B="a decoy body for a minute")
+sk("Hibernate", "passive, recovery", "sleeps like the dead to heal", F="double healing asleep", D="needs no food for a week", B="seems dead to any healer")
+
+# ---- skills dos bichos que só vivem em uma região (regioes/*.py)
+sk("Water Breath", "passive, movement", "breathes water as well as air", F="for ten breaths", E="10 minutes", D="an hour", C="as long as he likes", B="hears through water for a mile", S="the deep does not crush him",
+   uso="cross a harbor unseen, hide under a pier, visit the drowned", funde="Swim -> Tideborn")
+sk("Line Cutter", "active, attack", "a pinch that cuts for {d}x damage and goes through whatever is stretched tight; 4 MP", F="string", E="wet rope", D="tarred cable, bowstrings", C="chain, link by link", B="a mast stay, a bridge rope", S="anything under tension",
+   uso="cut a noose, a bowstring, a purse, a ship loose at night")
+sk("Salt Touch", "active, control", "what he touches dries; 9 MP", F="lips and paper", E="a wet cloak; a wound burns and closes", D="a limb stiffens for 10 seconds", C="grows a crust that holds a door shut", B="a held man turns to salt over a minute", S="at a touch",
+   uso="preserve meat, close a wound the hard way, spoil a well, stop a leak")
+sk("Undertow", "active, control", "drags at the legs of anyone standing in water; 6 MP", F="a stumble", D="off his feet, within 5 m", B="ten men, within 20 m", S="a harbor empties for a breath",
+   uso="win a fight in the shallows, pull something up from the bottom", funde="Grasping Hands -> Drowning Hold")
+sk("Ink Memory", "passive, utility", "what he reads stays", F="one page, for a day", E="a page for good, in the exact hand", D="a book; can write in a hand he has read", C="knows a forgery on sight", B="a library", S="reads what was scraped off",
+   uso="copy a contract, forge a letter, carry a map in his head")
+sk("Echo Call", "active, illusion", "his voice comes from somewhere else; 3 MP", F="5 m to one side", E="behind a chosen man", D="from three places", B="across a valley, or only into one ear", S="a crowd",
+   uso="draw a guard away, talk through a wall, frighten someone honestly", funde="Mimicry -> Chorus")
+# sons: a Clicker veio de uma criatura que a história inventou (24/12); as três últimas são o que sai de fundir skills de som
+sk("Clicker", "active, sense", "clicks, hums and buzzes made in the throat: the echo shows what is around him, the right call draws or turns whatever hunts by ear, and a full burst (8 MP) stuns it; 3 MP",
+   F="feels walls and bodies within 5 m in the dark; a burst makes a sound-hunter lose him for 2 seconds; other ears hear it too", E="15 m; copies the clicks and buzzes of beasts he has heard, to lure one or send it away; a burst staggers sound-hunters within 5 m for 2 seconds",
+   D="30 m, and what is hollow; a low hum covers his own steps and breath; a burst stuns sound-hunters within 8 m for 3 seconds and leaves men's ears ringing", C="through walls: how many and how tall; a burst can go to one target only, 15 m away, unheard by the rest",
+   B="60 m; finds the note that cracks glass, ice and thin bone; a burst drops sound-hunters within 15 m for 5 seconds", A="a whole valley, as clear as daylight; one hum turns a swarm or a pack", S="the note that breaks stone, or silence wherever he wants it",
+   uso="see in the dark, answer their signals, call one away from the pack, stun the ones that hunt by ear", funde="Echo Call -> Resonance; Mimicry -> Chorus; Terrifying Roar or Shriek -> Shatterscream")
+sk("Resonance", "active, control", "his sound starts from any point he can see and shakes what it touches; 8 MP", F="one point within 10 m: a hum behind an enemy, and what hunts by ear strikes there instead of at him",
+   E="two points; where the sounds meet, sound-hunters are stunned for 2 seconds", D="20 m; loosens teeth, nails and grips", C="three points: a cage of noise that sound-hunters do not cross", B="shakes a door off its hinges, a rider off a horse", A="50 m; a bridge, a wall, given a minute", S="a hill hums back",
+   uso="fight from where he is not, herd the blind, break what is brittle", funde="Shatterscream -> Dead Note")
+sk("Chorus", "active, illusion", "speaks in voices he has heard, each from its own place; 6 MP", F="two voices, 5 m away, a few words", E="three voices, 15 m; an alert man may still notice", D="a whole conversation behind a door", C="a crowd, a patrol, a pack on the hunt",
+   B="one voice that only its owner's friend can hear", A="across a valley, for an hour", S="nobody can tell which voice is his", uso="split a group, empty a guard post, answer a lure with a lure", funde="Resonance -> Many Mouths")
+sk("Shatterscream", "active, attack", "a scream in a cone in front of him that hits for {d}x a normal blow, double on anything that hunts by ear; 12 MP; everyone in earshot knows", F="3 m", E="5 m; staggers", D="8 m; glass and pottery burst", C="10 m; ears bleed, spells and songs are cut off", B="15 m; breaks bone and shields",
+   A="25 m; brings down a ceiling", S="40 m; an army drops its weapons to cover its ears", uso="silence a singer, break a swarm, open a fight against the blind", funde="Resonance -> Dead Note")
+sk("Wet Step", "passive, movement", "moves through mud and shallow water without a sound", F="ankle deep, walking", E="knee deep, walking", D="running; mud does not hold him", C="leaves no print on a wet bank", B="stands on deep mud", S="runs on still water", uso="follow a river unseen, cross a bog, ambush from the bank")
+sk("Door Sense", "passive, sense", "feels ways through", F="knows a hidden door is near", E="knows on which wall", D="feels what a door was last used for", C="a maze has a direction", B="closes or opens a door he has walked through, from afar", S="walks in here, and out there, once a day",
+   uso="secret rooms, dungeons, never being lost, knowing when to leave")
+sk("Pain Ward", "passive, recovery", "pain stays outside: {p}% chance that a wound does not stop him from acting; the wound is still there", C="does not cry out", A="walks on a broken leg",
+   uso="keep fighting, keep a secret under questioning, frighten the person asking")
+sk("Heat Drink", "active, recovery", "drinks warmth through the skin; 4 MP", F="puts out a candle", E="a campfire, for 5% of his HP", D="numbs the hand that holds him; 10% of HP", B="snuffs a burning room", S="a volcano notices",
+   uso="walk through fire, cool a fever, freeze a lock, ruin a forge", funde="Ember Skin -> Hearthheart")
+sk("Pollen Dream", "active, control", "a breath of grey dust; 6 MP", F="yawning", E="{p}% chance that a calm person sleeps for a minute", D="a room dozes off", C="chooses what they dream", B="they answer questions in their sleep", S="a village",
+   uso="slip past guards, comfort the dying, ask a sleeping man where the key is")
+sk("Thorn Skin", "passive, defense", "takes {p}% less damage from bites, grabs and fists, and whoever deals them bleeds", C="can put the thorns away for a handshake", uso="grapple, be swallowed on purpose")
+sk("Memory Sap", "active, sense", "tastes the memory of what he holds or bites; 8 MP", F="a mood", E="the last hour of an object", D="one scene from a person", C="can choose which", B="can take it away with him", S="can give it to somebody else",
+   uso="question a knife, a bed, a letter, a corpse; keep a secret by handing it over")
+sk("Rust Breath", "active, attack", "a red breath that eats iron; 6 MP", F="nails, buckles", E="a cheap knife; hinges", D="a sword blade in five breaths", C="plate armor", B="a portcullis", S="an army's weapons",
+   uso="open a cell, disarm a man politely, ruin a siege engine")
+sk("Echo Sight", "passive, sense", "sees by sound", F="walls, in the dark", E="moving things within 10 m", D="30 m, and what is hollow", C="through a door: how many, how tall", B="a heartbeat", S="a whole hill",
+   uso="fight blind, find hollow walls, know who is behind him")
+sk("Scent Ghost", "active, stealth", "leaves his smell somewhere else; 4 MP", F="confuses a house dog", E="a false trail 50 m long", D="smells of someone else", B="no hound will follow", S="is remembered as another person",
+   uso="shake off trackers, send the hunt to another man's door")
+sk("Wind Step", "active, movement", "one step on air; 5 MP", F="softens a fall", E="one extra jump", D="three steps", C="runs across a street above the heads", B="stands on the wind for a minute", S="walks up into the sky",
+   uso="roofs, cliffs, coming down where nobody looks", funde="Light Body -> Skywalk")
+sk("Thunder Hoof", "active, control", "a stamp that shakes the ground; 9 MP", F="cups rattle", E="{p}% chance to make one man stumble", D="everyone within 4 m loses balance", C="cracks a floor", B="brings down a wall", S="a small earthquake",
+   uso="break a shield line, collapse a tunnel, knock without knocking")
+sk("Shadow Pocket", "active, utility", "keeps things in his own shadow; 3 MP to open", F="a coin", E="a dagger", D="a sack", C="a chest; nothing in it is found by searching him", B="a person, frightened, for a minute", S="a room",
+   uso="smuggle, never be unarmed, carry too much loot")
+sk("Cinder Spit", "active, attack", "spits a live coal for {d}x damage; 5 MP", E="lights whatever is dry", C="three at once", B="burns under water", uso="light a fire in the rain, signal, start a panic")
+sk("Static Skin", "passive, defense", "whoever strikes him with metal is stung; takes {p}% less damage from lightning", D="the stung hand opens", B="arrows with iron heads swerve", uso="hold a wet rope, disarm a swordsman, light a lamp by touch")
+sk("Glass Edge", "active, attack", "an edge so thin it is not seen, for {d}x damage; 7 MP", D="the wound is felt a moment later", B="cuts through plate", S="cuts what is behind it", uso="cut silently, shave a lock, sign a wall")
+sk("Lodestone Grip", "active, control", "iron comes to his hand or leaves it; 6 MP", F="needles, keys", E="a knife within 3 m", D="a sword out of a loose hand", C="pulls an armored man off balance", B="stops a volley of arrows", S="a cannon ball, a drawbridge",
+   uso="steal keys through bars, catch a blade, find nails in the dark")
+sk("Light Body", "active, movement", "weighs less when he wants to; 4 MP a minute", F="a sack of flour less", E="half", D="walks on snow without a mark; falls slowly", C="a child could carry him", B="walks on water, jumps 10 m", S="nothing at all, until he laughs",
+   uso="thin ice, rotten floors, being carried, dancing", funde="Wind Step -> Skywalk")
+
+
+def efeito(nome, rank):
+    """Texto do efeito no rank dado (o que mudou nos ranks de baixo continua valendo quando faz sentido)."""
+    s = SKILLS[nome]
+    base = s["base"].format(p=PCT.get(rank, 75), d=DANO.get(rank, "6"))
+    ate = RANKS[:RANKS.index(rank) + 1] if rank in RANKS else RANKS
+    tem = [s["ranks"][r].format(p=PCT.get(rank, 75), d=DANO.get(rank, "6")) for r in ate if r in s["ranks"]]
+    # skill com medida que cresce ("1 m", "3 m", "6 m") mostra só a última; skill que ganha usos novos mostra todos
+    if tem:
+        base += ": " + tem[-1] if "F" in s["ranks"] else "; " + "; ".join(tem)
+    return base
+
+# ---- a coleção de venenos (24/12). Os da família vêm de bichos pequenos da mata e do brejo; "Poison Maker" nasce de fundir dois ou mais.
+_VENENO = "two or more other venoms -> Poison Maker"
+sk("Widow Venom", "active, attack", "a drop that hurts by itself: {d}x a normal blow, spread over the next breaths; works on a blade, a thorn or a touch; 6 MP", F="cramps", D="the pain keeps the victim from running", B="stops a horse", S="stops a giant's heart",
+   uso="finish what is already hurt, coat an arrow, end a fight before it starts", funde=_VENENO, ef="poison")
+sk("Blister Venom", "active, attack", "a venom that burns like fire without a flame: {d}x a normal blow; 5 MP", F="welts, and tears if it reaches the eyes", D="cooks a hand through a glove", B="hide splits", S="boils blood",
+   uso="make someone drop a weapon, spoil a grip, light nothing and burn everything", funde=_VENENO, ef="sear")
+sk("Rot Venom", "active, attack", "eats what it touches, slowly: {d}x a normal blow and the armor over it goes soft; 6 MP", F="cloth, bark and skin", D="leather, rope and horn", C="thin iron", B="plate, stone mortar", S="anything but glass",
+   uso="open a shell, a lock, a rope; ruin a shield", funde=_VENENO, ef="acid")
+sk("Frost Venom", "active, attack", "a venom that carries cold: frostbite from the inside, {d}x a normal blow; 6 MP", F="numb fingers", D="a limb goes stiff and slow", B="flesh turns white and cracks", S="the heart ices over",
+   uso="slow a runner, dull pain, keep meat fresh for days", funde=_VENENO, ef="cold")
+sk("Blood Venom", "active, attack", "blood forgets how to clot: every wound stays open; 5 MP", F="a scratch bleeds for an hour", D="a cut bleeds like a stab", B="old scars open", S="sweats blood", uso="make a small blade matter, track prey by its trail", funde=_VENENO, ef="bleeding")
+sk("Dream Venom", "active, control", "the victim sees and hears what is not there; 6 MP", F="colors, a moment of doubt", D="strikes at shadows for 5 seconds", B="takes a friend for an enemy", S="lives a whole false day", uso="slip past a guard, turn a pack on itself, make a liar talk", funde=_VENENO, ef="blind")
+sk("Panic Venom", "active, control", "fear in the blood: the victim's own heart tells it to run; 6 MP", F="flinches, drops what it holds", D="bolts from a fight it was winning", B="a whole patrol sees its worst memory", S="a heart stops from it",
+   uso="end a fight without a kill, empty a room, break a formation", funde=_VENENO, ef="panic")
+sk("Rage Venom", "active, control", "berserk: the victim attacks whatever is nearest, its own friends first, and feels no pain; alone, that is {{user}}; 7 MP".replace("{{user}}", "whoever gave it"), F="a snarl, one blow at the wrong neck", E="5 seconds of it", D="a pack tears at itself until it wears off", B="a camp fights itself all night", S="an army",
+   uso="throw it into a group and step back; never use it on something alone", funde=_VENENO, ef="rage")
+sk("Fever Venom", "active, support", "a drop in his own blood and he hits harder and moves faster than a body should, for about three exchanges; it eats his own HP the whole time; 5 MP; in an enemy it does the same, until the heart gives out", F="shaking hands, a nosebleed, a door off its hinges", E="faster than an arrow is comfortable with", D="outruns a horse, for a street", B="fights three at once and pays for it in bed", S="one minute as a god, and the bill",
+   uso="a small dose on himself before the blow that matters, a jump too long, a race; a big dose in something old and slow", funde=_VENENO, ef="fever")
+sk("Sleep Venom", "active, control", "heavy eyes, then nothing; 6 MP; a hard blow wakes it", F="yawns, slow hands", E="a tired man sleeps", D="a dog, a guard, for ten minutes", B="a bear, until morning", S="a dragon, for an hour", uso="pass a guard, steal without a fight, let the wounded rest", funde=_VENENO, ef="sleep")
+sk("Hush Venom", "active, control", "the throat closes: no call, no roar, no song, no spell spoken aloud; 5 MP", F="hoarse, for a minute", D="mute, for ten", B="mute until dawn", S="forgets it had a voice", uso="silence a sentry, a singer, a caster, a thing that calls its pack", funde=_VENENO, ef="hush")
+sk("Truth Venom", "active, control", "loosens the tongue: secrets get heavy and fall out; useless in a fight; 6 MP; the victim remembers", F="says one thing too many", D="answers one question honestly", B="cannot lie for an hour", S="tells what it did not know it knew", uso="a drop in the wine, a hard question, a fair price", funde=_VENENO, ef="truth")
+sk("Hollow Venom", "active, attack, control", "drinks the mana of whoever it bites; {p}% of what it takes comes back to him; 5 MP", F="a headache", D="one spell fails", B="a caster is just a person in a robe", S="a relic goes quiet", uso="against mages, wards, wisps and anything that glows", funde=_VENENO, ef="hollow")
+sk("Poison Maker", "active, attack, control", "brews in his own body any venom he has taken, and others he only imagines, at half strength until he has made them three times; he sets strength, thickness, amount and how it leaves him (sweat, spit, blade, mist); bottles venoms, medicines and reagents to keep or sell; 6 MP a dose, 14 MP strong or as a cloud",
+   F="a few drops; one kind at a time; one bottle a day", E="a mouthful; two kinds at once; a mist over 2 m; two bottles a day, and antidotes", D="a mist over 4 m; can make it wait an hour before it works; three bottles a day", C="three kinds at once; five bottles a day, good enough for an alchemist", B="a cloud over 15 m that spares whoever he chooses",
+   A="venom made for one person only", S="invents a venom the world has no name for, once a day", uso="coat blades and webs, brew salves, sleeping draughts, reagents and antidotes for the market, turn a pack on itself, cure what somebody else poisoned", funde="Web Shot or Silk Maker -> Venom Silk; every new venom he steals feeds it", ef="poison", faz="veneno")
+# ---- seda
+sk("Silk Weaving", "active, utility", "spins dry silk by hand and weaves it; 4 MP a hand's breadth", F="a ribbon a day, dull and strong; 6 copper at any market", E="a shawl a day; 25 copper", D="a yard of fine cloth a day; 1 silver; can weave it fireproof", C="a gown in three days; 8 silver to the right tailor", B="cloth that turns a knife",
+   A="a sail, a tent, a balloon", S="cloth kings fight over", uso="earn an honest living, bandages, rope, a hammock, a gift", funde="Web Shot -> Silk Maker")
+sk("Silk Maker", "active, control, utility", "makes any silk he can imagine and changes it as it leaves his hand: stickiness, thickness, strength, stretch, color; 5 MP a throw, 12 MP for something big",
+   F="sticky or dry, 5 m; swings on a line that takes his weight", E="iron thread as thin as a hair that cuts; 10 m", D="fireproof silk; a net that holds a man for 5 seconds; a yard of fine cloth a day, 1 silver", C="elastic silk: slings, springs, a jump of 10 m; swings through the trees faster than a horse",
+   B="silk armor under a shirt: turns blades; holds an ogre", A="bridges, walls, a cocoon that heals while he sleeps", S="a city's worth of thread, and he feels every strand of it", uso="swing, trap, weave, sell cloth, climb down from anywhere", funde="any venom or Poison Maker -> Venom Silk", ef="web", faz="teia")
+sk("Venom Silk", "active, control, attack", "silk soaked in his venoms: what it holds, it poisons; 9 MP", F="a string; nausea", E="a net 1 m wide", D="a snare that waits a day for someone to touch it", C="wire that cuts and poisons", B="a room of it, all but invisible", S="a forest that belongs to him",
+   uso="traps, a poisoned trip line, hold and weaken in one throw", funde="Silk Maker or Poison Maker, to choose silk and venom freely", ef="web poison")

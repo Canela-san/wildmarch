@@ -1,0 +1,23 @@
+// O monstro glitch: aparição, canto, salto, golpe, morte dele e do jogador. Sem o modelo de legendas: as notas são dadas à mão. Uso: node glitch.mjs
+import { preparar, escolher, trechos } from '../../jogo/extensoes/rpg-imagens/escolha.js'; import { execFileSync } from 'node:child_process';
+const PY = `import sys,json; sys.path.insert(0,'${new URL('../../retratos', import.meta.url).pathname}')
+import galeria as G; from legendas import legenda; from adultas import adulta; from regiao_imagem import regiao
+print(json.dumps([{"id":g[0],"tipo":g[1],"titulo":g[2],"chaves":g[3],"requer":g[4],"legenda":legenda(g),"adulta":adulta(g),"regiao":regiao(g),"vazia":"no humans" in g[5],**{k:v for k,v in (g[6] if len(g)>6 else {}).items() if k not in("neg","ref","legenda","regiao")}} for g in G.GALERIA if not adulta(g)]))`;
+const G = preparar(JSON.parse(execFileSync('python3', ['-c', PY], { maxBuffer: 5e7 }).toString())); let ok = 0, n = 0; const L = 'Deep forest, bone-white tree clearing';
+function caso(nome, t, quer, { antes = {}, estado = {}, pedido = 'I attack', hist = [] } = {}) {
+    const a = { lugar: L, com: [], skills: [], hp: 110, hpMax: 110, condicoes: [], regiao: 'greywater', hora: 'night', terr: 'mata', ...antes }; const h = { vistos: new Map(), grupos: new Map(), i: 40 }; for (const i of hist) { h.vistos.set(i, 38); h.grupos.set(G.find(g => g.id === i).grupo, 38); }
+    const notas = trechos(t).narr.map(() => Object.fromEntries(G.filter(g => /glitch/.test(g.id)).map(g => [g.id, 0.55]))); const it = escolher({ mes: t, pedido, estado: { ...a, ...estado }, antes: a }, G, h, notas).map(x => x.id); n++; const falta = [].concat(quer).filter(q => !it.some(i => new RegExp(`^(?:${q})$`).test(i))); const certo = quer === '' ? !it.some(i => /glitch/.test(i)) : !falta.length; ok += certo; if (!certo) console.log('ERRO', nome, '| faltou', falta.join(' e ') || 'nada', '| saiu', it.join() || 'nada'); return it;
+}
+const B = 'b_glitch[134-9]'; const luta = { luta: { id: 'Glitched beast', lv: 22 } };
+caso('aparece', 'In the center stands a figure, tall and hunched, its fur matted with dried mud, its head a grotesque caricature of a hound.\n\n**[System] Detected: Glitched Beast (Lv 22) | Skills: Phase Step (C), Mimicry (D)**\n\nMira stops breathing and lifts one hand very slowly.', 'b_glitch1', { estado: luta });
+caso('canta', "The glitched beast's jaw unhinges, and a woman's voice comes out of it, singing a lullaby to the empty air.", B, { antes: luta, estado: luta, hist: ['b_glitch1'] });
+caso('o golpe', 'The glitched beast lashes out. Its claws rake across your ribs and throw you into the ferns, and the wound smokes in the cold.', B, { antes: luta, estado: luta, hist: ['b_glitch1', 'b_glitch3'] });
+const morte = "The glitched beast's claw goes through your ribs as if you were smoke. The world tilts, and the moss is soft against your cheek while something stutters above you.\n\n**[System] HP 0. Vital signs lost.**\n**[System] Canela, Lv 3. Died on Day 1.**"; const morto = { ...luta, morto: true, hp: 0 };
+caso('ele morre: o monstro aparece na imagem da morte', morte, ['k_morte_glitch[12]'], { antes: luta, estado: morto });
+{ const v = new Set(); for (let i = 0; i < 12; i++) for (const x of caso('morte com texto diferente', `${'Mira shouts. '.repeat(i + 1)}\n\n${morte}`, 'k_morte_glitch[12]', { antes: luta, estado: morto })) if (/^k_morte_/.test(x)) v.add(x); n++; if (v.size === 2) ok++; else console.log('ERRO as duas mortes deviam se revezar', [...v]); }
+caso('combate e morte juntos', `The glitched beast lunges in stuttering leaps and its claws tear the sleeve from your arm before you can raise the dagger.\n\nYou stagger back between the white trees, and the ground is slick.\n\n${morte}`, [B, 'k_morte_glitch[12]'], { antes: luta, estado: morto });
+caso('morto por lobo: nada de glitch', 'The wolf takes you by the throat and shakes until the forest goes quiet and dark around you.\n\n**[System] HP 0. Vital signs lost.**', '', { estado: { morto: true, hp: 0 } });
+caso('o monstro morre', 'The glitched beast collapses. Its body shatters into grey fragments that hang in the air, and a small red core rolls into the leaves.\n\n**[System] Glitched beast killed. +900 EXP.**', B, { antes: luta, hist: ['b_glitch1', 'b_glitch3', 'b_glitch4'] });
+caso('só falaram dele', '"A glitched beast? That is a high-priced rumor," says the woman with the bow. She walks around the fire and looks at your hands.', '', {});
+caso('dungeon break não é a fera', 'The dungeon break begins at noon. Monsters pour from the cracked gate and spill down the hill toward the farms.', 'b_glitch2', { antes: { hora: 'noon' } });
+console.log(`${ok}/${n}`); process.exit(ok === n ? 0 : 1);

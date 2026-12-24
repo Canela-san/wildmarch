@@ -1,0 +1,22 @@
+name: testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Biblioteca que os plugins usam (no jogo, vem do SillyTavern)
+        run: npm install --no-save --no-audit --no-fund --prefix jogo express@4
+      - name: Gerar o mundo
+        run: python3 mundo/gerar_estado.py && python3 retratos/listar_personagens.py
+      - name: Testar o motor
+        run: ./mundo/testes/rodar.sh

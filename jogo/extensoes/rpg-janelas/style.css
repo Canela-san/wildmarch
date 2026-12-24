@@ -1,0 +1,62 @@
+/* Janelas do System: estilo de janela de jogo para as linhas [System]. */
+.mes_text .rpg-janela {
+    position: relative;
+    margin: 0.9em 0;
+    padding: 0.5em 0.85em 0.6em;
+    border: 1px solid rgba(110, 190, 255, 0.55);
+    border-radius: 7px;
+    background: linear-gradient(160deg, rgba(22, 44, 82, 0.92), rgba(9, 17, 36, 0.92));
+    box-shadow: 0 0 12px rgba(80, 170, 255, 0.25), inset 0 0 14px rgba(80, 170, 255, 0.1);
+    color: #d8ecff;
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", Consolas, monospace;
+    font-size: 0.9em;
+    line-height: 1.5;
+}
+.mes_text .rpg-janela::before {
+    content: "SYSTEM";
+    display: block;
+    margin-bottom: 0.4em;
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid rgba(110, 190, 255, 0.3);
+    color: #7cc4ff;
+    font-size: 0.72em;
+    letter-spacing: 0.3em;
+    text-shadow: 0 0 6px rgba(124, 196, 255, 0.7);
+}
+.mes_text .rpg-janela-status::before { content: "STATUS"; }
+.mes_text .rpg-janela p.rpg-linha { margin: 0.2em 0; }
+.mes_text .rpg-janela strong { color: #f0f8ff; }
+.mes_text .rpg-janela em, .mes_text .rpg-janela q { color: #a9cdf0; }
+.mes_text .rpg-icone { display: inline-block; width: 1.3em; color: #7cc4ff; text-shadow: 0 0 6px currentColor; }
+
+.mes_text .rpg-l-ganho, .mes_text .rpg-l-ganho strong, .mes_text .rpg-l-ganho .rpg-icone { color: #ffd97a; }
+.mes_text .rpg-l-quest, .mes_text .rpg-l-quest strong, .mes_text .rpg-l-quest .rpg-icone { color: #8ff0b0; }
+.mes_text .rpg-l-perigo, .mes_text .rpg-l-perigo strong, .mes_text .rpg-l-perigo .rpg-icone { color: #ff8a80; }
+.mes_text .rpg-janela-status .rpg-l-ficha { padding-left: 1.3em; }
+
+.mes_text .rpg-barra {
+    display: inline-block;
+    width: 7em;
+    max-width: 30%;
+    height: 0.6em;
+    margin: 0 0.5em;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    vertical-align: middle;
+    overflow: hidden;
+}
+.mes_text .rpg-barra > span { display: block; height: 100%; border-radius: 4px; }
+.mes_text .rpg-barra-hp > span { background: linear-gradient(90deg, #c9363c, #ff7a6b); box-shadow: 0 0 6px #ff6b6b; }
+.mes_text .rpg-barra-mp > span { background: linear-gradient(90deg, #2f6fe8, #6fc3ff); box-shadow: 0 0 6px #6fb6ff; }
+.mes_text .rpg-barra-sp > span { background: linear-gradient(90deg, #2a9d58, #7ee2a0); }
+.mes_text .rpg-barra-exp > span, .mes_text .rpg-barra-xp > span { background: linear-gradient(90deg, #c99a2e, #ffd97a); }
+
+.mes_text .rpg-campo { display: inline-block; margin-right: 1.2em; white-space: nowrap; }
+.mes_text .rpg-campo .rpg-barra { width: 4.5em; max-width: none; margin-right: 0; }
+
+.mes_text .rpg-l-opcao { padding-left: 0.6em; border-left: 2px solid rgba(124, 196, 255, 0.45); margin: 0.35em 0 !important; }
+.mes_text .rpg-l-opcao strong { color: #9fdcff; }
+
+/* linha de cena: hora, lugar e quem está junto */
+.mes_text .rpg-cena-linha { display: flex; flex-wrap: wrap; gap: 0.2em 1.2em; margin-top: 0.9em; padding: 0.35em 0.7em; font-size: 0.82em;
+    color: #a9cdf0; border-top: 1px solid rgba(110, 190, 255, 0.3); letter-spacing: 0.02em; }

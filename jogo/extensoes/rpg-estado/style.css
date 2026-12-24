@@ -1,0 +1,54 @@
+/* Barra da ficha no topo do chat e painel que abre ao tocar */
+#rpg-hud { position: relative; flex: 0 0 auto; width: 100%; z-index: 32; font-size: 0.86em; color: #d8ecff; }
+#rpg-hud .rh-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em 0.6em; padding: 0.35em 0.7em; cursor: pointer;
+    background: linear-gradient(180deg, rgba(18, 36, 68, 0.96), rgba(9, 17, 36, 0.96)); border: 1px solid rgba(110, 190, 255, 0.45); border-radius: 0 0 8px 8px; }
+#rpg-hud .rh-b { position: relative; flex: 1 1 6.5em; min-width: 6.5em; max-width: 12em; height: 1.35em; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+#rpg-hud .rh-b i, #rpg-hud .rh-prog i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+#rpg-hud .rh-b em { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.82em; color: #fff; text-shadow: 0 1px 2px #000; }
+#rpg-hud .rh-hp i { background: linear-gradient(90deg, #a92a30, #e8604f); }
+#rpg-hud .rh-mp i { background: linear-gradient(90deg, #2a5fcb, #5aa9f0); }
+#rpg-hud .rh-exp i { background: linear-gradient(90deg, #a87d1f, #e6b84f); }
+#rpg-hud .rh-onde { flex: 2 1 10em; color: #a9cdf0; }
+#rpg-hud .rh-aviso { background: #ffd97a; color: #1b1300; font-weight: 700; border-radius: 1em; padding: 0 0.55em; }
+#rpg-hud .rh-painel { position: absolute; left: 0; right: 0; top: 100%; max-height: 65vh; overflow-y: auto; padding: 0.7em 1em 1em;
+    background: rgba(9, 17, 36, 0.98); border: 1px solid rgba(110, 190, 255, 0.45); border-radius: 0 0 10px 10px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55); }
+#rpg-hud h5 { margin: 0.8em 0 0.25em; color: #7cc4ff; letter-spacing: 0.06em; }
+#rpg-hud p { margin: 0.25em 0; }
+#rpg-hud .rh-stats { display: flex; flex-wrap: wrap; gap: 0.4em 1.1em; align-items: center; }
+#rpg-hud .rh-stats button { margin-left: 0.35em; min-width: 2em; min-height: 2em; border-radius: 6px; border: 1px solid #ffd97a; background: rgba(255, 217, 122, 0.15); color: #ffd97a; font-weight: 700; cursor: pointer; }
+#rpg-hud .rh-pontos { color: #ffd97a; }
+#rpg-hud .rh-skill { border-left: 2px solid rgba(124, 196, 255, 0.4); padding: 0.15em 0 0.15em 0.6em; margin: 0.3em 0; }
+#rpg-hud .rh-skill summary { cursor: pointer; }
+#rpg-hud .rh-prog { position: relative; display: inline-block; width: 5em; height: 0.5em; margin: 0 0.4em; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+#rpg-hud .rh-prog i { background: #7cc4ff; }
+#rpg-hud .rh-rank { display: inline-block; min-width: 1.6em; text-align: center; border-radius: 4px; background: rgba(255, 255, 255, 0.14); font-weight: 700; }
+#rpg-hud .rh-r-D, #rpg-hud .rh-r-C { background: #1f6b46; }
+#rpg-hud .rh-r-B, #rpg-hud .rh-r-A { background: #7a3fb0; }
+#rpg-hud .rh-r-S, #rpg-hud .rh-r-Sp, #rpg-hud .rh-r-EX { background: #b57a12; }
+#rpg-hud .rh-botoes { display: flex; gap: 0.5em; margin-top: 0.8em; }
+#rpg-hud .rh-botoes .menu_button { width: auto; padding: 0.35em 0.9em; }
+#rpg-hud .rh-texto { width: 100%; font-family: ui-monospace, monospace; font-size: 0.95em; }
+#rpg-hud .rh-estradas { display: flex; flex-wrap: wrap; gap: 0.35em; margin: 0.3em 0 0.5em; }
+#rpg-hud .rh-estrada { padding: 0.5em 0.9em; min-height: 3.2em; border-radius: 6px; border: 1px solid rgba(124, 196, 255, 0.35); background: rgba(124, 196, 255, 0.08); color: inherit; font: inherit; font-size: 0.9em; text-align: left; cursor: pointer; }
+#rpg-hud .rh-estrada:hover, #rpg-hud .rh-estrada:focus-visible { background: rgba(124, 196, 255, 0.2); }
+#rpg-hud .rh-diario { min-width: 2.2em; min-height: 1.9em; border-radius: 6px; border: 1px solid rgba(124, 196, 255, 0.4); background: rgba(124, 196, 255, 0.1); color: #9fdcff; cursor: pointer; font-size: 1em; }
+#rpg-hud .rh-diario:hover, #rpg-hud .rh-diario:focus-visible { background: rgba(124, 196, 255, 0.25); }
+#rpg-hud .rh-roupa { display: inline-block; padding: 0.25em 0.5em; color: #aebfd6; }
+#rpg-hud .rh-males { display: inline-flex; flex-wrap: wrap; gap: 0.3em; margin-left: 0.3em; vertical-align: baseline; }
+#rpg-hud .rh-males i { font-style: normal; font-size: 0.86em; line-height: 1.5; padding: 0 0.55em; border-radius: 1em; background: rgba(255, 193, 94, 0.16); color: #ffd79a; white-space: nowrap; }
+#rpg-hud .rh-males .rh-grave { background: rgba(255, 110, 110, 0.2); color: #ffc0ba; }
+#rpg-hud .rh-luta { flex: 1 1 100%; padding-top: 0.3em; border-top: 1px solid rgba(255, 138, 128, 0.25); color: #ffd9d4; line-height: 1.4; }
+#rpg-hud .rh-luta em { font-style: normal; font-weight: 700; padding: 0 0.5em; border-radius: 1em; margin: 0 0.25em; color: #14060a; background: #ffb37a; white-space: nowrap; }
+#rpg-hud .rh-luta small { color: #d9b6b2; }
+#rpg-hud .rh-risco0 em { background: #8ff0b0; }
+#rpg-hud .rh-risco1 em { background: #ffd97a; }
+#rpg-hud .rh-risco3 em { background: #ff8a80; }
+#rpg-hud .rh-risco4 em { background: #c0202c; color: #fff; }
+#rpg-hud .rh-usar { padding: 0.35em 0.8em; margin: 0.15em 0; min-height: 2.3em; border-radius: 6px; border: 1px solid rgba(124, 196, 255, 0.35); background: rgba(124, 196, 255, 0.08); color: inherit; font: inherit; font-size: 0.92em; cursor: pointer; }
+#rpg-hud .rh-usar:hover, #rpg-hud .rh-usar:focus-visible { background: rgba(124, 196, 255, 0.2); }
+/* resultado do dado, embaixo da resposta */
+.mes .rh-dado { margin: 0.1em 0 0.35em; font-size: 0.8em; color: #a9b8c8; }
+.mes .rh-dado i { margin-right: 0.3em; }
+.mes .rh-dado-otimo, .mes .rh-dado-bom { color: #8fdcaa; }
+.mes .rh-dado-misto { color: #ffd97a; }
+.mes .rh-dado-ruim { color: #ff9a90; }

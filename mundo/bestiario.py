@@ -1,0 +1,359 @@
+# Bestiário: o código consulta isto e mostra ao modelo SÓ o inimigo que está em cena (umas 60 palavras).
+# Por isso a lista pode crescer à vontade: ela não ocupa a memória do modelo.
+#
+# b("Nome", "palavras que o chamam", (nível mínimo, máximo), "corpo", "onde vive", {"Skill": "rank"},
+#   luta="como ele luta", fraco="ponto fraco", sinal="o que se nota antes de vê-lo", porte="...", bando="...", leva=True)
+#   corpo: inseto, fera, humano, goblin, mortovivo, espirito, planta, gosma, gigante, construto, escamoso, demonio
+#   onde: mata, estrada, campo, pantano, montanha, neve, deserto, subsolo, ruina, mar, cidade, corte
+#   porte: enxame, pequeno, normal, bruto, chefe, apice   (muda HP, dano, EXP e quantas respostas a luta dura)
+#   leva=True: se vencer, prende em vez de matar, na maioria das vezes
+#   so="greywater": só vive nessas regiões (as criaturas próprias de cada região ficam em regioes/*.py, com R.bicho)
+# As palavras com letra maiúscula só valem com maiúscula ("Skarnak"); o resto vale de qualquer jeito.
+# HP, dano por golpe e EXP saem do nível e do porte: não precisa escrever.
+BICHOS = []
+
+
+def b(nome, chaves, lv, corpo, onde, skills, luta="", fraco="", sinal="", porte="normal", bando="", leva=False, so=""):
+    BICHOS.append({"nome": nome, "chaves": [c.strip() for c in chaves.split(",")], "lv": list(lv), "corpo": corpo, "onde": onde.split(),
+                   "skills": skills, "luta": luta, "fraco": fraco, "sinal": sinal, "porte": porte, "bando": bando, "leva": leva, "r": so.split()})
+
+
+# ------------------------------------------------------------------ mata, campo e estrada
+b("Giant ant", "giant ant, giant ants, ant, ants, ant hill", (1, 3), "inseto", "mata campo subsolo", {"Formic Acid": "F", "Carry Strength": "F"},
+  "one is nothing; they signal, circle and pull a leg each", "smoke and water break their trail", "a line of leaves walking uphill", "enxame", "dozens")
+b("Ant queen", "ant queen, queen ant, queen of the ants", (12, 12), "inseto", "mata subsolo", {"Hive Command": "E", "Royal Jelly": "E", "Formic Acid": "E"},
+  "never fights alone; spends her workers like coins and sprays acid when they run out", "she cannot turn around in her own chamber", "the tunnels grow warm and sweet", "chefe", "her whole hill")
+b("Stag beetle", "stag beetle, stag beetles, beetle, beetles", (3, 5), "inseto", "mata subsolo", {"Hard Carapace": "F", "Horn Charge": "F"},
+  "lowers the horn, commits to one straight rush, needs a breath to turn", "the soft joint behind the head; flip it and it is helpless", "bark stripped in curls", "pequeno", "two to four")
+b("Rhinoceros beetle", "rhinoceros beetle, rhino beetle, old beetle", (10, 10), "inseto", "mata", {"Iron Carapace": "D", "Horn Charge": "E"},
+  "patient; lets blows slide off and shoves its enemy into trees", "its belly, and mud", "a trench ploughed through roots", "bruto")
+b("Brood beetle", "brood beetle, brood beetles, beetle larva, beetle larvae, brood larva, brood larvae", (1, 3), "inseto", "subsolo", {"Hard Carapace": "F"},
+  "small and slow alone; they pour out of the walls when the nest is touched", "fire, and a boot", "clicking inside the walls", "enxame", "dozens")
+b("Brood Beetle queen", "beetle queen, brood queen", (9, 9), "inseto", "subsolo", {"Spawn Larva": "E", "Hard Carapace": "E"},
+  "drops larvae from the ceiling and backs into a corner", "her egg sac", "clicking inside the walls", "chefe", "larvae")
+b("Firefly swarm", "firefly, fireflies, firefly swarm, glow bug, glow bugs", (1, 2), "inseto", "mata pantano", {"Bioluminescence": "F"},
+  "harmless; they scatter and go dark together", "a net or a still hand", "green sparks between the ferns", "enxame", "a cloud")
+b("Horned rabbit", "horned rabbit, horned rabbits, horned hare", (2, 4), "fera", "mata campo", {"Leap": "F"},
+  "aims for the thigh, then bolts", "it always jumps straight", "a dead fox with one hole in it", "pequeno", "alone or a pair")
+b("Forest spider", "forest spider, forest spiders, giant spider, giant spiders, spider, spiders", (4, 7), "inseto", "mata subsolo", {"Web Shot": "F", "Poison Bite": "E"},
+  "holds still, glues a foot, waits for panic to do the work, bites once and backs off", "fire, and the soft belly; blind to anything that does not touch the web", "birds wrapped like parcels", "normal", "one, with sisters nearby")
+b("Broodmother of Webwood", "broodmother, spider queen", (18, 18), "inseto", "mata", {"Web Prison": "D", "Poison Bite": "D", "Wall Crawl": "D"},
+  "herds prey deeper with her young and drops from above", "she will not leave her egg wall", "dead adventurers' gear hung up with care", "chefe", "hundreds of young")
+b("Giant centipede", "giant centipede, centipede, centipedes", (6, 9), "inseto", "mata subsolo ruina", {"Venom Bite": "E", "Wall Crawl": "E"},
+  "comes along the ceiling, wraps the arm that holds the weapon", "hates cold; both halves keep moving when cut", "a dry rustle overhead", "normal")
+b("Killer hornet swarm", "killer hornet, killer hornets, hornet, hornets, hornet swarm", (8, 12), "inseto", "mata montanha", {"Sting": "E", "Flight": "E"},
+  "marks one victim with scent and all of them go for that one", "smoke, water, and leaving the marked shirt behind", "a hum felt in the teeth", "normal", "a swarm")
+b("Wild boar", "wild boar, wild boars, boar, boars, Old Tusk", (6, 10), "fera", "mata campo", {"Charge": "E", "Thick Hide": "F"},
+  "charges, turns, charges again, and will run up a spear to reach the man holding it", "cannot stop on a slope", "ploughed earth and a musk like old iron", "normal", "a sow is worse")
+b("Dire wolf", "dire wolf, dire wolves, wolf, wolves, wolf pack", (6, 10), "fera", "mata campo neve montanha estrada", {"Keen Nose": "F", "Pack Tactics": "E"},
+  "one shows itself in front while two come from behind; they go for hamstrings and wait", "break the leader's nerve and the pack thinks again; fire", "the forest goes quiet in a ring", "normal", "four to seven")
+b("Owlbear", "owlbear, owlbears", (20, 24), "fera", "mata montanha", {"Maul": "D", "Terrifying Roar": "D"},
+  "screams to freeze its prey, then does not stop hitting until nothing moves", "poor eyes by day; it follows sound", "a deer eighty paces up in a tree", "bruto")
+b("Will-o'-wisp", "will-o'-wisp, will-o'-wisps, wisp, wisps, will-o-wisp", (10, 14), "espirito", "pantano mata", {"Light Lure": "E", "Spirit Body": "D"},
+  "never attacks: it leads, politely, to deep mud", "it cannot cross running water; iron makes it flinch", "a lantern where no road is", "pequeno")
+b("Kobold", "kobold, kobolds", (2, 5), "goblin", "subsolo montanha ruina", {"Dig": "F", "Trap Making": "F"},
+  "never fights fair: a hole, a rope, a jar of wasps, then ten of them giggling", "bright light, and flattery", "little hand prints in the dust", "pequeno", "a dozen")
+# os que caçam pelo som: nasceram jogando, em Greywater. "crawlers" e "mimic" também são nomes de bichos de caverna: vale o que vive onde a cena está
+b("Bark-Skinned Crawler", "bark-skinned crawler, bark-skinned crawlers, crawler, crawlers", (2, 4), "inseto", "mata", {"Clicker": "F"},
+  "blind: clicks to feel what is around it, sobs like a lost child to bring prey closer, and calls the others the moment it is sure", "it lives by its ears: a sudden loud noise folds it up with its hands over its head, and a gagged one cannot call",
+  "wet clicking that stops when he stops", "pequeno", "a few, spread out, answering one another", so="greywater")
+b("Silt-Stalker", "silt-stalker, silt-stalkers, silt stalker, silt stalkers", (5, 8), "gosma", "mata pantano", {"Echo Call": "F", "Wet Step": "F"},
+  "lies under the mud and taps, or calls in a voice it has just heard; while he looks at the sound, another strikes from the side", "one blast of noise breaks its hum and it forgets where it stands; slow on dry ground",
+  "a tapping like a finger on a hollow log", "normal", "a pair", so="greywater")
+b("Grove mimic", "grove mimic, grove mimics, voice thief, mimic, mimics", (8, 11), "gosma", "mata", {"Mimicry": "E", "Echo Call": "E"},
+  "tall, faceless, soft as clay: blades sink in and close over; it drinks voices and steady noise, grows on them and gives them back to split a group", "it can only swallow so much: one sudden blast far louder than a voice splits its slit open, and then it can be cut; silence starves it",
+  "a friend's voice saying something the friend said an hour ago", "normal", "alone", so="greywater")
+# venenosos (24/12): os pequenos morrem com um pisão e vêm em bando, para quem coleciona venenos; os maiores levam a skill para o rank E e D
+b("Spiderling", "spiderling, spiderlings, baby spider, baby spiders, tiny spider, tiny spiders, small spider, small spiders, mini spider, mini spiders", (1, 2), "inseto", "mata subsolo ruina", {"Web Shot": "F", "Poison Bite": "F"},
+  "dozens the size of a thumb; one bite itches, twenty make the leg go to sleep", "a boot, smoke, a slammed book", "a branch that seems to move all over", "enxame", "ten to thirty")
+b("Little widow", "little widow, little widows, red-dot spider, red-dot spiders", (1, 3), "inseto", "mata subsolo cidade", {"Widow Venom": "F"},
+  "shy, black, a red dot on its back; bites only what presses on it, and that one bite is agony", "slow; hates light", "a messy web close to the ground", "enxame", "a handful under one log")
+b("Blister beetle", "blister beetle, blister beetles, ember caterpillar, ember caterpillars", (1, 3), "inseto", "mata campo", {"Blister Venom": "F"},
+  "bleeds a burning oil from its knees when it is touched", "crush it with a stone, not a hand", "leaves with scorched edges and no fire", "enxame", "a dozen on one bush")
+b("Vinegar scorpion", "vinegar scorpion, vinegar scorpions, vinegaroon, vinegaroons", (1, 3), "inseto", "mata subsolo ruina deserto", {"Rot Venom": "F"},
+  "no sting: it sprays from the tail, for the eyes", "it can spray only three times", "a sour smell under the bark", "enxame", "five or six")
+b("Rime newt", "rime newt, rime newts, frost newt, frost newts", (1, 3), "escamoso", "mata pantano neve", {"Frost Venom": "F"},
+  "sits still and lets itself be picked up; the hand that holds it goes white", "warmth makes it sleepy", "ice on one stone in the stream", "enxame", "a few around a cold spring")
+b("Red leech", "red leech, red leeches", (1, 2), "inseto", "mata pantano", {"Blood Venom": "F", "Blood Drain": "F"},
+  "drops from wet leaves; nobody feels it until the boot is full", "salt and fire", "deer tracks with red in them", "enxame", "a whole wet bush of them")
+b("Dream toad", "dream toad, dream toads", (1, 3), "escamoso", "mata pantano", {"Dream Venom": "F"},
+  "does nothing; whoever licks it, bites it or grabs it sees the forest smile", "it cannot jump far", "a fox walking in circles", "enxame", "a choir of them at dusk")
+b("Needle wasp", "needle wasp, needle wasps", (1, 3), "inseto", "mata campo", {"Venom Bite": "F", "Sting": "F"},
+  "stings to lay eggs: the arm that is hit hangs for a while", "smoke", "a paper nest the size of a fist", "enxame", "a dozen")
+b("Shiver moth", "shiver moth, shiver moths", (1, 3), "inseto", "mata subsolo ruina", {"Panic Venom": "F"},
+  "grey dust falls from its wings, and whoever breathes it hears steps behind him", "rain; a wet cloth", "deer running from nothing", "enxame", "a cloud around one dead tree")
+b("Fury ant", "fury ant, fury ants", (1, 2), "inseto", "mata campo", {"Rage Venom": "F"},
+  "bites a bigger animal until it goes mad and tramples everything near the nest, friend and enemy", "they do not cross ash", "a boar goring a tree, over and over", "enxame", "a red carpet of them")
+b("Fever shrew", "fever shrew, fever shrews", (1, 2), "fera", "mata campo", {"Fever Venom": "F"},
+  "a thumb of fur whose heart never slows; bites once, runs, bites again, and attacks things a hundred times its size", "it starves in an hour: food stops it", "a dead badger, and tiny footprints walking away", "normal", "alone, always furious")
+b("Quickblood hare", "quickblood hare, quickblood hares", (8, 12), "fera", "mata campo", {"Fever Venom": "E", "Light Step": "E"},
+  "lean and red-eyed; kicks from three sides before the first bruise shows, then rests, panting, for a breath", "the rest between its rushes", "grass burned flat in long straight lines", "normal", "alone")
+b("Lullaby bee", "lullaby bee, lullaby bees", (1, 2), "inseto", "mata campo", {"Sleep Venom": "F"},
+  "hums low; three stings and the picnic becomes a nap", "smoke; they will not follow into water", "a bear asleep under a hive, smiling", "enxame", "a hive")
+b("Hush snail", "hush snail, hush snails", (1, 2), "inseto", "mata pantano", {"Hush Venom": "F"},
+  "its slime closes the throat of anything that eats it", "salt", "a bush full of birds, and no song", "enxame", "a dozen on one wet stone")
+b("Gossip fly", "gossip fly, gossip flies", (1, 1), "inseto", "mata cidade campo", {"Truth Venom": "F"},
+  "a harmless itch; the bitten say what they were trying not to say", "vinegar draws them", "two old friends shouting the truth at each other", "enxame", "three or four around spilled wine")
+b("Mana tick", "mana tick, mana ticks", (1, 3), "inseto", "mata ruina subsolo", {"Hollow Venom": "F"},
+  "drops on anything that smells of magic and swells up blue", "it lets go near a flame", "a dead wisp, gone grey", "enxame", "a handful")
+b("Red-eyed mantis", "red-eyed mantis, red-eyed mantises", (9, 13), "inseto", "mata campo", {"Rage Venom": "E", "Mandible Bite": "E"},
+  "cuts once and steps back to watch its prey attack its own companions", "patient but proud: it answers every feint", "two wolves dead with each other's throats in their mouths", "normal", "alone")
+b("Pale moth", "pale moth, pale moths, moth king", (10, 14), "inseto", "mata ruina", {"Panic Venom": "E", "Sleep Venom": "E"},
+  "big as a cloak; opens its wings and half the group runs while the other half lies down", "light: it cannot leave it alone", "lanterns found burning, and nobody near", "normal", "alone, at night")
+b("Moss newt", "moss newt, moss newts, regrowth newt, regrowth newts", (1, 3), "escamoso", "mata pantano", {"Regeneration": "F"},
+  "harmless; loses a tail and is annoyed about it for an hour", "fire: what is burned does not grow back", "a wriggling tail with no owner", "enxame", "a few under every wet stone")
+b("Silk caterpillar", "silk caterpillar, silk caterpillars, silkworm, silkworms", (1, 1), "inseto", "mata campo", {"Silk Weaving": "F"},
+  "eats; when it is scared it wraps itself and hopes", "everything", "a tree dressed in white", "enxame", "a hundred on one tree")
+b("Weaver spider", "weaver spider, weaver spiders, orb weaver, orb weavers", (9, 12), "inseto", "mata", {"Silk Weaving": "E", "Web Shot": "E"},
+  "builds doors, nets and bells of silk and fights from inside them; cuts one thread and the whole trap falls", "fire, and its own iron thread: it cannot cut it", "a perfect round web with a path left open", "normal", "alone, in a palace of webs")
+b("Marsh viper", "marsh viper, marsh vipers, pit viper, pit vipers", (8, 12), "escamoso", "mata pantano", {"Blood Venom": "E", "Poison Bite": "E"},
+  "one strike from below, then it follows, without hurry, whatever is dying", "cold mornings; it cannot bite what it cannot smell", "no frogs singing", "normal", "alone or a pair")
+b("Bark scorpion", "bark scorpion, bark scorpions", (9, 13), "inseto", "mata ruina", {"Rot Venom": "E", "Hard Carapace": "E"},
+  "holds with the claws and lets the tail melt a way in", "the joints of the tail; flip it", "a tree weeping black", "normal", "a pair")
+b("Winter widow", "winter widow, winter widows", (10, 14), "inseto", "mata neve subsolo", {"Frost Venom": "E", "Widow Venom": "E"},
+  "waits in a web that looks like frost; the bite kills the limb first and the rest by morning", "fire, and her own reflection: she attacks it", "frost on a web in summer", "normal", "alone")
+b("Old dream toad", "old dream toad, dream toad king", (12, 16), "escamoso", "pantano mata", {"Dream Venom": "E", "Regeneration": "E"},
+  "fat as a barrel; breathes out a yellow haze and eats whoever sits down to look at it", "a wet cloth over the mouth; it is nearly deaf", "travelers' boots, side by side, empty", "bruto", "alone")
+b("Slime", "slime, slimes", (1, 3), "gosma", "subsolo ruina pantano cidade", {"Acid Body": "F", "Slime Split": "F"},
+  "drops, covers, dissolves slowly", "the core, a cloudy marble inside; salt", "a too clean floor", "pequeno", "a few")
+b("Cave bear", "cave bear, cave bears, black bear, brown bear, a bear, the bear", (12, 16), "fera", "mata montanha subsolo", {"Maul": "E", "Thick Hide": "E"},
+  "bluffs once, stands up, then means it", "its nose", "claw marks higher than a man can reach", "bruto")
+b("Bog hag", "bog hag, hag, swamp hag", (22, 28), "humano", "pantano", {"Glamour": "D", "Bog Breath": "D", "Hex of Fear": "D"},
+  "looks like someone who needs help; bargains before she bites and keeps the letter of any deal", "her true name, or a mirror", "children's things hung to dry", "normal", "alone", True)
+b("Lizardman", "lizardman, lizardmen, lizard folk", (12, 20), "escamoso", "pantano mar", {"Swim": "E", "Scale Armor": "D", "Spear": "E"},
+  "fights in the water by choice, hooks a leg and pulls", "slow when cold", "reed whistles answering each other", "normal", "a hunting party", True)
+b("Wild horse-eater", "horse-eater, grass drake, grass drakes", (24, 29), "escamoso", "campo deserto", {"Charge": "D", "Poison Tail": "D"},
+  "runs its prey tired for miles, then trips it with the tail", "it must stop to cool down", "bones in a straight line across the grass", "bruto", "a pair")
+
+# ------------------------------------------------------------------ goblins (os números batem com o lore)
+b("Goblin", "goblin, goblins, goblin scout, goblin scouts", (2, 6), "goblin", "mata campo subsolo estrada", {"Sneak": "F", "Dirty Fighting": "F"},
+  "a coward alone and a horror in numbers: sand in the eyes, a knife in the calf, laughing at the wrong moments", "kill the one giving orders and they squabble", "scratched arrows on bark, a smell of old grease", "pequeno", "three to eight", True)
+b("Goblin hunter", "goblin hunter, goblin hunters, goblin kidnapper", (5, 12), "goblin", "mata campo cidade", {"Silent Step": "E", "Net Throw": "E", "Poisoned Darts": "E"},
+  "takes the lookout first, never speaks, works with nets and darts and leaves the loud ones for last", "they carry the antidote in a red pouch", "the dog that did not bark", "normal", "four, working as one", True)
+b("Goblin wolf rider", "wolf rider, wolf riders, goblin rider, goblin riders", (10, 18), "goblin", "mata campo estrada", {"Mounted Charge": "D", "Spear": "E"},
+  "hits at the edge of the group and is gone before the answer", "kill the wolf and the rider breaks bones", "double tracks, one deep, one light", "normal", "five or six", True)
+b("Goblin shaman", "goblin shaman, shaman, shamans", (8, 25), "goblin", "mata subsolo", {"Fire Bolt": "E", "Hex of Fear": "D", "Bone Ward": "D"},
+  "stays behind the others, picks the bravest enemy and makes him afraid", "his rattle; his own side fears him", "bones tied in odd numbers", "normal", "with a guard", True)
+b("Hobgoblin", "hobgoblin, hobgoblins", (15, 30), "goblin", "mata subsolo estrada", {"Shield Wall": "D", "Brute Force": "D"},
+  "drilled: shields lock, the second rank stabs low, nobody shouts", "without orders they hold and do not think", "boot prints in step", "normal", "a squad", True)
+b("Bugbear", "bugbear, bugbears", (20, 35), "goblin", "mata subsolo", {"Ambush": "C", "Keen Nose": "D"},
+  "strikes from arm's length in the dark, one blow, and drags the body away", "vain; hates being laughed at", "a wet-dog smell and no birds", "bruto", "alone", True)
+b("Redcap", "redcap, redcaps", (20, 30), "goblin", "subsolo ruina montanha", {"Bloodlust": "C", "Iron Grip": "D"},
+  "goes for ankles and groin with a hatchet, giggling, and gets faster as it gets redder", "must keep the cap wet: ignore the bait and it gets careless", "tiny iron boots at a run", "normal", "a gang of three", True)
+b("Goblin King Skarnak", "Skarnak, goblin king", (38, 38), "goblin", "subsolo", {"Command": "C", "Brute Force": "C", "Paralyzing Touch": "C"},
+  "lets lesser things die to learn how an enemy fights, then does the opposite", "pride: he answers insults in person", "drums that stop all at once", "apice", "a warren", True)
+
+# ------------------------------------------------------------------ mortos-vivos e subterrâneo
+b("Giant rat", "giant rat, giant rats, rat, rats", (1, 4), "fera", "subsolo cidade ruina campo", {"Disease Bite": "F"},
+  "runs from one man and eats two sleeping ones", "fire and cats", "gnawed bones, all the same height", "enxame", "a dozen")
+b("Skeleton", "skeleton, skeletons", (3, 6), "mortovivo", "subsolo ruina", {"Bone Body": "F"},
+  "no fear, no haste, repeats its last battle blow for blow", "breaks to hammers; stabbing it is a waste of time", "a scrape, a pause, a scrape", "pequeno", "a rank of five")
+b("Ghoul", "ghoul, ghouls", (8, 14), "mortovivo", "subsolo ruina cidade", {"Paralyzing Touch": "E", "Devour": "E"},
+  "crawls low and fast, touches once, then starts eating while the victim is still awake", "daylight; it stops for fresher meat", "graves opened from below", "normal", "a few, never one")
+b("Barrow King", "Barrow King", (14, 14), "mortovivo", "subsolo", {"Command Dead": "E", "Iron Grip": "E"},
+  "rises slowly, offers a salute, and crushes wrists", "the crown's empty setting; he obeys oaths made to him", "frost on the inside of the door", "chefe", "his house guard")
+b("Wight", "wight, wights, barrow-wight", (22, 30), "mortovivo", "subsolo ruina neve", {"Frost Touch": "D", "Hex of Fear": "D", "Life Sense": "D"},
+  "knows where every warm thing is; closes doors", "burial goods given back", "breath smoking in summer", "normal")
+b("Wraith", "wraith, wraiths", (35, 44), "espirito", "ruina subsolo corte", {"Spirit Body": "C", "Death Curse": "C", "Shriek": "C"},
+  "asks a question; the wrong answer is any answer", "silver, dawn, its unfinished errand", "every candle leaning the same way", "normal")
+b("Mimic", "mimic, mimics", (12, 25), "gosma", "subsolo ruina", {"Mimicry": "D", "Iron Grip": "D"},
+  "waits years; the first bite takes the hand", "it breathes, very slowly", "a chest with no dust on it", "normal")
+b("Cave crawler", "cave crawler, crawlers, blind crawler", (16, 22), "inseto", "subsolo", {"Shriek": "D", "Wall Crawl": "D"},
+  "blind; screams to see, and the scream is what hurts", "silence, or a louder noise elsewhere", "scratches on the ceiling only", "normal", "three to six")
+b("Gargoyle", "gargoyle, gargoyles", (26, 34), "construto", "ruina cidade corte montanha", {"Stone Skin": "C", "Flight": "D"},
+  "drops like masonry, climbs, drops again", "hammers and bells; it must perch to rest", "one statue too many on the roof", "bruto", "a pair")
+b("Minotaur", "minotaur, minotaurs", (32, 39), "gigante", "subsolo ruina", {"Charge": "C", "Brute Force": "C", "Tracking": "D"},
+  "knows every corner and herds prey into the long corridor", "ropes, corners, a wounded pride", "hoof scrapes sharpened on stone", "bruto", "alone", True)
+
+# ------------------------------------------------------------------ montanha, neve, deserto, gigantes
+b("Orc", "orc, orcs, orc warrior", (10, 18), "humano", "montanha campo estrada", {"Brute Force": "E", "Thick Hide": "E"},
+  "tests an enemy with one honest blow and laughs if it is answered", "honor: a challenge made aloud must be met", "songs, badly sung", "normal", "a war band", True)
+b("Ogre", "ogre, ogres", (20, 28), "gigante", "montanha mata campo", {"Crushing Blow": "D", "Devour": "E"},
+  "throws whatever is near, including people", "stupid, greedy, always hungry", "a door where a door should not be lying", "bruto", "alone or a couple")
+b("Troll", "troll, trolls", (25, 32), "gigante", "montanha mata pantano", {"Regeneration": "C", "Brute Force": "D"},
+  "does not defend itself; it trades wounds and heals", "fire and acid, and the bridge it is proud of", "a bridge with no moss on it", "bruto")
+b("Ice wolf", "ice wolf, ice wolves, winter wolf", (18, 26), "fera", "neve montanha", {"Frost Touch": "D", "Pack Tactics": "D"},
+  "drives travelers in circles until they sit down", "dry shelter and patience", "tracks that begin nowhere", "normal", "a white pack")
+b("Yeti", "yeti, yetis", (28, 36), "gigante", "neve montanha", {"Maul": "C", "Camouflage": "C"},
+  "takes the last of the line without a sound", "burning oil; it protects its young first", "one set of footprints fewer than people", "bruto")
+b("Harpy", "harpy, harpies", (14, 22), "fera", "montanha mar ruina", {"Flight": "D", "Shriek": "E", "Charm": "E"},
+  "drops people, not stones", "wind and nets", "singing with no words in it", "normal", "a flock", True)
+b("Griffin", "griffin, griffins", (30, 36), "fera", "montanha campo", {"Flight": "C", "Keen Eyes": "C", "Maul": "C"},
+  "takes horses first and kills only what hits back", "respects anyone who does not run", "a shadow crossing the road twice", "bruto")
+b("Wyvern", "wyvern, wyverns", (35, 45), "escamoso", "montanha deserto", {"Poison Tail": "C", "Flight": "B"},
+  "hovers out of reach and stings; lands only for the kill", "the wing joint", "sheep missing from the top pasture", "bruto")
+b("Sand stalker", "sand stalker, sand stalkers, sand scorpion, giant scorpion", (18, 26), "inseto", "deserto", {"Sting": "D", "Dig": "D"},
+  "feels footsteps, comes up under the heaviest", "standing on rock", "a dimple in the sand that follows", "normal")
+b("Bandit", "bandit, bandits, highwayman, highwaymen, brigand, brigands, Red Hound, Red Hounds", (6, 16), "humano", "estrada mata campo", {"Ambush": "E", "Dirty Fighting": "E"},
+  "talks first, counts swords, has two friends behind; kills if it is easier than tying knots", "wants money and tomorrow, in that order", "a cart across the road", "normal", "five to nine", True)
+b("Red Hounds captain Varrick", "Varrick", (36, 36), "humano", "estrada mata", {"Dual Daggers": "C", "Command": "D", "Brute Force": "C"},
+  "smiles, gives one chance, and means the second sentence", "he is tired of his own men", "a campfire far too well placed", "chefe", "his Hounds", True)
+
+# ------------------------------------------------------------------ gente, cidade e corte
+b("Cutthroat", "cutthroat, cutthroats, thug, thugs, footpad, mugger, muggers", (5, 14), "humano", "cidade", {"Sneak": "E", "Dirty Fighting": "E", "Pickpocket": "E"},
+  "bumps a shoulder, apologizes, and the second man has the knife", "they expect screaming, not noise at the watch-house", "footsteps that stop when his do", "normal", "three", True)
+b("Slaver", "slaver, slavers, slave catcher, slave catchers", (12, 24), "humano", "cidade mar estrada", {"Net Throw": "D", "Iron Grip": "E", "Poisoned Darts": "E"},
+  "never damages goods: nets, saps, a wet cloth over the mouth", "they fear their buyer more than any sword", "someone being too friendly about where he sleeps", "normal", "four and a cart", True)
+b("Town guard", "guardsman, guardsmen, town guards, watchmen, city watch, city guards", (8, 18), "humano", "cidade corte", {"Spear": "E", "Shield Wall": "E"},
+  "surrounds, orders, clubs the knees; more come every minute", "paperwork, bribes, a superior's name", "whistles", "normal", "a patrol", True)
+b("Mercenary", "mercenary, mercenaries, sellsword, sellswords", (18, 32), "humano", "cidade estrada campo corte", {"Swordsmanship": "D", "Shield Wall": "D"},
+  "wastes nothing, fights in pairs, leaves when the price is wrong", "half pay in advance", "good boots", "normal", "a pair or a company", True)
+b("Knight", "knight, knights, paladin, paladins", (30, 40), "humano", "corte cidade campo estrada", {"Swordsmanship": "C", "Shield Wall": "C", "Mounted Charge": "C"},
+  "armor makes him slow to start and impossible to stop", "heat, mud, a public promise", "people making room", "bruto", "with squires", True)
+b("Assassin", "assassin, assassins, hired killer", (28, 42), "humano", "cidade corte", {"Silent Step": "C", "Ambush": "C", "Poisoned Darts": "C"},
+  "has been in the room for an hour; one attempt, then gone, then another night", "works from a contract with rules in it", "a familiar servant with the wrong shoes", "normal", "alone")
+b("Cultist", "cultist, cultists, fanatic, fanatics", (8, 20), "humano", "cidade ruina subsolo mata", {"Hex of Fear": "E", "Fire Bolt": "E"},
+  "ordinary people who do not stop when they should be in pain", "each knows only one other", "someone kind asking for a birthday", "normal", "three or four", True)
+b("Ashborn", "Ashborn", (20, 40), "demonio", "ruina subsolo cidade", {"Ember Skin": "C", "Burning Fist": "D"},
+  "walks through what should stop it and apologizes", "cold water, and whoever they were before", "a warm doorknob", "bruto", "two", True)
+b("Inquisitor", "inquisitor, inquisitors", (40, 49), "humano", "cidade corte estrada", {"Holy Chains": "B", "Smite": "B", "Appraisal": "B"},
+  "asks quiet questions until the exits are closed", "law: a sworn witness slows them down", "a mirror carried face down", "normal", "with two brothers", True)
+b("Battle mage", "battle mage, battlemage, war mage, hostile mage", (25, 45), "humano", "corte cidade ruina", {"Arcane Bolt": "C", "Bone Ward": "C", "Phase Step": "D"},
+  "keeps the distance and breaks the ground instead of the man", "needs hands, breath and a clear line", "hair standing up", "normal", "with bodyguards", True)
+b("Duelist", "duelist, duelists, duellist", (15, 35), "humano", "corte cidade", {"Swordsmanship": "D", "Phase Step": "E"},
+  "bows, insults, and looks for one habit to punish", "an audience", "chalk on the soles", "normal", "alone, with friends watching")
+b("Pit fighter", "pit fighter, pit fighters, gladiator, gladiators", (12, 30), "humano", "cidade corte", {"Brute Force": "D", "Iron Grip": "D", "Dirty Fighting": "D"},
+  "plays to the crowd until he is hurt, then stops playing", "an old knee", "bets being taken", "bruto")
+
+# ------------------------------------------------------------------ mar e costa
+b("Giant crab", "giant crab, giant crabs, crabman, crabmen", (5, 12), "inseto", "mar", {"Hard Shell": "E", "Mandible Bite": "E"},
+  "sideways, always toward the water, with someone's leg", "the eye stalks", "a beach with no gulls", "normal", "a colony")
+b("Drowned one", "drowned one, drowned ones, drowned sailor, drowned sailors, the drowned", (8, 15), "mortovivo", "mar pantano", {"Grasping Hands": "E", "Swim": "E"},
+  "holds on and walks back down", "cannot leave salt water for long; its own name", "wet footprints that only arrive", "normal", "a crew")
+b("Shock eel", "shock eel, shock eels, giant eel", (10, 14), "escamoso", "mar pantano subsolo", {"Shock": "E", "Swim": "E"},
+  "one touch, and then the water does the rest", "dry land", "dead fish floating belly up", "pequeno", "a few")
+b("Pirate", "pirate, pirates, corsair, corsairs", (10, 22), "humano", "mar cidade", {"Dirty Fighting": "D", "Swordsmanship": "E"},
+  "ropes, smoke and noise; they want the ship whole", "shares: insult the split and they argue", "a flag changed at the last minute", "normal", "a boarding party", True)
+b("Brine Matriarch", "Brine Matriarch", (25, 25), "inseto", "mar subsolo", {"Hard Shell": "C", "Grasping Hands": "C"},
+  "floods the cave before she shows herself", "the tide leaves her stranded twice a day", "salt growing on the walls like flowers", "chefe", "her brood")
+b("Siren", "siren, sirens", (24, 34), "escamoso", "mar", {"Charm": "C", "Swim": "C", "Shriek": "D"},
+  "sings what the listener misses most", "wax, or someone who has nothing to miss", "sailors smiling at an empty rock", "normal", "three voices", True)
+b("Kraken", "kraken", (72, 72), "gigante", "mar", {"Grasping Hands": "S", "Swim": "S", "Terrifying Roar": "A"},
+  "takes the rudder, then the masts, then waits", "it lets go of what burns", "the sea going flat", "apice")
+
+# ------------------------------------------------------------------ ruínas do céu, demônios, coisas grandes
+b("Sky-golem", "sky-golem, sky golem, sky-golems, golem, golems", (28, 32), "construto", "ruina", {"Stone Skin": "C", "Shock": "C", "Regeneration": "D"},
+  "obeys an order nobody remembers; stops exactly at a line on the floor", "the word carved under its chin", "dust falling in rhythm", "bruto", "pairs at doors")
+b("Imp", "imp, imps", (6, 14), "demonio", "ruina cidade corte", {"Fire Bolt": "F", "Glamour": "E", "Flight": "F"},
+  "steals the important thing and offers to sell it back", "keeps every bargain exactly", "small burns on the ceiling", "pequeno", "one too many", False)
+b("Lesser demon", "lesser demon, lesser demons, demon soldier, demon soldiers", (30, 42), "demonio", "ruina campo corte", {"Burning Fist": "C", "Brute Force": "C", "Hex of Fear": "C"},
+  "fights like a professional and collects teeth", "blessed iron; contracts", "milk turning in the jug", "bruto", "a file of six", True)
+b("Succubus", "succubus, incubus, succubi", (32, 45), "demonio", "cidade corte", {"Charm": "B", "Glamour": "C", "Blood Drain": "C"},
+  "is never the most beautiful person in the room, only the one who listens", "being told the truth", "three people describing her differently", "normal", "alone", True)
+b("Vampire", "vampire, vampires", (50, 60), "mortovivo", "corte ruina cidade", {"Blood Drain": "A", "Mist Form": "A", "Charm": "B"},
+  "courteous; ends fights by being behind people", "sun, thresholds, vanity", "a house with no flies", "chefe", "with servants", True)
+b("Basilisk", "basilisk, basilisks", (40, 47), "escamoso", "deserto montanha ruina", {"Petrifying Gaze": "B", "Poison Bite": "B"},
+  "does not hurry; the garden of statues is its larder", "mirrors, roosters, fighting blind", "a statue with an expression", "bruto")
+b("Manticore", "manticore, manticores", (38, 46), "fera", "montanha deserto", {"Poison Tail": "B", "Flight": "C", "Mimicry": "C"},
+  "calls for help in a human voice", "greedy for praise", "a voice that uses the same three words", "bruto")
+b("Hydra", "hydra, hydras", (44, 55), "escamoso", "pantano ruina", {"Regeneration": "B", "Poison Bite": "B"},
+  "every head has its own opinion", "fire on the stumps", "a lake without frogs", "chefe")
+b("The Hanged Oak", "Hanged Oak", (46, 46), "planta", "mata", {"Root Grasp": "C", "Strangling Branches": "B", "Sap Drain": "C", "Seed of Thorns": "C"},
+  "feels every step in its clearing; keeps the living as long as it can", "an amber knot deep in the trunk", "a valley without birds", "apice", "", True)
+b("Treant", "treant, treants, walking tree", (30, 40), "planta", "mata", {"Root Grasp": "C", "Stone Skin": "D"},
+  "slow to anger and slower to forget", "fire, axes, a good argument", "a path that has moved", "bruto")
+b("The Ghost Stag", "Ghost Stag", (58, 58), "espirito", "mata", {"Spirit Body": "B", "Forest Ward": "B", "Moonlight Lance": "B"},
+  "lets the forest fight first and looks sad about it", "it will not harm the innocent", "flowers opening at the wrong hour", "apice")
+b("The Butcher", "Tobias Grell, the Butcher", (48, 48), "humano", "mata", {"Devour": "A", "Ambush": "B", "Tracking": "B"},
+  "talks the whole time, gently, about what it will be used for", "he always keeps his word", "a small tower of bones", "apice", "", True)
+b("Glitched beast", "glitched beast, glitched monster, glitched creature, red window, red status window", (15, 45), "construto", "mata ruina subsolo campo", {"Phase Step": "C", "Mimicry": "D"},
+  "repeats the same second twice, then does something no animal does", "it cannot follow anyone who does the unexpected", "a sound that arrives before its cause", "bruto")
+b("Bone Duchess Morvaine", "Morvaine", (92, 92), "mortovivo", "corte ruina", {"Command Dead": "S", "Death Curse": "S", "Bone Ward": "S"},
+  "a hostess; her guests get up when they are killed", "a collector's greed", "good perfume over something else", "apice", "an army", True)
+b("Gorrath the Ruinous", "Gorrath", (95, 95), "gigante", "campo corte", {"Brute Force": "S", "Thunderclap": "S", "Iron Skin": "S"},
+  "gives every opponent one free blow", "his word", "soldiers putting down their weapons", "apice", "a legion")
+b("Dragon", "dragon, dragons, drake, drakes", (75, 95), "escamoso", "montanha deserto ruina", {"Fire Breath": "S", "Scale Armor": "S", "Flight": "S", "Hex of Fear": "A"},
+  "conversation first; it is older than the kingdom and bored", "its hoard, its name, the scale it lost", "a warm wind from a cold cave", "apice")
+
+# ------------------------------------------------------------------ mar, neve e deserto dos primeiros níveis
+b("Rag gull", "rag gull, rag gulls", (3, 7), "fera", "mar", {"Flight": "F", "Leap": "F"},
+  "goes for eyes and bright buttons, always from the sun", "bread; loud noise", "a sailor wearing a bucket", "enxame", "a flock")
+b("Snow lynx", "snow lynx, snow lynxes", (6, 12), "fera", "neve montanha", {"Silent Step": "E", "Leap": "E"},
+  "follows for a day before it decides", "it hates being looked at", "a second line of tracks inside your own", "normal")
+b("Rime hound", "rime hound, rime hounds", (10, 16), "fera", "neve", {"Frost Touch": "E", "Pack Tactics": "E"},
+  "they breathe on the ground until nobody can run", "salt; they cannot stop on ice either", "frost on the inside of the tent", "normal", "five or six", False)
+b("Dust adder", "dust adder, dust adders", (4, 9), "escamoso", "deserto", {"Venom Bite": "E", "Camouflage": "F"},
+  "one strike, then it leaves and lets the heat finish", "vibration makes it hide", "a rope where nobody dropped one", "pequeno")
+b("Tomb scarab", "tomb scarab, tomb scarabs, scarab swarm", (8, 14), "inseto", "deserto ruina", {"Swarm Tactics": "E", "Hard Carapace": "E"},
+  "pours like water out of a wall and only wants what bleeds", "lamp oil", "sand that trickles upward", "enxame", "thousands")
+
+# ------------------------------------------------------------------ rank A e acima: o fim da estrada também tem dentes
+b("Old wyrm-spawn", "wyrm-spawn, wyrmspawn", (50, 58), "escamoso", "montanha deserto", {"Fire Breath": "A", "Scale Armor": "A"},
+  "young, vain and learning; plays with whatever fights back", "it copies the last thing that hurt it", "melted snow in the shape of a sleeper", "bruto", "two from one nest")
+b("Storm roc", "storm roc, storm rocs", (50, 60), "fera", "montanha mar neve", {"Thunderclap": "A", "Flight": "A"},
+  "drops what it catches from very high, then eats at leisure", "grounded, it is slow and frightened", "every horse lying down at once", "bruto", "a pair")
+b("Abyssal knight", "abyssal knight, abyssal knights", (50, 62), "demonio", "campo corte ruina subsolo", {"Swordsmanship": "A", "Shadow Bolt": "B", "Iron Skin": "A"},
+  "salutes, then uses every dirty trick a war has", "it is bound to answer its own true name", "crows walking instead of flying", "bruto", "a file of four", True)
+b("High inquisitor", "high inquisitor, high inquisitors", (50, 58), "humano", "cidade corte estrada", {"Holy Chains": "A", "Smite": "A", "Appraisal": "B"},
+  "arrives with paperwork, chains first and questions later", "is never alone and never trusts the others", "a street with every shutter closed", "normal", "with ten men", True)
+b("Master assassin", "master assassin, master assassins", (50, 60), "humano", "cidade corte", {"Shadow Bolt": "A", "Silent Step": "A", "Poisoned Darts": "A"},
+  "has been in the room for an hour", "will not do it for free, or twice", "a servant nobody hired", "normal", "alone")
+b("Elder treant", "elder treant, elder treants", (50, 62), "planta", "mata", {"Root Grasp": "A", "Stone Skin": "A", "Regeneration": "B"},
+  "moves the whole grove instead of itself", "the oldest root, which it never moves", "birdsong from a season ago", "bruto")
+b("Drowned leviathan", "leviathan, leviathans", (60, 78), "mortovivo", "mar", {"Devour": "S", "Regeneration": "A", "Shriek": "A"},
+  "the sea goes flat, then it goes up", "it still has the harpoon that killed it", "fish jumping onto the deck", "bruto")
+b("Void stalker", "void stalker, void stalkers", (60, 75), "construto", "ruina subsolo mata campo", {"Phase Step": "S", "Mimicry": "A", "Devour": "A"},
+  "takes the place of somebody in the party and waits", "it does not know what was said before it came", "one person too many at the fire", "bruto", "alone", True)
+b("Frost giant", "frost giant, frost giants", (52, 66), "gigante", "neve montanha", {"Brute Force": "A", "Frost Touch": "A", "Crushing Blow": "A"},
+  "throws the landscape", "honors a wager, always", "a hill that was not there yesterday", "bruto", "a family")
+b("Glass djinn", "glass djinn, djinn, djinns", (60, 80), "espirito", "deserto ruina", {"Glamour": "S", "Gust": "S", "Mist Form": "A"},
+  "grants the fight exactly as it was asked for", "words; it must keep to the letter", "a table laid for guests in open sand", "bruto", "alone", True)
+b("Plague bishop", "plague bishop, plague bishops", (54, 68), "mortovivo", "corte cidade ruina subsolo", {"Death Curse": "A", "Disease Bite": "A", "Command Dead": "A"},
+  "blesses the wounded and they get up on the wrong side", "the bell it carries, never rung", "bread that rots in the hand", "normal", "with a congregation")
+b("Bog mother", "bog mother", (55, 70), "gosma", "pantano", {"Bog Breath": "A", "Mimicry": "A", "Regeneration": "A"},
+  "calls with the voice of whoever drowned last", "dry ground", "hands under the lily pads, all left", "bruto")
+b("Archmage of the wars", "war archmage, war archmages", (55, 72), "humano", "corte ruina cidade campo", {"Arcane Bolt": "S", "Thunderclap": "A", "Shield Wall": "A"},
+  "fights from far away and hates to repeat a spell", "arrogance, and close quarters", "maps going blank", "normal", "with apprentices", True)
+b("Oathless king", "oathless king, oathless kings", (90, 98), "mortovivo", "ruina subsolo", {"Swordsmanship": "S", "Command": "S", "Bone Ward": "S"},
+  "asks for one reason to stand aside, and listens", "the name of the one he betrayed", "torches bowing", "chefe", "his whole guard, still loyal", True)
+b("Star-eater", "star-eater, star eater", (95, 110), "demonio", "ruina deserto mar neve", {"Devour": "S+", "Phase Step": "S", "Terrifying Roar": "S"},
+  "takes light first, then sound, then names", "it can be fed something worse than itself", "a constellation missing", "apice")
+b("Angel of the Codex", "angel of the codex, codex angel", (100, 115), "construto", "corte ruina campo", {"Smite": "S+", "Holy Chains": "S", "Flight": "S"},
+  "corrects, does not fight; what it touches was never there", "it cannot act on what the System has not recorded", "status windows closing by themselves", "apice", "", True)
+
+# ------------------------------------------------------------------ para os testes: python3 bestiario.py
+if __name__ == "__main__":
+    import skills
+    faltam = sorted({n for x in BICHOS for n in x["skills"] if n not in skills.SKILLS})
+    from poder import RANKS, NIVEL_MIN
+    rank = lambda lv: [r for r in RANKS if lv >= NIVEL_MIN[r]][-1]
+    altas = [(x["nome"], x["lv"], n, r) for x in BICHOS for n, r in x["skills"].items() if RANKS.index(r) > RANKS.index(rank(x["lv"][1])) + 1]
+    print(len(BICHOS), "bichos; skills que faltam na tabela:", faltam or "nenhuma", "; skill 2 ranks acima do bicho:", altas or "nenhuma")
+    from collections import Counter
+    print(Counter(o for x in BICHOS for o in x["onde"]), Counter(x["corpo"] for x in BICHOS))
+    ch = Counter(c.lower() for x in BICHOS for c in x["chaves"]); print("chaves repetidas:", [c for c, n in ch.items() if n > 1] or "nenhuma")
+
+
+# ------------------------------------------------------------------ bichinhos comuns
+# Não lutam, nunca são sorteados como inimigo e soltos no texto não contam ("a crow caws" é só um corvo).
+# Servem para quem rouba skill: matar um rato do campo rende o passo dele, sempre no rank F.
+def miudo(nome, chaves, skill, onde, corpo="fera"):
+    b(nome, chaves, (1, 1), corpo, onde, {skill: "F"}, porte="enxame"); BICHOS[-1]["miudo"] = True
+
+
+miudo("Field mouse", "mouse, mice, field mice, vole, shrew", "Silent Step", "campo cidade subsolo mata estrada")
+miudo("Squirrel", "squirrel, squirrels, chipmunk", "Light Step", "mata")
+miudo("Hare", "hare, hares, rabbit, rabbits", "Leap", "campo mata estrada neve")
+miudo("Crow", "crow, crows, raven, ravens, magpie, jay", "Keen Eyes", "campo cidade mata estrada montanha")
+miudo("Sparrow", "sparrow, sparrows, finch, thrush, pigeon, pigeons, dove", "Light Body", "cidade campo mata corte")
+miudo("Frog", "frog, frogs, toad, toads", "Swim", "pantano mata")
+miudo("Trout", "trout, carp, minnow, minnows, perch, fish", "Water Breath", "mar pantano mata")
+miudo("Snail", "snail, snails, tortoise, turtle", "Hard Shell", "mata cidade pantano")
+miudo("Earthworm", "worm, worms, earthworms, grub, grubs", "Life Sense", "campo mata subsolo", "inseto")
+miudo("Moth", "moth, moths, butterfly, butterflies", "Camouflage", "mata cidade campo", "inseto")
+miudo("Cricket", "cricket, crickets, grasshopper, grasshoppers, cicada", "Echo Call", "campo mata", "inseto")
+miudo("Wasp", "wasp, wasps, bee, bees, bumblebee", "Sting", "mata campo cidade", "inseto")
+miudo("Mosquito", "mosquitoes, gnat, gnats, horsefly, housefly, leech, leeches, tick", "Blood Drain", "pantano mata mar", "inseto")
+miudo("Lizard", "lizards, gecko, geckos, newt, salamander", "Wall Crawl", "deserto montanha ruina mata", "escamoso")
+miudo("Hedgehog", "hedgehogs, porcupine", "Thorn Skin", "mata campo")
+miudo("Mole", "moles, badger, badgers", "Dig", "campo mata subsolo")
+miudo("Bat", "bats", "Echo Sight", "subsolo ruina cidade mata")
+miudo("Owl", "owls", "Night Vision", "mata ruina")
+miudo("Weasel", "weasels, stoat, ferret, marten", "Ambush", "mata campo neve")
+miudo("Fox", "foxes", "Keen Nose", "mata campo neve estrada")
+miudo("Snake", "snakes, adder, grass snake", "Venom Bite", "mata campo deserto ruina", "escamoso")
+miudo("Deer", "doe, fawn, roe deer", "Wind Step", "mata campo")
+miudo("Hen", "hens, chicken, chickens, rooster, goose, duck", "Shriek", "cidade campo")
+miudo("Goat", "goats, sheep, lamb", "Charge", "campo montanha")
+miudo("Pig", "pigs, piglet, hog", "Thick Hide", "campo cidade")
+miudo("Crab", "crabs, crayfish", "Iron Grip", "mar")

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# O comando do jogo. `wildmarch` sozinho mostra a ajuda.
+set -u
+AQUI="$(dirname "$(readlink -f "$0")")/scripts"
+ajuda() { cat <<'T'
+wildmarch: um RPG de fantasia narrado por um modelo de IA que roda no seu computador
+
+  jogar [--sem-navegador]   liga o jogo e abre no navegador
+  foco                      para o que não é preciso no computador e liga o jogo (pede a sua senha)
+  parar                     desliga tudo
+  status                    mostra se está ligado e os endereços (PC e celular)
+
+  imagens                   abre o painel que gera as imagens da história
+  imagens gerar 30          gera 30 imagens (também: 2h, 90min, 23:30)
+  imagens parar             para de gerar
+
+  modelo                    mostra os modelos escolhidos e o catálogo
+  modelo narrador NOME      troca quem narra (nome do catálogo, ou um arquivo .gguf)
+  modelo fundo NOME         troca quem resume a história
+  modelo imagens NOME       troca quem desenha
+  modelo novo NOME LINK     põe um modelo novo no catálogo
+
+  historia                  lista as histórias do jogo e as guardadas no projeto
+  historia guardar [NOME]   copia a história atual para historias/, para o seu backup
+  historia carregar NOME    põe uma história guardada no jogo
+
+  mudanca guardar ARQ.zip   leva o seu jogo inteiro para outro computador (histórias, ajustes, imagens)
+  mudanca trazer ARQ.zip    no computador novo, depois do ./instalar.sh
+
+  atualizar                 baixa a versão nova do projeto e remonta o jogo
+  testar                    roda os testes do motor (não precisa de modelo)
+T
+}
+case "${1:-ajuda}" in
+  jogar)    shift; exec "$AQUI/jogar.sh" "$@" ;;
+  foco)     shift; exec "$AQUI/modo_foco.sh" "$@" ;;
+  parar)    exec "$AQUI/jogar.sh" parar ;;
+  status)   exec "$AQUI/jogar.sh" status ;;
+  imagens)  shift; exec "$AQUI/imagens.sh" "$@" ;;
+  modelo|modelos) shift; . "$AQUI/comum.sh"; modelos "$@" ;;
+  historia) shift; . "$AQUI/comum.sh"; exec python3 "$AQUI/historia.py" "$@" ;;
+  mudanca)  shift; . "$AQUI/comum.sh"; python3 "$AQUI/pacote.py" "$@" || exit 1
+            if [ "${1:-}" = trazer ]; then python3 "$AQUI/preparar.py" && python3 "$RPG/retratos/exportar_galeria.py"; fi ;;
+  atualizar) . "$AQUI/comum.sh"; git -C "$RPG" pull --ff-only && python3 "$AQUI/preparar.py" ;;
+  montar)   . "$AQUI/comum.sh"; exec python3 "$AQUI/preparar.py" ;;
+  testar)   shift; exec "$AQUI/../mundo/testes/rodar.sh" "$@" ;;
+  ajuda|-h|--help) ajuda ;;
+  *) echo "Não conheço '$1'."; echo; ajuda; exit 1 ;;
+esac

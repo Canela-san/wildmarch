@@ -1,0 +1,13 @@
+// Imprime a régua do mundo e simula lutas, para ver se dá para morrer e quanto tempo leva para ficar forte.
+import { M, C, tabela, ficha, acaso } from './base.mjs';
+const jogador = (lv, def) => { const s = 1 + (lv - 1) * 2 + Math.floor((lv - 1) * 1.5); return ficha({ lv, hpMax: 50 + 30 * (lv - 1), hp: 50 + 30 * (lv - 1), STR: s, AGI: s, skills: def ? [{ nome: 'Hard Carapace', rank: def, prog: 0 }] : [] }); };
+console.log('rank  Lv   HP comum  golpe  HP chefe  EXP p/ nível  abates p/ nível  defesa');
+for (const r of M.RANKS) { const lv = { F: 5, E: 15, D: 25, C: 35, B: 45, A: 55, S: 75, 'S+': 95 }[r]; const e = jogador(lv, r); console.log(r.padEnd(5), String(lv).padEnd(4), String(C.vida(lv)).padEnd(9), C.golpe(lv).join('-').padEnd(8), String(C.vida(lv, 'chefe')).padEnd(8), String(M.precisa(lv)).padEnd(13), (M.precisa(lv) / C.expAbate(lv, lv)).toFixed(1).padEnd(15), C.reducao(e, tabela, r) + '%'); }
+/** Luta até o fim: cada resposta é um dado; o inimigo cai na primeira resposta boa depois do mínimo. */
+function lutar(e, luta, rnd, com = []) { e = structuredClone(e); e.com = com; let r = 0; while (r < 12) { const d = C.rolar(e, tabela, luta, 'luta', 'I attack it, aim for the weak point', rnd); e.hp -= d.dano; if (e.hp <= 0) return { morreu: true, r: r + 1 }; r++; if (r > C.PORTE[luta.porte].dura && d.res !== 'ruim') return { r, hp: e.hp / e.hpMax }; } return { r, hp: e.hp / e.hpMax }; }
+console.log('\njogador x inimigo (sem companheiro, vida cheia): morre / respostas / HP que sobra');
+for (const [lv, def, il, porte, nome] of [[3, 'E', 4, 'pequeno', 'besouro'], [3, 'E', 6, 'normal', 'aranha'], [3, 'E', 10, 'normal', 'lobo Lv 10'], [3, 'E', 18, 'normal', 'hobgoblin'], [3, 'E', 22, 'bruto', 'owlbear'], [10, 'E', 10, 'normal', 'lobo'], [10, 'E', 14, 'chefe', 'Barrow King'], [20, 'D', 22, 'bruto', 'owlbear'], [30, 'C', 38, 'apice', 'Goblin King'], [60, 'A', 60, 'normal', 'S comum'], [80, 'S', 80, 'apice', 'dragão'], [80, 'S', 35, 'normal', 'cavaleiro']]) {
+    const rnd = acaso(7); let m = 0, r = 0, h = 0; const n = 2000; for (let i = 0; i < n; i++) { const x = lutar(jogador(lv, def), { lv: il, porte, id: '' }, rnd); m += !!x.morreu; r += x.r; h += x.hp || 0; }
+    console.log(`Lv ${lv}`.padEnd(6), nome.padEnd(14), `Lv ${il} ${porte}`.padEnd(16), `${(m / n * 100).toFixed(0)}%`.padEnd(5), (r / n).toFixed(1).padEnd(5), `${(h / Math.max(1, n - m) * 100).toFixed(0)}%`);
+}
+let e = jogador(3, 'E'), n = 0; const s = { nome: 'x', rank: 'F', prog: 0, }; console.log('\ncópias até cada rank (sempre do mesmo rank):'); let t = 0; for (const r of M.RANKS.slice(0, 6)) { const c = Math.ceil(M.metaDoRank(r) / 3); t += c; console.log(`${r} -> ${M.RANKS[M.RANKS.indexOf(r) + 1]}: ${c} cópias ${r} (total ${t})`); }

@@ -1,0 +1,28 @@
+/* Imagens da história */
+.rpg-imgs { display: flex; flex-wrap: wrap; gap: 0.6em; margin: 0.6em 0 0.3em; }
+.rpg-img { margin: 0; cursor: zoom-in; border: 1px solid rgba(110, 190, 255, 0.4); border-radius: 8px;
+    overflow: hidden; background: rgba(9, 17, 36, 0.9); box-shadow: 0 0 10px rgba(80, 170, 255, 0.18); }
+.rpg-img img { display: block; width: 100%; height: auto; }
+.rpg-img figcaption { padding: 0.25em 0.6em; font-size: 0.8em; color: #9fdcff; letter-spacing: 0.04em; }
+.rpg-img-npc { width: 8em; }
+.rpg-img-cena, .rpg-img-batalha, .rpg-img-chefe { width: 100%; max-width: 34em; }
+dialog.rpg-img-zoom { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+    border: 0; background: rgba(0, 0, 0, 0.93); color: #cfe8ff; overflow: hidden; }
+dialog.rpg-img-zoom[open] { display: flex; flex-direction: column; }
+dialog.rpg-img-zoom::backdrop { background: rgba(0, 0, 0, 0.6); }
+.rpg-img-area { flex: 1 1 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.rpg-img-area img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; cursor: zoom-in; }
+.rpg-img-zoom.perto .rpg-img-area { display: block; overflow: auto; }
+.rpg-img-zoom.perto img { max-width: none; max-height: none; height: 100%; min-width: 220%; width: auto; object-fit: cover; cursor: zoom-out; display: block; }
+.rpg-img-pe { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.6em 1em calc(0.6em + env(safe-area-inset-bottom)); }
+.rpg-img-pe button { padding: 0.5em 1.2em; border-radius: 8px; border: 1px solid rgba(110, 190, 255, 0.5); background: rgba(18, 36, 68, 0.95); color: #cfe8ff; font-size: 1em; }
+/* agora as imagens ficam dentro do texto, depois do parágrafo da cena */
+.mes_text .rpg-imgs { margin: 0.7em 0; }
+.mes_text .rpg-img-npc { width: 11em; }
+.mes_text .rpg-img img { margin: 0; max-width: 100%; }
+/* fundo da tela que acompanha o lugar da história. Escurecido e um pouco borrado: é clima, e o texto vem primeiro */
+#rpg-fundo { position: absolute; inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: -1; overflow: hidden; pointer-events: none; }
+#rpg-fundo > div { position: absolute; inset: -12px; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.4s ease; filter: brightness(0.62) blur(2px); }
+#rpg-fundo > .rpg-fundo-noite { filter: brightness(0.3) saturate(0.65) blur(2px); }
+@media (max-width: 1000px) { body.rpg-com-fundo #chat { background-color: rgba(14, 15, 20, 0.8); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { #rpg-fundo > div { transition: none; } }

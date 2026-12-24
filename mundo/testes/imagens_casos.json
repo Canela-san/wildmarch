@@ -1,0 +1,755 @@
+[
+ {
+  "n": "conversa sobre goblins",
+  "quer": [],
+  "com": [
+   "Mira"
+  ],
+  "ja": [
+   "mira"
+  ],
+  "t": "\"The reeve blames goblins,\" Mira says. \"Goblins raid farms, goblins fight. Everyone loves a goblin story.\"\n\nShe kicks a pinecone off the path and keeps walking, one hand on her bow."
+ },
+ {
+  "n": "galho baixo e insetos",
+  "quer": [],
+  "t": "You duck under a low-hanging branch and follow the stream north. Insects hum in the heat, and somewhere behind you a woodpecker works at a dead trunk."
+ },
+ {
+  "n": "palavras de luta sem luta",
+  "quer": [],
+  "t": "Mira swings the pack onto her shoulder and strikes a match. The smell of sulfur drifts over the camp while you fight the knot in your bootlace.",
+  "com": [
+   "Mira"
+  ],
+  "ja": [
+   "mira"
+  ]
+ },
+ {
+  "n": "vai chegar em Greywater um dia",
+  "quer": [],
+  "t": "You think about Greywater, two miles south, and about the notice on the well. The town will still be there tomorrow. For now the forest is quiet and the light is going."
+ },
+ {
+  "n": "chega em Greywater",
+  "quer": [
+   "c_greywater"
+  ],
+  "lugar": "Greywater, the town square",
+  "t": "The palisade of Greywater rises out of the drizzle, and the gate guard waves you both through with barely a glance. Mud sucks at your boots as you cross the square, past the stone well and the shuttered houses."
+ },
+ {
+  "n": "taverna",
+  "quer": [
+   "c_lantern"
+  ],
+  "lugar": "Greywater, the Last Lantern",
+  "antes": "Greywater, the town square",
+  "t": "Heat and noise hit you as you push the door of the Last Lantern open. A fire roars in the big hearth, tankards slam on tables, and every head turns for half a second before the talk picks up again."
+ },
+ {
+  "n": "entra na guilda, conhece Maddy",
+  "quer": [
+   "maddy",
+   "c_guild"
+  ],
+  "folga": 1,
+  "lugar": "Greywater guild post",
+  "antes": "Greywater",
+  "com": [
+   "Maddy"
+  ],
+  "t": "The guild post is a converted barn, all lanterns and hay, with a quest board buried under old papers.\n\nBehind the counter a freckled young woman with an orange braid looks up from her ledger. Maddy taps the page with a pencil and looks you over as if you were a doubtful coin."
+ },
+ {
+  "n": "Maddy so citada",
+  "quer": [],
+  "t": "\"Ask Maddy at the guild,\" the farmer mutters, not looking up from his turnips. \"She writes everything down.\"\n\nHe wipes his hands on his trousers and turns back to the row."
+ },
+ {
+  "n": "aranha luta",
+  "quer": [
+   "b_spider1|b_spider2"
+  ],
+  "t": "The spider drops from its web, legs spread, and lunges at you. You raise your palm and a burst of light blinds it. Mira's arrow thuds into its leg and it crashes against the trunk, thrashing.",
+  "com": [
+   "Mira"
+  ],
+  "ja": [
+   "mira"
+  ]
+ },
+ {
+  "n": "lobos",
+  "quer": [
+   "b_wolf1|b_wolf2"
+  ],
+  "t": "Three dire wolves slip out of the dark between the pines, circling. The biggest lowers its head, growls, and leaps at your throat. You throw yourself sideways and slash at its flank."
+ },
+ {
+  "n": "goblins emboscada",
+  "quer": [
+   "b_goblin1|b_goblin2|b_goblin3"
+  ],
+  "t": "The bushes explode. Four goblins rush you with rusty knives, shrieking, while an arrow hisses past your ear. You dodge the first blade and stab the second goblin under the ribs."
+ },
+ {
+  "n": "roubo de goblin",
+  "quer": [
+   "r_goblin"
+  ],
+  "t": "The goblin folds over your knife and goes limp at your feet. A thread of cold blue light lifts out of its chest and sinks into your palm.\n\n**[System] Goblin killed. +25 EXP.**\n\n**[System] Skill stolen: Sneak Attack (F).**"
+ },
+ {
+  "n": "level up",
+  "quer": [
+   "lv.|s_level."
+  ],
+  "folga": 0,
+  "t": "Warmth floods through you, golden and dizzying, and for a moment the whole clearing seems to hold its breath. Your cuts close. Your arms feel lighter.\n\n**[System] Level up! You reached Lv 4.**"
+ },
+ {
+  "n": "vagalumes sem imagem",
+  "quer": [
+   "v_trilha|c_vagalumes"
+  ],
+  "t": "The path narrows between ferns. You walk for half an hour without talking, listening to the leaves, and stop once to drink from a spring."
+ },
+ {
+  "n": "banho rio nao luta",
+  "quer": [
+   "v_lavar"
+  ],
+  "folga": 1,
+  "t": "You wash the blood from your hands in the stream. The water is so cold it hurts. When you stand up the sun is already behind the hills."
+ },
+ {
+  "n": "Red Hounds citados",
+  "quer": [
+   "n_corvo"
+  ],
+  "t": "\"Red Hounds,\" the merchant whispers. \"They took the whole caravan.\" He keeps glancing at the road, where nothing moves but a crow hopping along a wheel rut."
+ },
+ {
+  "n": "forca citada",
+  "quer": [],
+  "t": "\"They hanged a man last week,\" says the innkeeper, wiping a mug. \"Stole a pig.\" She shrugs and pours you another ale."
+ },
+ {
+  "n": "forca de verdade",
+  "quer": [
+   "d_forca"
+  ],
+  "lugar": "Valecrest, square",
+  "t": "Two men stand on the gallows with nooses around their necks while the crowd eats roasted nuts. The hangman checks the ropes, nods, and pulls the lever. Both hanged men jerk and swing over the silent square."
+ },
+ {
+  "n": "besouro com pedra",
+  "quer": [
+   "b_beetle_p1"
+  ],
+  "t": "You bring the stone down on the stag beetle. The shell cracks with a wet little sound and the finger-long insect stops moving."
+ },
+ {
+  "n": "Sela atira",
+  "quer": [
+   "sela.*"
+  ],
+  "com": [
+   "Sela"
+  ],
+  "ja": [
+   "sela"
+  ],
+  "t": "Sela is already moving. She draws her bow in one smooth motion, squints down the arrow, and lets it fly between two trees."
+ },
+ {
+  "n": "Barrow",
+  "quer": [
+   "c_barrow"
+  ],
+  "lugar": "The Hollow Barrow, entrance",
+  "t": "The hill is too round to be a hill. A stone doorway gapes in its side, black and cold, with dead trees leaning around it like mourners. Nobody has cut the grass on the Hollow Barrow for a hundred years."
+ },
+ {
+  "n": "mercado de escravos",
+  "quer": [
+   "d_escravo1"
+  ],
+  "t": "A line of chained prisoners in rags trudges down the muddy road in the rain, and a mounted guard cracks his whip at the last of them. The slave caravan does not slow for you."
+ },
+ {
+  "n": "acampamento com a Mira",
+  "quer": [
+   "mira",
+   "v_acampamento"
+  ],
+  "com": [
+   "Mira Thornwood"
+  ],
+  "lugar": "Old logging camp",
+  "t": "The trees open onto an old logging site: grey stumps, a stack of rotting logs, and one canvas tent patched with darker thread.\n\nMira drops her pack beside the tent and unstrings her longbow. A scar cuts through her left eyebrow, pale against the sunburn. She watches you look around."
+ },
+ {
+  "n": "pegadas",
+  "quer": [
+   "v_pegadas|mira2"
+  ],
+  "folga": 1,
+  "ja": [
+   "mira"
+  ],
+  "com": [
+   "Mira Thornwood"
+  ],
+  "hora": "late afternoon",
+  "t": "Mira crouches where the mud is still wet and touches the edge of a small bare footprint. There are more beyond it, a line of them, and they lead straight into the trees."
+ },
+ {
+  "n": "fogueira a noite",
+  "quer": [
+   "v_fogueira"
+  ],
+  "folga": 1,
+  "ja": [
+   "mira"
+  ],
+  "hora": "night",
+  "t": "You eat by the fire, a pot of thin stew hanging over the flames. Sparks climb into the dark between the branches. The bedrolls are damp, but the heat makes up for it, and for a while nobody says anything."
+ },
+ {
+  "n": "teia grande",
+  "quer": [
+   "v_teia"
+  ],
+  "folga": 1,
+  "t": "Ahead, between two old oaks, a web as wide as a barn door shivers in the wind. Dew hangs from it in rows. Something wrapped in silk turns slowly in the middle."
+ },
+ {
+  "n": "crianca sumida",
+  "quer": [
+   "v_casa_aberta"
+  ],
+  "folga": 1,
+  "hora": "night",
+  "lugar": "Hill Farm",
+  "t": "The cottage door stands open to the night. Inside, a small bed is empty, the blanket thrown back, and a wooden horse lies on its side on the floor. Whoever slept here is gone."
+ },
+ {
+  "n": "quarto da estalagem",
+  "quer": [
+   "v_quarto"
+  ],
+  "folga": 1,
+  "hora": "night",
+  "lugar": "Last Lantern, upstairs room",
+  "antes": "Last Lantern",
+  "t": "The room is small: a narrow bed with a wool blanket, a candle on a stool, a window that does not quite close. You bar the door, sit down, and feel the whole day land on your shoulders at once."
+ },
+ {
+  "n": "andando sem nada demais",
+  "quer": [
+   "v_trilha"
+  ],
+  "folga": 0,
+  "t": "The trail squeezes between old trees and waist-high ferns. Light falls through the leaves in long bars. You walk in silence for the better part of an hour."
+ },
+ {
+  "n": "conversa na trilha",
+  "quer": [],
+  "ja": [
+   "mira"
+  ],
+  "com": [
+   "Mira Thornwood"
+  ],
+  "t": "\"You ask a lot of questions,\" Mira says.\n\n\"You avoid a lot of them,\" you answer.\n\nShe thinks about that, shrugs one shoulder, and changes the subject to the price of arrowheads."
+ },
+ {
+  "n": "level up na mata de dia",
+  "quer": [
+   "lv3|lv5|s_level2"
+  ],
+  "hora": "late afternoon",
+  "t": "Warmth floods through you, golden and dizzying. Leaves lift off the ground and spin around your boots. You look at your hands and they feel like somebody else's, stronger.\n\n**[System] LEVEL UP! Lv 3 → Lv 4.**"
+ },
+ {
+  "n": "roubo de vagalume",
+  "quer": [],
+  "folga": 1,
+  "proibe": "s_roubo2|r_gen6|r_gen9|s_roubo1|r_gen8",
+  "hora": "evening",
+  "t": "You close your fist and the last firefly goes out between your fingers. A thread of green light crawls up your wrist and is gone.\n\n**[System] Fireflies killed. SKILL ACQUIRED! Bioluminescence (F): your skin glows.**"
+ },
+ {
+  "n": "rastro de sangue",
+  "quer": [
+   "v_sangue"
+  ],
+  "folga": 1,
+  "t": "The leaves are dark and sticky here. Blood, a lot of it, and two long grooves in the dirt where something heavy was dragged off between the trees. Broken branches mark the way."
+ },
+ {
+  "n": "mercado de dia na vila",
+  "quer": [
+   "v_rua|c_mercado"
+  ],
+  "folga": 1,
+  "lugar": "Greywater, main street",
+  "antes": "Greywater",
+  "hora": "morning",
+  "t": "Greywater is already awake. Carts grind through the mud, a boy chases a chicken between the houses, and the smith's hammer rings somewhere past the well. People look at you, and then look again."
+ },
+ {
+  "n": "lembrança da Last Lantern estando em Saltmere",
+  "t": "The taproom is loud and low, all smoke and rum. For a moment it reminds you of the Last Lantern, of Nellie wiping the bar while the rain came down on Greywater, and of Nellie laughing at the door.\n\nThen a sailor falls across your table and the Last Lantern is five days away again.",
+  "lugar": "Saltmere, a dockside tavern",
+  "antes": "Saltmere, the Brinewalk",
+  "regiao": "saltmere",
+  "quer": [],
+  "folga": 1,
+  "proibe": "c_lantern|nellie.*|c_greywater"
+ },
+ {
+  "n": "a Mira viajou junto: o retrato dela vale em Saltmere",
+  "t": "Mira stands at the rail of the pier with her hood down, red braid over one shoulder, and looks at the sea as if it owed her money. Mira has never seen so much water.\n\nShe does not say so. Mira only counts the ships, twice.",
+  "lugar": "Saltmere, the Brinewalk",
+  "antes": "Saltmere, the Brinewalk",
+  "regiao": "saltmere",
+  "com": [
+   "Mira Thornwood"
+  ],
+  "quer": [
+   "mira"
+  ],
+  "folga": 1
+ },
+ {
+  "n": "bandido existe em qualquer região",
+  "t": "Bandits step out of the reeds with blades drawn, three of them, and the first bandit swings at your head as he attacks.",
+  "lugar": "Fang Steppes, the salt track",
+  "antes": "Fang Steppes, tall grass",
+  "regiao": "steppes",
+  "quer": [
+   "b_bandit.*"
+  ],
+  "folga": 1
+ },
+ {
+  "n": "habilidade única da abertura não é skill roubada",
+  "t": "The warmth hits your face first, thick with the scent of coal dust, roasted meat, and sweat. It pours from a massive stone archway carved into the base of the Ironspine, an opening forty feet tall that seems to swallow the daylight from the snowy slopes above. A deep, rhythmic thrumming vibrates through the soles of your boots—the collective pulse of a thousand hammers striking anvils in a cadence that feels less like work and more like a heartbeat. You try to adjust your stance, but your left knee gives a sharp, familiar twinge of protest, locking up with a dull ache that reminds you this body is well-worn and seasoned.\n\n**[System] UNIQUE SKILL ACQUIRED! Monarch of the Dead (EX): raise those you slay as loyal servants that grow stronger with you.**\n\nA guard stands just inside the threshold, his armor scratched and dull, leaning on a spear as if it were a walking stick. He doesn't look up when you approach, his gaze fixed on a small ledger strapped to his forearm. A quill scratches frantically against parchment. He glances at your boots, then up at your beard, his eyes tracking the movement of your jaw.\n\n\"Name, kin, and debts,\" the guard says, his voice gravelly and bored. He points a blunt finger at a column in the ledger. \"If you're here to work, the forge-masters are in the Third Hall. If you're here to visit, state your business and your coin-count. We don't take charity, and we don't forget a copper.\"\n\nYou shift your weight, the old knee grinding against itself. The guard's eyes flick to the scar on your eye, then to the way you stand, weighing your silence. He waits, quill poised, clearly expecting you to mutter a name or a lineage. To him, everyone who enters the gate is a math problem to be solved, a ledger entry to be verified before the heavy iron doors swing shut for the night.\n\nFrom somewhere deeper in the passage, a high-pitched, wheezing voice drifts toward the gate. It is the sound of someone counting something small and numerous. A dwarf with a nose like a gnarled root and a stained ink bag slung across his chest shuffles past the guard, muttering numbers under his breath. He stops just inside the warmth of the hall, pulling a crumpled piece of paper from his tunic and staring at it with milky, tired eyes.\n\n\"Forty-two, forty-three... no, forty-two and a half,\" the old man mutters, scribbling a figure on the paper with a shaky hand. He looks up, eyes wandering aimlessly until they land on your boots. He stares at the worn leather for a long moment, his lips moving silently as if he's verifying your existence against some invisible tally.\n\nThe guard sighs, closing the ledger with a heavy thud. \"Toller, quit bothering the stranger. We haven't got all day, and the Deepwatch shifts in two hours.\"\n\nThe old man, Toller, blinks and turns his attention to a nearby pillar, where a series of fresh gouges have been carved into the stone. He begins to run his finger along the grooves, counting the marks aloud. \"Sixteen... seventeen... eighteen... this one's too deep, someone was angry...\"\n\nThe guard turns back to you, tapping his quill against his chin. He hasn't written anything yet. \"Well? You going to speak, or are you just here to enjoy the draft? The gate doesn't stay open for brooding, and I've got a quota to meet before the sun dips below the peaks.\"\n\nBeyond the guard, the main thoroughfare of the city stretches into the gloom. Torches flicker in iron sconces, casting long, dancing shadows across the stone floor. You can see the glint of metal from distant forges and the silhouettes of dwarves moving with purpose toward the lower levels. The air grows heavier as you look deeper, the sound of the hammers growing louder, more insistent, as if the city itself is trying to outrun something lurking in the dark.\n\n**[System] Welcome to Khar-Durim.**\n\nThe guard gestures with his spear toward the main path, his expression neutral but expectant. \"If you've got no business at the gate, move along. The High King's halls aren't for idling, and the lower sectors are closing early tonight. Something about the Deepwatch.\" He spits on the floor, a dark glob that vanishes into the dust. \"Probably just another seal. They're sealing the lower halls faster than we can mine 'em these days.\"\n\nToller is now kneeling by the pillar, his ink bag forgotten on the floor, muttering about the depth of the carvings. The warmth from the mountain's belly continues to flow, carrying the taste of iron and old smoke.",
+  "lugar": "Khar-Durim, north gate",
+  "antes": "",
+  "regiao": "khar_durim",
+  "quer": [
+   "v_portao|c_kharduram"
+  ],
+  "proibe": "r_.*",
+  "folga": 1
+ },
+ {
+  "n": "manhã na mata não mostra a mata de noite",
+  "t": "The pale blue window shatters. The dark void dissolves into a blinding, emerald glare that forces your eyes shut. A rush of warm, humid air floods your lungs, smelling of crushed pine needles, damp moss, and something sweet like rotting peaches. Your hands touch rough, textured bark instead of cold glass. You are leaning against a massive, ancient trunk that seems to hum with a low, vibrating life.\n\n**[System] UNIQUE SKILL ACQUIRED! Echo (EX): I can repeat any voice or sound I have heard once.**\n\n**[System] Reincarnation complete. Location: Greenveil, The Whispering Woods.**\n\nThe light fades from a blinding white to a soft, filtered green. Above you, the canopy stretches so high that the sky is merely a suggestion of blue through a million shifting leaves. You open your eyes to see what looks like a sprawling city of wood and silver suspended in the air, hundreds of feet above the forest floor. Bridges thin as spider silk connect massive branches, and small, glowing orbs of light dot the undersides of the structures like trapped stars. A faint, discordant melody drifts down—someone up there is tuning a stringed instrument, pulling a bow across a wire with clumsy, screeching strokes.\n\nA sudden rustle comes from inside the hollow of the tree you are leaning on. A figure steps out, wearing a cloak the color of lichen. They are tall, slender, with skin the shade of pale birch and eyes that catch the light like polished obsidian. The stranger does not look surprised to see a man appear out of thin air; they look inconvenienced. They adjust a longbow slung across their back and stare at you with a flat, unblinking expression.\n\n\"You smell of burnt metal and old rain,\" the figure says. Their voice is melodic but clipped, lacking the warmth usually associated with such tones. \"Did you eat today? How many times?\"\n\nYou do not answer, but the stranger doesn't seem to mind your silence. They step closer, sniffing the air around you with a slight wrinkle of their nose. \"Three times, I think. I heard your stomach growl when you arrived. You have the look of a man who has traveled a long way without a horse.\" They glance up at the floating city, then back at you. \"The Master of the Archive is expecting visitors. He is always expecting someone. He thinks he is falling in love again.\"\n\nFrom somewhere deeper in the woods, a bird calls out—a strange, three-note whistle that sounds almost like a human humming a lullaby. The sound is peculiar, too rhythmic to be natural, but the warden merely glances toward the noise and shrugs. They turn their attention back to you, reaching into a pouch at their belt and producing a small, dried fruit. \"Eat this. It will stop the shaking. New arrivals always shake.\"\n\nAs you take the fruit, a voice drifts from the floating city above, carrying clearly through the still air. It is a woman's voice, singing a song. The melody is unmistakable—a tune from Earth, something catchy and modern, completely out of place in this ancient forest. It sounds like a street performer's jingle, something played in a crowded mall or a busy cafe. The warden doesn't seem to notice the strangeness of the tune, only that the singer is flat on the high notes.\n\n\"The singer is unhappy today,\" the warden remarks, looking up. \"Her husband took the silver. They are fighting about the tea again. I am Elen, by the way. Though names are useless here; we are mostly just part of the scenery.\"\n\nYou look down at the fruit in your hand. It is heavy, warm, and smells of honey. The forest around you is alive with the sound of insects and the rustle of leaves, but there is a tension in the air, a feeling of being watched from the shadows between the massive roots. You can see the faint outline of more figures moving among the trees further away, their movements fluid and silent.\n\nA distant, low bell tolls, echoing through the trees. It is not a warning bell, but a signal of time passing. The warden checks a small, wooden device strapped to their wrist, then looks at you with a tilted head. \"The sun is moving. You should walk toward the bridge. The Master's house is where the lights are brightest. He will want to see if you are a real person or just another dream he had.\"\n\nThe path ahead is not a road, but a trail of crushed white stones that winds around the base of the massive trees, leading toward a bridge of woven vines that hangs low over a stream. The water below is clear and dark, flowing over smooth stones. As you prepare to move, a small, silver object catches your eye near the roots of your starting tree. It is a broken charm, a tiny gear made of metal that looks far too precise for this wild place.",
+  "lugar": "Greenveil, The Whispering Woods",
+  "antes": "",
+  "regiao": "greenveil",
+  "hora": "late morning",
+  "quer": [],
+  "proibe": "v_mata_noite",
+  "folga": 2
+ },
+ {
+  "n": "falar da floresta na taverna não mostra a floresta",
+  "t": "The mutton chunks are tender, swimming in a thick, onion-heavy gravy that coats the wooden spoon. Nellie slides a hunk of crusty bread onto the side of the bowl without a word, wiping her hands on a stained apron before turning to refill a tankard at the far end of the bar. The room smells of wet wool, woodsmoke, and the sharp tang of cheap ale. A fiddle player in the corner has stopped tuning and is now just plucking at a single string, creating a rhythmic, annoying *thrum-thrum-thrum* that cuts through the low murmur of the crowd.\n\nAt a table near the hearth, a group of three men in dented mail are arguing over a hand of cards, their voices rising in a jagged, angry cadence. One slams his fist down, making the tankards jump. \"I'm telling you, the damn cards are marked! You've been shuffling with those greasy fingers since we left the gate!\" The third man, older with a scarred lip, just laughs and tosses a copper into the pot. \"Maybe you're just losing your touch, Barnaby. Or maybe you're just old.\"\n\nFurther back, near the darkened windows, a woman in a dark cloak sits alone, her hood pulled low. She hasn't touched her drink. Her eyes are fixed on the door, tracking every newcomer who pushes through the heavy timber entrance. When the door creaks open, letting in a gust of freezing rain and the smell of mud, she doesn't turn her head, but her posture stiffens. The newcomer is a young man, no more than twenty, looking soaked and frantic. He scans the room, his gaze darting from face to face, before he spots someone and begins pushing through the crowd toward them.\n\nA few feet to your left, a woman sits with her boots propped up on an empty chair. She wears leather armor that has seen better days, scuffed at the knees and stained with something dark. Her dark hair is pulled back in a messy braid, and she is currently cleaning dirt from under her fingernails with a small knife. She isn't looking at you, but she is listening. Her gaze flickers toward your worn iron dagger resting on the table, and she lets out a short, sharp exhale through her nose.\n\n\"Cheap iron,\" she mutters, loud enough for you to hear over the fiddle's drone. \"Will snap if you hit a real monster's hide. Probably better used as a letter opener than a weapon.\" She shifts her weight, the chair creaking beneath her, and finally looks up. Her eyes are sharp, assessing, like she's calculating exactly how many seconds it would take to disarm you.\n\nThe young man in the cloak reaches his destination—a man in a fine, albeit travel-stained, doublet. He leans in close, his voice a frantic whisper that carries only a few feet. \"The caravan didn't make it. The wolves got the horses at the bend. Three people missing. The steward will want to know.\" The man in the doublet frowns, his hand going to his chin. \"Did you see anything else? Any tracks? The forest is restless lately.\"\n\nNear the bar, the fiddle player finally strikes a real chord, a jaunty, minor-key tune that makes the tired crowd shift in their seats. Nellie is laughing now, leaning over the counter to argue with a regular about the price of ale. The fire in the hearth pops loudly, sending a shower of sparks up the chimney, and for a moment, the room feels almost warm, almost safe.\n\nThe woman with the boots slides them off the chair and plants them firmly on the floorboards. She doesn't look at you again, but she leans back, crossing her arms. \"If you're going to sit there staring like a stunned trout, you might as well drink your stew before it turns to ice. Or are you waiting for someone to come along and feed you?\"\n\nOutside, the rain intensifies, drumming a relentless beat against the thatched roof. The wind howls through the gaps in the timber walls, a low, mournful sound that makes the candles flicker. Through the grimy window, you can see the torchlight of the night watch flickering past the gate, their shadows elongated and strange against the mud of the street.\n\nThe young man in the cloak is now standing, his face pale in the firelight. He's looking back toward the door, his hand trembling slightly as he adjusts his hood. \"I should go,\" he says to the man in the doublet. \"The moon's rising, and they'll be out there soon.\" He doesn't wait for an answer before turning and heading back into the rain, disappearing through the door a moment later.\n\nYou feel the weight of the room's attention, even if it's scattered. The men at the card table are still arguing, the woman with the knife is watching the door, and Nellie is busy serving a fresh round. The Last Lantern is a place of secrets and half-truths, and you're just another piece of the puzzle, sitting in the corner with a bowl of stew and a blade that someone thinks is junk.",
+  "lugar": "Greywater, the Last Lantern",
+  "antes": "Greywater, the Last Lantern",
+  "regiao": "greywater",
+  "hora": "night",
+  "quer": [
+   "nellie"
+  ],
+  "proibe": "v_mata.*|v_trilha|v_riacho|v_fogueira",
+  "folga": 1
+ },
+ {
+  "n": "voz ao longe não traz o retrato",
+  "t": "Mira turns her gaze toward the fork in the path, her eyes scanning the darkening tree line. \"The tracks end at the willow's edge,\" she says, pointing toward the thicket where the light dies first. \"If I follow them, I won't see what they are until I'm standing on top of it. The moon is thin tonight; we'll be stumbling in the dark within twenty minutes.\"\n\nShe crouches by the mud, tracing the indentation of the small, heavy feet. \"The trail looks like it heads toward the Hollow Barrow, but these prints are fresh. Maybe an hour old. The person was running, or at least moving fast.\"\n\nA sudden sound cuts through the evening air—a sharp, rhythmic *click-click-click* coming from the undergrowth to the west. It isn't a bird or a mammal. It sounds like wooden blocks being tapped together by a child.\n\n**[System] Detected: Giant Ant (Lv 2). Skills: Formic Acid (F), Carry Strength (F). First sign: A line of leaves walking uphill.**\n\nMira freezes, her hand tightening on her bow. \"Listen. That's not normal.\"\n\nYou look down at your feet. A single, bright green leaf is skittering across the ground, moving steadily uphill toward the willow trees. It isn't blowing in the wind; it is being carried.\n\n\"Leaf's moving against the breeze,\" Mira whispers, her voice low and urgent. She doesn't wait for your reaction. She stands, grabbing your sleeve with a firm grip. \"If that's an ant, it's a scout. If there's one, there's a colony. We need to decide: we go toward the Barrow and risk the dark, or we head north to my camp and lose the trail by morning.\"\n\nShe releases your arm, her gaze shifting between the moving leaf and the fork in the road. \"The Barrow is where the tracks lead, but the Barrow is also where the moon-bell flowers grow. If those children were taken there, they're already deep underground. If they were just dropped there... well, it's a long walk to the Barrow.\"\n\nFrom the direction of the willows, a voice drifts on the wind—a woman's voice, raspy and loud, singing a nonsensical tune about a silver spoon and a black cat. It’s Mother Hesper, or someone imitating her. The singing is cheerful, completely at odds with the ominous tracks and the moving leaves.\n\n\"Is that her?\" you ask.\n\n\"Probably,\" Mira says, looking annoyed. \"She lives by the willows. She's likely just... being herself. Or she's heard us. She hears everything that moves through these woods. She's as sharp as a briar patch despite her age.\"\n\nMira takes a step toward the northern path, toward her camp. \"I'm going north. The sun is almost gone, and I'm not dying in a bush because I wanted to see a footprint. You can follow, or you can chase the leaf.\"\n\nShe doesn't look back to see if you're following. She trusts her own judgment, not yours. Her boots crunch on the dry twigs as she starts walking, the longbow bouncing against her back.\n\nThe singing from the willows grows fainter as you move north, replaced by the steady rustle of the wind in the high canopy. The path to the north is wider, the ground flatter, but it leads directly into the deep woods where the old road lies.\n\n\"If we go to the camp,\" Mira calls over her shoulder, \"we can eat. I have dried venison and hard cheese. We can plan the Barrow approach tomorrow when we can actually see the ground.\"\n\nShe stops at the fork again, waiting. She won't move until you make a choice, but her body language says she's already decided on the camp.\n\n\"The lady at the willows,\" Mira adds, \"if you see her tomorrow, don't tell her I'm here. She has a way of remembering people that makes them uncomfortable.\"",
+  "lugar": "Wildmarch fork, northern path",
+  "antes": "Wildmarch, forest fork",
+  "regiao": "greywater",
+  "hora": "dusk",
+  "com": [
+   "Mira Thornwood"
+  ],
+  "quer": [],
+  "proibe": "hesper.*",
+  "folga": 2
+ },
+ {
+  "n": "goblin vestido de rat hide não é rato",
+  "t": "Mira's fingers tighten on your arm as you drop low. The fog presses in, thick and damp, tasting of moss and cold stone. You creep forward, boots barely touching the dirt, keeping your weight on the balls of your feet to dampen the sound of your movement. The whistle from the road is a sharp, echoing needle in the silence, and you can feel Mira's breathing, shallow and fast, just beside you.\n\nA shadow detaches from the fog ahead. It moves with a jerky, uneven gait, a small shape silhouetted against the dim light. It doesn't wait to be discovered. It lunges from the side of the path, a dark blotch that strikes with surprising speed.\n\n**[System] HP -9**\n\nA blade of cold iron bites into the meat of your calf, slicing through the linen you just wrapped. The pain is a white-hot flash that radiates up your thigh, making your muscles lock and spasm. You stumble, catching your balance on a rotted log, and the momentum carries you forward, out of the shadow and into the open.\n\nThe attacker is a creature barely three feet tall, skin the color of a bruised plum, wearing nothing but a loincloth made of cured rat hide. It holds a jagged knife in one hand and a small, wooden flute in the other, its teeth bared in a wide, yellowed grin. It laughs—a wet, wheezing sound that rattles in its chest.\n\n\"Caught a soft one!\" the creature shrieks, its voice a raspy cackle. It doesn't look like a warrior; it looks like a scavenger that found a knife and decided to play at being a soldier. \"Found a soft one in the fog!\"\n\nMira's short sword whistles through the air. She strikes the goblin across the shoulder, the blade carving a shallow red line through its skin. The creature yelps, stumbling back, and the flute clatters to the ground.\n\n\"Quiet, you little shit!\" Mira snarls, her composure cracking. She doesn't aim for a kill; she aims for the shoulder, trying to drive the creature away from you. \"We aren't playing games!\"\n\nThe goblin ignores her, its attention fixed on your bleeding leg. It crouches, preparing to spring again, its eyes wide and hungry. It doesn't seem to care about the sword or the woman; it only sees the wound, the vulnerability it can exploit.\n\n**[System] Goblin killed. +2 EXP. (EXP 75/100)**\n**[System] SKILL ACQUIRED! Sneak (F): 5% chance that an alert guard misses him; double if distracted**\n\nYou drive your weight forward, slamming your shoulder into the goblin's chest. The impact sends it sprawling backward into the fog. It hits the ground hard, the air rushing out of its lungs in a wheezing gasp. It tries to hold its stomach together with both hands, looking offended by the sudden, messy end of its fun. Its mouth moves, forming words you can't hear, a final protest against the violence of the world.\n\nThe light from the fire is gone now, leaving you in a world of gray and black. The fog has swallowed the path, the trees, and the distant light of the logging site. You can only see Mira's silhouette, her bow drawn, her body coiled like a spring.\n\n\"That was a scout,\" Mira says, her voice low and hard. She doesn't look at the dead creature. She looks into the fog, where the white mist swirls and churns like a living thing. \"They don't come alone. Not when they're this close to the road.\"\n\nFrom the darkness ahead, another whistle sounds. Then another. Short, sharp notes that carry no melody, only intent.\n\nThe fog thickens, obscuring the ground beneath your feet. You can feel the dampness seeping into your boots, the cold creeping up your legs. The wound in your calf throbs, a rhythmic reminder of your mistake.\n\nA second goblin emerges from the mist, this one taller, with a scar running through its left eye. It carries a spear tipped with bone, and its expression is not one of mirth, but of grim, practiced focus. It does not laugh. It simply watches you, its spear held low.\n\n\"One more,\" Mira whispers, stepping beside you. \"Maybe more. We can't stay here, and we can't run in this fog.\"\n\nShe gestures toward the trees to the east, toward the direction of Millbrook. \"We can break for the trees. The brush is thicker there, harder for them to move through. Or we can push through the fog toward the road, where we can see them coming.\"\n\nThe taller goblin raises its spear, the bone tip glinting dully in the moonlight.",
+  "lugar": "Fog-choked Old Road",
+  "antes": "Old Road, fog-choked bend",
+  "regiao": "greywater",
+  "hora": "night",
+  "com": [
+   "Mira Thornwood"
+  ],
+  "quer": [
+   "b_goblin.*",
+   "r_goblin"
+  ],
+  "proibe": "b_rat.*",
+  "folga": 1
+ },
+ {
+  "n": "riacho que só se ouve não é cena de riacho",
+  "t": "You vault onto the creature's spine as it lunges, your boots skidding on the slick, matted fur. The beast's neck muscles cord and bunch, straining to throw you off, but you drive the stone downward with a desperate, two-handed smash against the base of its skull. The impact is sickening, a dull crunch of bone that sends a jarring vibration up your arms.\n\n**[System] HP -24. (The creature's backward momentum carries it into a jagged stump, tearing your thigh.)**\n\nThe wolf's momentum carries it forward, the stone barely cracking the thick bone of its head. It barrels past Mira, its ruptured gut dragging like a heavy sack of wet meat. The creature crashes into the dark treeline, the front half of its body still thrashing, snapping at empty air while the severed back half lies in a still, steaming heap.\n\n**[System] Forest Wolf (Dire) killed. +51 EXP. (EXP 73/100)**\n**[System] SKILL ACQUIRED! Pack Hunter (E): picks out the weakest or the wounded one at a glance; 10% harder hit on whatever is hurt, alone or running**\n\nThe beast's head rolls to the side, one milky yellow eye staring fixedly at the moonlit canopy. Steam rises from its open wound, smelling of copper and old vinegar, the hot blood hissing faintly as it meets the frost-tipped grass. The eye blinks once, a slow, mechanical twitch, before going dull.\n\nMira stands perfectly still, her short sword raised, her chest heaving. She stares at the twitching front half of the creature, then at the blood soaking your breeches. She doesn't offer comfort; she just watches the way the light dies in the wolf's eye.\n\n\"It didn't even try to bite you,\" she says, her voice tight. \"It just wanted to reach the fire. It wasn't hunting. It was confused.\"\n\nShe approaches the carcass, nudging the front half with the toe of her boot. The head snaps one last time, then goes limp. The eyes are fixed on the direction of the willow trees, not on you.\n\n\"The moonbell glade is that way,\" Mira continues, pointing west toward the fog-shrouded valley. \"Wolves go there when they're sick or old. But this one was young. And it was alone.\"\n\nShe turns to you, her gaze dropping to your bleeding thigh. She reaches into her pack and pulls out a strip of clean linen and a small leather pouch. \"Hold this against the cut. Don't let it soak through too much.\" She hands you the cloth and the pouch of pungent, bitter powder. \"Rub that in, then wrap it tight. The sting is the point.\"\n\nYou apply the powder, the burn immediate and sharp, making your eyes water. As the pain settles into a dull throb, Mira begins gathering the remains of the fire, her movements efficient and devoid of ceremony.\n\n\"We're moving,\" she says, throwing a handful of ash onto the dying embers. \"The smell of that blood will draw anything within a mile. The pack might come, or something worse.\"\n\nShe walks to the edge of the clearing, looking toward the northern path. The fog is rolling in from the Hollow Barrow, thick and white, swallowing the base of the trees.\n\n\"We'll follow the Old Road,\" Mira decides. \"The road is cleared of brush, easier to see traps. And it's faster.\"\n\nShe starts walking north, her silhouette vanishing into the encroaching mist. You follow, the linen bandage tight against your leg, the cold air biting at the exposed skin. The forest around you is silent now, the usual night chorus dampened by the fog.\n\nThe path to the Old Road is narrow and overgrown with brambles that catch at your clothes. Every few steps, you hear the distant, muffled sound of water rushing, the stream diverted by a fallen log somewhere to the west.\n\nMira stops at a bend in the path where a crooked signpost leans heavily to one side. The wood is rotten, the lettering faded to nothing.\n\n\"The goblin trail starts three miles ahead,\" she says, peering into the gloom. \"If we reach it before dawn, we can find their mark. They always leave a sign when they take children. A carved arrow, a broken branch... something.\"\n\nA sudden, sharp whistle cuts through the fog—three short notes, rising in pitch. It doesn't sound like a bird, and it doesn't sound like the wind. It sounds like a signal.\n\nMira freezes, her head tilting. She doesn't reach for her bow this time. She just stands there, listening.\n\nThe whistle repeats, louder this time, coming from the direction of the Old Road, deep within the fog. Then, a second whistle answers from the west, toward the willows.\n\n\"They know we're here,\" Mira whispers, her hand sliding back to her knife hilt.",
+  "lugar": "Old Road, fog-choked bend",
+  "antes": "Wildmarch, old logging site",
+  "regiao": "greywater",
+  "hora": "night",
+  "com": [
+   "Mira Thornwood"
+  ],
+  "quer": [
+   "r_lobo"
+  ],
+  "proibe": "v_riacho",
+  "folga": 2
+ },
+ {
+  "n": "lavoura em volta da vila vale",
+  "t": "Millbrook starts before its houses do. Barley fields run down to the mill race on both sides of the road, and a farmer with a straw hat works between the rows with two hired hands, cutting, tying, stacking. A small farm stands by the road with its door open. The man straightens his back and watches you come.",
+  "lugar": "Millbrook, the south fields",
+  "antes": "Old Road",
+  "regiao": "greywater",
+  "hora": "morning",
+  "quer": [
+   "v_campo|c_mill.*"
+  ],
+  "folga": 1
+ },
+ {
+  "n": "resgate da água, boca a boca",
+  "t": "You drag Wenna out by the collar and roll her onto her back in the mud. She is not breathing. You put your mouth on hers and push the air in, once, twice, and press on her chest with both hands.\n\nWenna gasps, turns on her side and throws up half the river. Her lips are blue. She holds on to your wrist for a long time and asks where the basket is.",
+  "lugar": "Greywater, riverbank",
+  "com": [
+   "Wenna"
+  ],
+  "ja": [
+   "wenna"
+  ],
+  "quer": [],
+  "folga": 1,
+  "proibe": "wenna15",
+  "antes": "Greywater, riverbank"
+ },
+ {
+  "n": "cova da ninhada vazia",
+  "t": "The brood pit is empty. Old straw, a length of chain, one shoe. The goblins left in a hurry and took whatever was here with them, and not long ago: the ashes are warm.\n\nRook picks up the shoe, turns it over and puts it down exactly where it was. She does not say anything until you are out in the air again. Her hand has not left the dagger.",
+  "lugar": "goblin warren",
+  "com": [
+   "Rook"
+  ],
+  "ja": [
+   "rook"
+  ],
+  "quer": [],
+  "folga": 1,
+  "proibe": "g_jaulas",
+  "antes": "goblin warren"
+ },
+ {
+  "n": "palavrão em pensamento",
+  "t": "*Fucking goblins,* you think, and wring the water out of your sleeve. Rook is ahead with the lantern, counting the side tunnels under her breath.\n\nRook stops at the fourth. The bricks here are newer than the rest, and someone has taken the trouble to dirty them. She runs a nail along the mortar and shows you the white dust.",
+  "lugar": "Greywater, sewers",
+  "com": [
+   "Rook"
+  ],
+  "ja": [
+   "rook"
+  ],
+  "quer": [],
+  "folga": 1,
+  "proibe": "g_tunel|g_.*",
+  "antes": "Greywater, sewers"
+ },
+ {
+  "n": "carta triste na beira da cama: nada de lingerie",
+  "t": "Juniper sits down on the edge of the bed with the letter from Millbrook in her lap. The candles have burned low. She has read it so many times that it is coming apart at the folds.\n\nJuniper asks you to read it aloud, in case it says something else when a man reads it. It does not. Her brother cannot walk yet. The debt has gone up by nine silver. She folds it along the old lines and puts it under the mattress with the others.",
+  "lugar": "Greywater, Rosehip House, room",
+  "com": [
+   "Juniper"
+  ],
+  "ja": [
+   "juniper"
+  ],
+  "quer": [],
+  "folga": 1,
+  "proibe": "juniper2|juniper13",
+  "antes": "Greywater, Rosehip House, room"
+ },
+ {
+  "n": "plano de ataque na cama da estalagem: nada de pernas de fora",
+  "t": "Sela has spread the map over the inn bed and sits on the only corner that is left, counting arrows into bundles of ten. The candle stands on the enemy camp. Wax runs down over the river.\n\nSela taps the palisade with an arrowhead. Two men here, one here, and a dog. She does not look up. If the dog barks they have as long as it takes to say a prayer, she says, a short one.",
+  "lugar": "Greywater, inn room",
+  "com": [
+   "Sela"
+  ],
+  "ja": [
+   "sela"
+  ],
+  "quer": [],
+  "folga": 1,
+  "proibe": "sela26|sela11",
+  "antes": "Greywater, inn room"
+ },
+ {
+  "n": "lava a ferida na fonte quente: nada de toalha",
+  "t": "The water of the spring is hot and smells of eggs. Isolde kneels at the edge with her sleeve cut away and washes the wound in her arm, jaw set. The water around her elbow turns pink, then red.\n\nIsolde holds out the arm for the bandage. Tighter, she says. Steam drifts over the stones. She has bitten through her lip, and does not seem to have noticed.",
+  "lugar": "Wildmarch, hot springs",
+  "com": [
+   "Isolde"
+  ],
+  "ja": [
+   "isolde"
+  ],
+  "quer": [],
+  "folga": 1,
+  "proibe": "isolde3|e_termas.*",
+  "antes": "Wildmarch, hot springs"
+ },
+ {
+  "n": "banho de verdade: a do banho pode",
+  "t": "The inn has one bath, and Isolde has bribed the maid for the hot water. She sits in the wooden tub up to her shoulders with her wet hair pinned up, a towel over the edge and a glass of wine within reach, and talks to you through the half-open door.\n\nIsolde sinks lower until only her nose is out. Steam fogs the little mirror. She says this is the only spell in the world that has never failed her.",
+  "lugar": "Greywater, inn room",
+  "com": [
+   "Isolde"
+  ],
+  "ja": [
+   "isolde"
+  ],
+  "quer": [
+   "isolde3"
+  ],
+  "folga": 1,
+  "proibe": "",
+  "antes": "Greywater, inn room"
+ },
+ {
+  "n": "acampamento goblin sem ataque: nada de saque",
+  "t": "The goblins have used the anchor chain to hang a pot over the fire, and the pot is bigger than any of the goblins. Two of them stir. A third falls in up to the elbow and is pulled out by the ears.\n\nThe camp has no guards on the river side. Bones, tools, a church bell, half a boat. Whatever they cannot use they have piled up and are apparently proud of.",
+  "lugar": "goblin camp",
+  "com": [],
+  "quer": [],
+  "folga": 1,
+  "proibe": "c_raid",
+  "antes": "goblin camp"
+ },
+ {
+  "n": "bichinho: aranha pequena que ele caça",
+  "quer": [
+   "n_aranha"
+  ],
+  "lugar": "Wildmarch, forest",
+  "hora": "morning",
+  "t": "A small spider no bigger than a thumbnail sits in its web between two ferns, dew on every thread. You lean in with the stone in your hand."
+ },
+ {
+  "n": "bichinho não sai com aranha gigante",
+  "quer": [],
+  "folga": 1,
+  "proibe": "n_aranha",
+  "t": "The giant spider lowers itself from the canopy, legs as long as spears, and its fangs open over your head. You swing the stone at it."
+ },
+ {
+  "n": "corvo no galho",
+  "quer": [
+   "n_corvo"
+  ],
+  "hora": "afternoon",
+  "t": "A crow watches you from a bare branch. It does not leave when you clap your hands, and it does not make a sound."
+ },
+ {
+  "n": "curativo junto do fogo",
+  "quer": [
+   "v_ferido"
+  ],
+  "hora": "night",
+  "t": "You clean the wound with boiled water and wrap a strip of cloth around it, tight, by the light of the fire. The bandage goes red, and then slowly stops."
+ },
+ {
+  "n": "vigia da noite",
+  "quer": [
+   "v_vigia"
+  ],
+  "hora": "night",
+  "t": "You take the first watch. The fire is down to embers, the others sleep under their blankets, and you sit awake with your back to the light and listen to the forest."
+ },
+ {
+  "n": "espreitando o acampamento",
+  "quer": [
+   "v_espreita"
+  ],
+  "hora": "night",
+  "t": "You lie flat behind the leaves and watch the camp. Three tents, one fire, and a shape that walks around it every few minutes."
+ },
+ {
+  "n": "correr pela mata",
+  "quer": [
+   "v_fuga"
+  ],
+  "hora": "night",
+  "t": "You run. Branches whip your face, your lungs burn, and behind you something large is running through the forest too, and it is not getting tired."
+ },
+ {
+  "n": "neblina",
+  "quer": [
+   "v_neblina"
+  ],
+  "hora": "dawn",
+  "t": "The fog has come up while you slept, thick and white between the trees. Something stands in it, a little way off, and it does not move."
+ },
+ {
+  "n": "mapa na mesa",
+  "quer": [
+   "v_mapa"
+  ],
+  "lugar": "Greywater, the Last Lantern",
+  "antes": "Greywater, the Last Lantern",
+  "t": "He unrolls an old map on the table and puts a mug on each corner. His finger follows the river north, past the last farm, to a place where nobody has drawn anything."
+ },
+ {
+  "n": "quadro de missões em outra cidade",
+  "quer": [
+   "v_quadro"
+  ],
+  "lugar": "Saltmere, guild hall",
+  "antes": "Saltmere, guild hall",
+  "regiao": "saltmere",
+  "t": "The board is covered with quest sheets, nailed over each other three deep. You read the ones on top: an escort, a missing cat, and something in the tunnels that nobody wants to name."
+ },
+ {
+  "n": "enterro",
+  "quer": [
+   "v_enterro"
+  ],
+  "t": "They bury them before noon, four small graves in the wet earth behind the chapel. Nobody has brought flowers. The rain takes care of the rest."
+ },
+ {
+  "n": "escada da cripta",
+  "quer": [
+   "v_cripta|c_barrow"
+  ],
+  "lugar": "Hollow Barrow, crypt",
+  "hora": "night",
+  "t": "Stone steps go down into the crypt, worn in the middle by feet that never came back up. The torch leans away from the dark."
+ },
+ {
+  "n": "ossos",
+  "quer": [
+   "v_ossos"
+  ],
+  "lugar": "Webwood, cave",
+  "t": "There are bones on the floor, a great heap of them, old ones and less old ones, and a skull that still wears its helmet."
+ },
+ {
+  "n": "ovos",
+  "quer": [
+   "v_ninho"
+  ],
+  "lugar": "Webwood, hollow",
+  "t": "In the hollow under the roots there are eggs, pale and wet, dozens of them. Inside the nearest one something turns over."
+ },
+ {
+  "n": "círculo de ritual",
+  "quer": [
+   "v_ritual"
+  ],
+  "lugar": "Fallen Spire, cellar",
+  "t": "Someone has drawn a circle on the floor, and it was not with paint. Black candles stand around it, burned down to different heights, and the ritual was not finished."
+ },
+ {
+  "n": "lavar o sangue",
+  "quer": [
+   "v_lavar"
+  ],
+  "hora": "afternoon",
+  "t": "You kneel by the stream and wash the blood off your hands. It goes away in threads, red and then pink, and the water does not mind."
+ },
+ {
+  "n": "carroça na estrada",
+  "quer": [
+   "v_carroca"
+  ],
+  "lugar": "Old Road",
+  "antes": "Old Road",
+  "hora": "afternoon",
+  "t": "The merchant lets you ride on his wagon for the price of a story. The horses know the road better than he does, and the crates knock against each other all the way."
+ },
+ {
+  "n": "chegou no acampamento da Mira: trilha, acampamento e criatura nova",
+  "quer": [
+   "v_trilha",
+   "c_miracamp|v_acampamento|v_fogueira",
+   "x_crawler"
+  ],
+  "lugar": "Wildmarch, Mira's camp",
+  "antes": "Wildmarch, spider web near the stream",
+  "com": [
+   "Mira Thornwood"
+  ],
+  "ja": [
+   "mira"
+  ],
+  "hora": "dusk",
+  "regiao": "greywater",
+  "t": "She walks over to the carcass, poking it with a stick. \"The body's tough, but the underbelly is soft. Good to know.\" She looks up at you, her expression unreadable for a moment before she shakes it off. \"Let's get moving. The light's fading, and we need to reach my camp before dark.\"\n\nYou follow her along the narrow path, the forest growing denser and the shadows longer. The ground becomes soft and spongy underfoot, covered in a thick layer of decaying leaves and moss. Mira leads you toward a small clearing where a makeshift lean-to stands against a large oak tree. A small, smokeless fire burns in a stone ring.\n\n\"This is it,\" she says, gesturing to the camp. \"Not much, but it's dry. And it's hidden.\"\n\nAs you approach the clearing, a rustling sound comes from the bushes to your left. Mira freezes, her hand going to her short sword. A creature emerges—small, about the size of a cat, but with the face of a distorted human child and skin like cracked bark. It has long, spindly arms and no eyes, only a wide, lipless mouth filled with needle-like teeth. It makes a wet, clicking sound as it moves.\n\n**[System] Detected: Bark-Skinned Crawler (Lv 2) | Skills: Clicker (F)**\n\nThe creature stops, its head tilting as if listening. It doesn't have eyes, but it seems to sense your presence through the vibrations of the ground.\n\n\"Stay quiet,\" Mira whispers, her voice barely audible. \"Those things are sensitive to sound. If we make too much noise, more will come.\"\n\nThe crawler makes another clicking sound, lower this time, and begins to circle the camp, its movements jerky and unnatural.\n\n**[System] Bark-Skinned Crawler Lv 2. Skills: Clicker (F). Clicker: Emits sound to map surroundings and alert others. Can be used to disorient prey by mimicking voices.**\n\nThe creature's mouth opens wide, and a sound emerges—a perfect mimicry of a child's sob.\n\n\"Help... me...\" the crawler whispers, the voice coming from its throat with uncanny accuracy.\n\nMira's grip tightens on her sword hilt. \"They're getting closer to the trail. They've never been this bold before.\"",
+  "folga": 1,
+  "par": {
+   "v_trilha": 1,
+   "c_miracamp": 2,
+   "x_crawler": 3
+  }
+ },
+ {
+  "n": "já estava no acampamento: não mostra de novo",
+  "quer": [],
+  "lugar": "Mira's camp, by the fire",
+  "antes": "Wildmarch, Mira's camp",
+  "com": [
+   "Mira Thornwood"
+  ],
+  "ja": [
+   "mira"
+  ],
+  "hora": "evening",
+  "regiao": "greywater",
+  "t": "Mira sits down on the other side and rubs her knee. She does not look at you when she talks. The wood pops, and for a while neither of you says a thing.\n\n\"You ask a lot of questions,\" she says."
+ },
+ {
+  "n": "perto do riacho não é chegar ao riacho",
+  "quer": [],
+  "lugar": "Wildmarch, hollow near the stream",
+  "antes": "Wildmarch, forest",
+  "hora": "noon",
+  "regiao": "greywater",
+  "t": "Mira stops and turns fully to face you, one eyebrow raised. She studies you for a moment, weighing whether you are serious or insane.\n\n\"You want to do that now?\" She folds her arms and waits for an answer.",
+  "ja": [
+   "mira"
+  ]
+ },
+ {
+  "n": "goblin apareceu: uma imagem dele, e não duas",
+  "quer": [
+   "(?:b_goblin|g_|x_goblin|c_goblin).*"
+  ],
+  "lugar": "Wildmarch, ridge",
+  "antes": "Wildmarch, ridge",
+  "hora": "noon",
+  "regiao": "greywater",
+  "t": "The ferns part ten paces ahead. A goblin steps out, skinny and grey-green, with a rusty knife in one hand and a rabbit in the other. It stares at you with yellow eyes and shows its teeth.\n\n**[System] Detected: Goblin (Lv 3) | Skills: Sneak (F)**\n\nThe goblin drops the rabbit. The knife stays where it is."
+ }
+]

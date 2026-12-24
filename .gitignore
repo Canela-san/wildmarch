@@ -1,0 +1,41 @@
+# baixado ou gerado pelo instalador
+/SillyTavern
+/ComfyUI
+/koboldcpp
+/node
+/.venv
+/modelos
+/jogo/node_modules
+/logs
+/.run
+__pycache__/
+*.pyc
+
+# gerado a partir de mundo/ e retratos/
+/jogo/extensoes/rpg-estado/*.json
+!/jogo/extensoes/rpg-estado/manifest.json
+/jogo/extensoes/rpg-estado/regras.js
+/jogo/extensoes/rpg-imagens/img/
+/jogo/extensoes/rpg-imagens/galeria.json
+/jogo/extensoes/rpg-imagens/vetores.json
+/jogo/extensoes/rpg-imagens/.publicando
+/jogo/extensoes/rpg-cena/img/
+/jogo/extensoes/rpg-cena/aparencias.json
+/jogo/extensoes/rpg-ajustes/backend.json
+/mundo/testes/todas/
+/retratos/PALAVRAS_DO_MUNDO.md
+/retratos/PERSONAGENS.md
+/retratos/galeria
+/retratos/descartadas/
+/retratos/sem_efeito/*
+!/retratos/sem_efeito/b_glitch1.png
+/retratos/sementes.json
+/retratos/cenas_do_jogo.json
+
+# seu, só nesta máquina
+/privado
+/backups
+/config/local.conf
+*.local.conf
+*.local.js
+local.json

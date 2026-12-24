@@ -1,0 +1,542 @@
+# Guia do jogador
+
+Tudo que dá para fazer no jogo, em detalhes. Para instalar, veja o [README](../README.md).
+
+## Ligar e desligar
+
+```bash
+wildmarch jogar
+```
+
+```bash
+wildmarch parar
+```
+
+`wildmarch jogar --sem-navegador` liga sem abrir a página, para jogar só pelo celular. `wildmarch status` mostra os endereços.
+
+**Modo foco.** Em computador apertado de memória, `wildmarch foco` para o que não é preciso (Docker, Ollama, impressão, Bluetooth...) e liga o
+jogo. A interface gráfica, o Wi-Fi e o Tailscale continuam. Reiniciar o computador desfaz tudo. Ele pede a sua senha.
+
+### Escolher o modelo
+
+`wildmarch modelo` mostra os modelos. O catálogo já vem com dois:
+
+| | Cydonia (`cydonia`) | MeroMero (`meromero`, o padrão) |
+|---|---|---|
+| Resposta completa numa GTX 1060 | 10 a 17 minutos | 1 a 3 minutos |
+| Primeira palavra | uns 20 segundos | 4 a 18 segundos |
+| Resumo da história | uns 3 minutos | uns 20 segundos |
+| Ponto forte | fica na cena pedida até o fim, responde tudo que você perguntou | menos repetição, falas menos óbvias, dá para refazer a resposta sem esperar |
+| Ponto fraco | mais frases batidas, repete o mesmo golpe | troca detalhes pequenos (um preço, um nome), gosta de fechar com frase de efeito |
+
+O chat, a ficha, as skills e as tramas são os mesmos em qualquer modelo: dá para trocar no meio da história. Como pôr um modelo novo:
+[MODELOS.md](MODELOS.md). Uma mesma história narrada pelos dois: [COMPARACAO_MODELOS.md](COMPARACAO_MODELOS.md).
+
+Para uma cena que você quer inteira e sem corte, peça com todas as letras: "show me all of it", "however long it takes", "nothing softened".
+O narrador então fica só nela, sem interrupção, sem gente nova e sem pista no meio.
+
+### Jogar pelo celular
+
+1. Ponha `CELULAR=sim` em `config/local.conf` (o instalador pergunta isso) e ligue o jogo de novo.
+2. Abra no celular o endereço que `wildmarch status` mostrar. Fora de casa, use o [Tailscale](https://tailscale.com) nos dois aparelhos.
+3. Se não abrir, é o firewall: `wildmarch foco` libera a porta só para a sua rede de casa e para o Tailscale.
+
+A página só responde a endereços de rede local e do Tailscale. A história é escrita no computador até o fim, mesmo com o celular bloqueado.
+
+## Cenários prontos
+
+| Carta | Cenário | Sua persona |
+|---|---|---|
+| **The System** | Reencarnação com skill OP em **Ardenfall**: você escolhe (ou inventa) a skill e onde renasce | Canela |
+| **Storyteller** | Fantasia aberta no mesmo mundo, **Ardenfall**, mas você é nativo; 6 aberturas | Rowan |
+| **Game Master** | Fantasia sombria: assassino em Valdren, caçado pela Igreja | Kael |
+
+- Ao abrir uma carta, a persona dela é escolhida sozinha.
+- As setas na primeira mensagem trocam a abertura: cada carta tem aberturas alternativas.
+- Na abertura da The System, responda com o número da habilidade e a letra do lugar (`1, B`) e, se quiser, como é o seu corpo. Para inventar a
+  sua: `6, C. Thief: steals one skill from every enemy I kill`. A habilidade e a região entram na ficha sozinhas. No `D`, diga o nome do lugar, descreva com as
+  suas palavras (`D. A dwarf city deep under the mountain`) ou escreva `D, let the System choose` para ser sorteado.
+- Para começar outra campanha: menu ☰ (canto de baixo, à esquerda) → *Start new chat*.
+
+### O mundo de Ardenfall
+
+As cartas The System e Storyteller dividem um mundo só, com umas 300 fichas de lugares, pessoas e segredos. A cada resposta o
+modelo recebe um resumo curto do mundo e só as fichas da **região onde a história está**. Quem é de outra cidade não aparece:
+vira boato, carta ou estrada.
+
+- **Regiões:** o reino de Lorvane e a capital Valecrest, o porto livre de Saltmere, a fronteira de
+  Greywater, a Astralis Academy, os elfos de Greenveil, os anões de Khar-Durim, as Estepes dos
+  beastfolk, a cidade santa de Lumenhold, Nocturne (terra dos demônios) e os vulcões onde dorme a
+  dragoa Vyrmathra.
+- **Viajar:** diga para onde vai ("I travel to Valecrest"). O caminho tem dias, preço e paradas, e a viagem pode terminar numa delas,
+  com uma escolha. O painel da ficha (*Map*) mostra as estradas que saem de onde você está: toque numa e a
+  viagem já fica escrita na caixa de mensagem, é só enviar. No meio do caminho aparecem *Keep going* e *Skip to the arrival*.
+- **Para onde ir** (só o que qualquer viajante sabe; os monstros são os comuns da mata em volta, montanha é bem pior):
+
+  | Região | O que se ouve dela | Saindo de Greywater | Monstros até o nível |
+  |---|---|---|---|
+  | Greywater | cidade de lama na beira da mata | é aqui | 14 |
+  | Saltmere | porto livre e rico: navios, escravos, tudo tem preço | 5 dias, 25 cobres | 14 |
+  | Valecrest | a capital e a escola de magia, com um rei velho morrendo | 8 dias, 1 prata e 20 cobres | 14 |
+  | Lumenhold | cidade santa: curam doentes e queimam "falsas almas" | 9 dias, por Saltmere | 12 |
+  | Khar-Durim | os anões: o melhor aço, a melhor cerveja e dívidas herdadas | 7 dias a pé | 22 |
+  | Estepes | clãs de beastfolk e uma guerra prometida para a primavera | 6 dias, 30 cobres | 26 |
+  | Extremo norte | termas, jogo, ruínas de cidades do céu, um dragão dormindo | 18 dias, por Valecrest | 29 |
+  | Greenveil | a floresta dos elfos, que não gostam de visita | 15 dias, por Valecrest | 34 |
+  | Nocturne | terra dos demônios, do outro lado do Mar Negro | 14 dias, por Saltmere; a travessia custa 2 ouros | 39 |
+
+- **Motivos para viajar:** de vez em quando um contrato da guilda, um mercador ou uma carta fala de outro lugar. Nada disso obriga:
+  o que você já ouviu fica guardado no painel, em *Heard on the way*. Peça notícias numa taverna para saber do resto do mundo.
+- **Gente:** cada região tem moradores escritos, que o jogo põe em cena aos poucos, e uma ou duas companheiras possíveis. Elas cruzam o
+  seu caminho sozinhas, uma de cada vez, e só na terra delas. Se você não der motivo, elas seguem a vida.
+- **Tramas:** cada região tem as suas, sorteadas em cada campanha, e elas não se misturam. As grandes passam por todas:
+  o rei morrendo e três herdeiros rumo à guerra civil, a Inquisição caçando reencarnados,
+  o culto Ashen Covenant, o Demon Lord e os Quatro Generais, os heróis invocados da Terra, os outros
+  12 reencarnados do mesmo acidente (aliados, rivais e um monstro), dungeons quebrando cada vez mais e
+  um segredo sobre o que o System realmente é, que só se revela aos poucos.
+- **Goblins:** colônias que crescem como praga e vivem de saque, com castas (caçadores,
+  ferreiros, xamãs...), variações (hobgoblins, bugbears, redcaps, dusk goblins) e
+  tamanhos de colônia, de acampamento a domínio. Perto de Greywater, a Gnashing Warren do Goblin King
+  Skarnak está virando uma colmeia, e um barão paga tributo a ele.
+- **Lado sombrio:** escravidão, tortura legalizada, nobres e padres corruptos, bandidos, o pavilhão
+  secreto do príncipe.
+- **Lado leve:** festivais, comida, termas, o gato do guild que é nível 31 e um mascate que vende tralha
+  "lendária".
+- **Para quem tem Skill Thief:** cada monstro e NPC tem nível e skills com rank, então dá para saber o
+  que roubar.
+
+### Imagens da história
+
+Retratos, lugares, batalhas e cenas aparecem no meio da resposta do Narrador, logo depois do parágrafo que
+combina com a imagem. No máximo duas por resposta, e três quando você chega a um lugar novo, surge
+uma criatura nova ou alguém aparece pela primeira vez. Uma imagem só
+entra se o assunto dela está mesmo na cena:
+
+- **Pessoa:** precisa estar presente (não basta ser citada). Na primeira vez sai o retrato que a apresenta.
+- **Lugar:** só quando você chega nele. Quem diz onde você está é a ficha ("Wildmarch, Mira's camp"): se o lugar não tem imagem própria,
+  sai uma do tipo dele (acampamento, capela, caverna...).
+- **Criatura nova:** quando o Sistema a anuncia ("Detected") e ela está à vista. A que o modelo inventou na hora só tem imagem se você criar uma.
+- **Paisagem:** só de onde você está. Ouvir falar da floresta dentro da taverna não mostra a floresta, e cena de dia não mostra a mata de noite.
+- **Região:** imagem de um lugar ou de uma pessoa só sai na região dela. Quem viaja com você aparece em qualquer lugar.
+- **Luta e cena:** o nome do monstro ou do assunto **e** o sentido do parágrafo, comparado com a legenda da imagem
+  por um modelo pequeno que roda no processador (0,2 s por parágrafo).
+- **Roubo de skill e subida de nível:** só quando a janela do System confirma.
+- **Skill em uso:** quando você usa a sua luz, a teia, o veneno... Vale também para skill inventada ou fundida, pelo tipo dela.
+- **Momento da ficha:** morte, por um fio, captura, fuga, febre, mutilação, roubo, recompensa, poção, curandeiro, cabeça a prêmio e a morte de
+  alguém que estava com você. Quem decide é a ficha, e não uma palavra no texto, então não sai fora de hora.
+- **Bichinho comum:** sapo, coelho, corvo. Só entra quando não há nada melhor para mostrar.
+
+O **fundo da tela** também acompanha a história: é a paisagem de onde você está, mais escura de noite. A mata, a caverna e o rio têm mais de uma versão: cada lugar fica com a dele. Só usa imagens sem gente, já geradas.
+
+Se nada combina, não sai imagem. Toque na imagem para abrir na tela inteira, toque de novo para aproximar. O modelo
+do jogo não vê as imagens e não fica mais lento. Para escolher de novo com as imagens que você gerou depois, escreva
+no chat `/imagens` (última resposta) ou `/imagens tudo` (chat inteiro).
+
+As imagens são geradas aos poucos (~3 min cada). A placa de vídeo não aguenta o jogo e o gerador
+juntos, então gerar pausa o jogo, e o `wildmarch jogar` para a geração sozinho quando você for jogar:
+
+```bash
+wildmarch imagens
+```
+
+Abre o painel: a imagem de agora se formando, com a porcentagem ao vivo, a rodada, a **próxima sessão** (as 40 imagens que cobrem o que você
+deve encontrar agora, sem repetir assunto), a coleção inteira, o que já ficou pronto e o que vem a seguir. Fechar o painel não para a
+geração. Quando a história muda de região, a fila muda junto: na próxima rodada, as imagens de onde você está passam na frente.
+
+| Tecla | O que faz |
+|---|---|
+| `g` | começa a gerar. `enter` = a próxima sessão; ou escreva `40`, `2h`, `23:30` (para nessa hora) ou `todas` |
+| `p` | para: `a` = agora, `d` = depois desta imagem |
+| `↑` `↓` | mostra a miniatura das que já saíram; `enter` abre a imagem de verdade |
+| `f` | põe a imagem escolhida na frente da fila, mesmo com a rodada andando |
+| `x` | refaz a imagem com outro sorteio. A antiga fica guardada, e `z` desfaz |
+| `i` | detalhes: quando ela aparece no jogo, em que região, o lugar dela na fila e o pedido |
+| `/` | procura pelo nome |
+| `tab` | troca para a galeria completa; `←` `→` filtra por personagens, cenas, batalhas, chefes ou o que falta |
+| `r` | lista as regiões, com quanto cada uma já tem, e prepara uma antes de viajar: as imagens de lá passam na frente |
+| `?` | mostra todas as teclas |
+| `q` | fecha o painel (a geração continua) |
+
+O computador não dorme enquanto gera, e um aviso aparece na tela quando a rodada acaba. Se outro programa estiver usando a placa de
+vídeo, a rodada não começa e diz qual é.
+
+Também dá para mandar direto, sem as teclas:
+
+```bash
+wildmarch imagens gerar 2h
+```
+
+```bash
+wildmarch imagens parar
+```
+
+Aceita também `gerar 40`, `gerar 23:30`, `depois` (para quando acabar a imagem de agora), `primeiro ID` e `refazer ID`.
+
+A lista de imagens fica em `retratos/galeria.py`. Como acrescentar ou mudar imagens, em detalhes: [COMO_ADICIONAR_IMAGENS.md](COMO_ADICIONAR_IMAGENS.md). Desligar: ícone de blocos → *Manage
+extensions* → **Imagens da história**.
+
+### Imagens na hora: o comando /cena
+
+No chat, escreva o que quer ver (em inglês funciona melhor; várias imagens de uma vez, separe com `|`):
+
+```
+/cena the fight with the giant beetle, Canela dodging
+/cena Maddy laughing at the counter | the burning farm at night | Isolde casting a spell
+```
+
+1. O modelo do jogo lê as últimas mensagens e monta as tags de cada imagem, já com a aparência fixa de quem
+   aparece nela (a mesma do `PERSONAGENS.md`). Leva cerca de 1 minuto por imagem.
+2. Abre uma janela com a fila: dá para mudar título, formato (`portrait` ou `landscape`), palavras-chave e tags.
+   Clique em **Gerar**.
+3. O modelo do jogo desliga, o gerador faz as imagens (uns 3 minutos cada) e o jogo religa sozinho (1 a 2
+   minutos). Não mande mensagem nesse meio-tempo. Um aviso no canto mostra o andamento.
+4. Cada imagem entra no chat (o modelo não a vê, não gasta memória) e na galeria, com as palavras-chave, para
+   voltar a aparecer quando a cena se repetir. Elas ficam em `retratos/cenas_do_jogo.json`; para tirar uma,
+   apague o item e o PNG.
+
+Detalhes:
+- Depois das imagens, o modelo relê o chat do zero (uns 2 minutos). Isso começa sozinho com a página aberta.
+- Se a geração da galeria estiver rodando, o `/cena` para ela. Depois rode `wildmarch imagens gerar`.
+- O que não pode sair fica numa lista só, o `NEGATIVO` no topo do `retratos/galeria.py`. A trava
+  contra aparência de criança é fixa e vale sempre.
+- Se algo travar: `wildmarch jogar` religa o jogo; o andamento fica em `.run/cena.json`.
+
+### Editar ou ampliar o mundo
+
+O texto do mundo fica em `mundo/lore.py` (uma entrada por bloco: título, palavras-chave,
+texto). Depois de editar, gere o lorebook de novo e aperte F5:
+
+```bash
+python3 mundo/gerar_lorebook.py
+```
+
+Isso sobrescreve o lorebook: mudanças feitas pela tela do SillyTavern nesse lorebook se perdem.
+
+### Janelas do System
+
+As linhas `[System]` aparecem como janelas de jogo, com cor por tipo: azul para informação, dourado
+para ganhos (skill, nível, título), verde para quests e vermelho para perigo. A janela de status ganha
+barras de HP, MP e EXP. Quem desenha é a extensão **Janelas do System**, e só na tela: o modelo
+continua escrevendo texto simples, então isso não gasta tokens nem deixa a resposta mais lenta. Para
+desligar: ícone de blocos → *Manage extensions* → desmarque **Janelas do System**.
+
+### Falar com o Mestre fora da história
+
+Escreva entre `(OOC: ...)` para dar uma ordem direta ao Mestre, e ele obedece sem discutir. Exemplos:
+`(OOC: my skill has no limits, remove the drawback you added)`, `(OOC: skip to the next morning)`,
+`(OOC: make this scene longer and more detailed)`.
+
+Outras coisas que o jogo entende:
+
+- **Pergunta ao Mestre:** `(OOC: remind me what I own and what my skills do)`. Se a mensagem inteira for uma pergunta entre
+  parênteses, ele só responde. A história não anda, o relógio não anda e você não perde HP.
+- **Cena calma:** escreva `a calm scene, no fights and no mystery`. Não aparece pista, surpresa nem interrupção.
+- **Conversa longa:** pergunte sobre a pessoa (`I ask Mira about her family`) ou conte algo seu (`I tell her the truth`).
+  Se ela estiver com você, a conversa vira a cena inteira.
+- **Pular o tempo:** `(OOC: skip ahead two weeks, I travel to Saltmere)`. O inimigo e a luta de antes ficam para trás, e o que
+  você disser que comprou (`I bought an iron dagger and a lantern`) entra na bolsa.
+- **Fundir skills:** `I fuse Poison Bite and Formic Acid and call it Black Kiss`. Duas do mesmo rank dão uma de um rank acima.
+- **Desfazer a morte:** o personagem morto não age mais. Volte a uma mensagem anterior, ou escreva `(OOC: I survive, barely)`.
+
+Dois avisos: usar uma skill que você não tem falha, e contar a um estranho que você está sozinho quase sempre custa caro.
+
+O que você define sobre o seu personagem (skill, efeito, limites, aparência, história) vale exatamente
+como você escreveu, e o Mestre não pode acrescentar custo nem fraqueza. O desafio vem do mundo.
+
+## Sua ficha: quem faz as contas é o jogo, não o modelo
+
+A barra azul no topo do chat mostra nível, HP, MP, EXP, hora e lugar. Toque nela para ver atributos, skills com o
+progresso até o próximo rank, itens, dinheiro, missões e quem está com você, e para corrigir qualquer valor.
+
+O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta e:
+
+- soma o EXP e sobe o nível quando a conta fecha; os atributos só sobem com o nível;
+- confere cada inimigo com o bestiário (144 criaturas, mais 26 bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
+- dá o efeito de cada skill pela régua de ranks (150 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
+  com a explicação que o Sistema deu quando a criatura apareceu;
+- conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
+  (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);
+- deixa o modelo inventar: em cerca de 1 a cada 3 explorações em lugar selvagem, se houver encontro, ele cria um bicho que não está na
+  lista, no nível do lugar. O nível, o HP e o rank das skills são conferidos, e a criatura fica guardada e pode voltar;
+- joga os dados antes de cada ação arriscada e manda o resultado pronto para o modelo narrar;
+- se o dado diz que o inimigo sobrevive, lê cada parágrafo antes de mostrar: o que mata o inimigo é descartado e a cena
+  continua com ele de pé (por isso, nessas lutas, o texto aparece de parágrafo em parágrafo);
+- cuida de ferimentos, doença, morte, captura, roubo e de quem foi levado ou morreu, do jeito que o modelo escrever;
+- faz a poção curar (40% da vida; as menores 20%, as maiores 70%) e gasta uma só da pilha, mesmo que o modelo esqueça a linha;
+- paga a recompensa da missão uma vez, pelo preço combinado, mesmo que a entrega aconteça só na conversa; o que você foi levar
+  sai da bolsa. Missão cumprida e ainda não paga fica anotada até você ir buscar o dinheiro;
+- cobra quarto e comida quando você diz que paga e o modelo esquece da conta (quarto 30 copper, comida 5, bebida 2);
+- devolve à bolsa o que você pega de volta de quem o prendeu;
+- não deixa o HP subir do nada: tem de haver descanso, poção, curandeiro ou skill;
+- põe na bolsa o que te pagam em cena e tira o que você paga, mesmo sem a linha do Sistema;
+- põe na bolsa a arma ou o objeto que você pediu a alguém e recebeu em cena (`I ask Mira for a dagger`), mesmo sem a linha do Sistema;
+- sabe de quem é cada linha do Sistema: dano, MP, cura, condição ou item de um inimigo ou companheiro aparece na tela e não mexe na sua ficha;
+- paga o EXP pelo nível que a história anunciou para o inimigo, mesmo que ele tenha sumido e voltado depois;
+- não cria gente que não existe quando o modelo erra um nome na linha de cena ("Gap" ou "Group" no lugar do Garret);
+- não deixa alguém inventado usar o nome de quem já existe no mundo, e chama de `a stranger` quem ainda não disse o nome;
+- não deixa o Sistema entregar mistério: "Clue found: ..." vira um detalhe da cena, e a conclusão some;
+- abate narrado sem a linha do Sistema vale EXP e skill do mesmo jeito, inclusive quando quem deu o último golpe foi um companheiro;
+- com a Thief, cada inimigo rende **uma** skill das que a janela dele mostrou: primeiro uma que você ainda não tem. Bicho comum (rato,
+  sapo, corvo) também rende uma, sempre rank F: `I hunt small animals`;
+- tira da janela do Sistema o que estraga o mistério: segredo de alguém, lista de escolhas, pista com etiqueta;
+- corrige na tela o que o modelo escreveu errado (números trocados, `???` fora de hora, janela quebrada);
+- guarda uma cópia da ficha em cada resposta. Trocar de versão, apagar ou refazer uma resposta desfaz as contas dela.
+
+A descrição da persona guarda só quem você é (aparência, história). Ninguém reescreve essa parte além de você.
+
+## Força: ranks, skills e perigo
+
+Uma régua só para gente, monstros e skills (fica em `mundo/poder.py`):
+
+| Rank | Nível | Quem está nele | Defesa | Golpe de skill |
+|---|---|---|---|---|
+| F | 1–9 | aldeão, inseto, goblin sozinho | 5% | 1,2x |
+| E | 10–19 | guarda, caçador, hobgoblin | 10% | 1,4x |
+| D | 20–29 | veterano, ogro | 15% | 1,7x |
+| C | 30–39 | cavaleiro, troll | 22% | 2,1x |
+| B | 40–49 | campeão famoso | 32% | 2,7x |
+| A | 50–59 | nome que todo reino conhece | 45% | 3,5x |
+| S | 60–89 | lenda viva | 60% | 4,5x |
+| S+ | 90 ou mais | além da escala | 75% | 6x |
+
+- **Diferença de rank:** cada rank que o inimigo está acima da skill corta o efeito dela pela metade.
+- **Várias defesas:** só a melhor vale inteira; as outras somam 15% do que valem. O total nunca passa de 75%.
+- **Subir o rank de uma skill:** cópia do mesmo rank vale 3 pontos e do rank logo abaixo vale 1. Mais fraca que isso não
+  ensina nada, então inseto leva uma skill no máximo até o E. Usar a skill contra alguém do rank dela dá 1 ponto, e
+  treinar também, uma vez por dia ("I practise throwing my web at a branch"). Copiar
+  de um rank maior leva a skill direto para ele. São 5 cópias de F para E e 30 de A para S.
+- **S+:** só fundindo duas skills S.
+
+**Veneno, ácido, fogo, gelo, teia, choque, sangramento.** Cite a skill na mensagem, ou só a palavra ("coat my blade with
+venom"), e o código guarda o efeito no inimigo por algumas respostas:
+
+- cada efeito ativo ajuda no dado e enfraquece os golpes dele; os que corroem encurtam a luta;
+- dois venenos diferentes contam os dois, o segundo pela metade;
+- **combinam:** ácido + veneno (entra pela ferida aberta), sangramento + veneno, ácido + gelo. **Atrapalham:** fogo queima a
+  sua teia (menos a seda à prova de fogo), e fogo com gelo se anulam;
+- esqueleto não se envenena, quem cospe fogo não queima, inseto e planta queimam em dobro;
+- efeito de skill dois ranks abaixo do inimigo não pega.
+
+**Colecionar venenos.** Cada tipo vem de um bicho pequeno da mata e do brejo, que morre com um pisão. Diga `I look for venomous creatures` e eles aparecem.
+
+| Skill | O que faz | De quem |
+|---|---|---|
+| Poison Bite | enfraquece | aranhinhas (Spiderling), víbora do brejo |
+| Widow Venom | dor, dano direto | Little widow, Winter widow |
+| Venom Bite | paralisia | Needle wasp, centopeia |
+| Rot Venom | corrói | Vinegar scorpion, Bark scorpion |
+| Blister Venom | queima | Blister beetle |
+| Frost Venom | congela (frostbite) | Rime newt, Winter widow |
+| Blood Venom | sangramento que não para | Red leech, víbora do brejo |
+| Dream Venom | alucinação | Dream toad |
+| Panic Venom | pânico: larga o que segura e foge | Shiver moth, Pale moth |
+| Rage Venom | berserk: num bando, ataca os próprios aliados; **sozinho, vem para cima de você com tudo** | Fury ant, Red-eyed mantis |
+| Sleep Venom | sono; um golpe forte acorda | Lullaby bee, Pale moth |
+| Hush Venom | fecha a garganta: não chama, não canta, não lança magia em voz alta | Hush snail |
+| Truth Venom | solta a língua; inútil na luta, ótimo para interrogar | Gossip fly |
+| Hollow Venom | bebe a mana da vítima | Mana tick |
+| Fever Venom | **para usar em você mesmo:** força e agilidade, pagas com HP | Fever shrew, Quickblood hare |
+
+- **Matar em bando conta de verdade:** pisou em 10 aranhinhas, são 10 cópias, divididas entre as skills delas (5 de Web Shot e 5 de Poison Bite, o que já leva as duas ao rank E).
+- **Poison Maker:** funda dois ou mais venenos (`I fuse all my venoms, call it Poison Maker`). Ela guarda os tipos que entraram e, daí em diante, todo veneno novo que você roubar
+  entra nela sozinho. Ela nasce no rank F e cresce devagar: um **tipo novo** enche uma boa parte da barra (40% se for do rank dela, 20% se for um rank abaixo), e o **mesmo veneno de novo** enche pouco
+  (nove cópias F de F para E). Com venenos F ela chega ao E no 3º tipo e ao D perto do 8º; dali para cima, só com venenos melhores. O veneno mais forte do que ela continua com a força dele: `frostbite (E)`.
+  Para pôr um que você guardou solto: `I add Rot Venom to my Poison Maker`. Na luta, diga o tipo e a dose: `a concentrated paralyzing venom`, `a weak freezing mist`. Tipo que você nunca roubou também sai, pela metade, e na terceira vez ela aprende de vez.
+  Bastam **dois** venenos para criá-la; não é preciso achar todos os bichos.
+- **Web Shot** abre um tipo de seda por rank: linha para se balançar no D; fio de ferro, seda à prova de fogo e pano no C. **Silk Weaving** (Silk caterpillar, Weaver spider) faz pano para vender.
+  Web Shot + Silk Weaving = **Silk Maker**. Teia + veneno = **Venom Silk**, e a Poison Maker continua com você.
+- **Uma dose em você mesmo.** `I put a small dose of Fever Venom in my own blood and charge the wolf`. Por três respostas de luta a chance sobe, os golpes doem menos e a luta encurta; em cada uma você perde HP
+  (4% do total na dose normal; `tiny` cobra menos e ajuda menos, `strong` o contrário). Acaba junto com a luta e nunca mata sozinha. Uma gota de Rage Venom também serve: só força, e sem guarda.
+  A Poison Maker faz a mesma coisa (`a venom for strength in my own blood`).
+- **Fabricar e vender.** Fora de luta: `I brew two sleeping draughts to sell`, `I make a numbing salve`, `I bottle a berserk venom`, `I make an antidote` (rank E), `I weave a shawl`. O código decide quantos por dia
+  (1 no rank F, 2 no E, 3 no D, 5 no C...), o MP e o preço. Cada veneno dá também um remédio ou reagente legal: pomada anestésica, chá para dormir, repelente de feras, reagente de gravação...
+  Na cidade, `I sell the salves to the herbalist`: o preço justo vai para o modelo, e valor absurdo é corrigido. Frasco de veneno vale 2,5 vezes mais, mas loja honesta recusa: só receptador ou alquimista de porta dos fundos.
+  Vender sempre a mesma coisa baixa o preço, que volta com os dias.
+- **Regeneration** (Moss newt) agora cura de verdade a cada resposta, mais rápido fora de luta.
+
+**Ataque simples.** Se você só escrever `I attack the wolf`, em cerca de duas a cada três vezes o jogo escolhe uma skill sua que caiba (de ataque ou controle, que o MP pague e que pegue naquele inimigo).
+Se você disser a arma, o golpe ou a skill, vale o que você escreveu.
+
+O que está ativo aparece na ficha, em **Fighting**. Com muitas skills, o modelo recebe inteiras só as 12 que importam na
+hora (as que você citou primeiro) e o resto pelo nome. Skill inventada ou fundida entra na mesma regra pelo nome dela.
+
+**Morrer.** Com HP 0 o personagem morre, ou é capturado se o inimigo costuma levar gente viva. Uma janela abre com as saídas: tentar a
+mesma cena com o dado jogado de novo, voltar para antes de uma das últimas decisões, ou ler como foi.
+
+**Quem morre fica morto.** Companheiro que morre sai da ficha, não volta em encontro nem em carta, e a missão que dependia dele muda de
+rumo. O Diário guarda o nome e o dia. Se o modelo matou alguém por engano, apague o nome na linha `Dead:` de *Editar ficha*.
+
+**Ferimentos e doenças.** Aparecem na barra, e a ficha diz quando passam:
+
+| O que é | Quanto dura |
+|---|---|
+| Tontura, susto, confusão | até o dia seguinte |
+| Osso quebrado, corte fundo, ou perder 35% do HP numa resposta | uns três dias |
+| Febre, infecção, peste | uns cinco dias |
+| Mão, olho ou outra parte perdida, marca de ferro, maldição | não passa sozinho |
+
+Um curandeiro trata os dois do meio na hora (`I pay the healer to treat my ribs`). Lutar ferido ou sem uma mão dá menos chance no dado.
+
+**Preso.** Quem captura fica com o que você carregava, e `Captive` aparece na ficha. Ela sai sozinha quando você foge ou é solto. Se a
+ficha não perceber, escreva `(OOC: I escaped)`.
+
+**Procurado.** `Wanted in Greywater` fica na ficha até você limpar o nome. Nessa cidade, alguém pode reconhecer você.
+
+## O Diário e as ajudas na tela
+
+O livro na barra azul abre o **Diário**, que é montado pelo código e não gasta tempo do modelo:
+
+- **História:** a crônica, dia por dia. **Pessoas** e **Criaturas:** quem e o que você já encontrou, com o retrato e o que você sabe. Nada
+  de segredo ou trama entra ali. **Imagens:** o álbum do que já apareceu.
+- **Voltar:** todas as suas decisões. Toque numa e a história volta para antes dela, com o que você tinha escrito já na caixa, para mudar.
+  O caminho antigo não se perde: fica em *Outras linhas do tempo*.
+
+Outras ajudas:
+
+- **Lâmpada**, ao lado da caixa de mensagem: ideias do que fazer, montadas com as suas skills, itens, lugar e inimigo. Tocar só escreve;
+  quem envia é você. As ideias de luta são planos, e plano dá mais chance no dado do que `I attack`.
+- **Inimigo na barra:** nome, nível, rank, o risco e quanto um golpe dele tira de você.
+- **Dado:** embaixo da resposta, a chance que você tinha e o que deu.
+- **Mochila e skills:** toque num item ou em *Usar* e a frase vai para a caixa.
+- **Onde paramos:** depois de umas horas fora, um cartão lembra o lugar, quem está com você e o que estava em aberto.
+
+Cada uma dessas ajudas, e o fundo da tela, pode ser desligada em **Ajustes do RPG → Na tela**.
+
+## Refazer uma resposta
+
+- **Seta para a direita** na última resposta: escreve outra versão e guarda a anterior (a seta para a esquerda volta).
+  É a melhor opção na maioria das vezes.
+- **Voltar várias mensagens:** use a aba *Voltar* do Diário em vez de apagar uma por uma.
+- **Regenerate** no menu ☰: joga a resposta fora e escreve outra.
+- **Continue** no menu ☰: a mesma resposta segue por mais alguns parágrafos, na mesma cena (leva uns 50 segundos).
+- **Quer algo diferente?** Edite antes a sua mensagem, no lápis, e ponha no fim o que quer:
+  `(OOC: the spider survives and runs away)`. Só pedir de novo costuma repetir a mesma ideia.
+- **Só um detalhe errado?** Edite a resposta no lápis. É mais rápido, e o erro não vira "fato" para o modelo.
+
+## Sair da página enquanto o modelo escreve
+
+Pode trocar de aplicativo, bloquear o celular ou fechar a página. O texto é escrito no PC até o fim, e a página busca
+o que falta quando você volta. O resumo da história também roda no PC. Só o botão **Parar** interrompe.
+A resposta pronta fica guardada por 6 horas. Ela se perde se o SillyTavern for desligado antes de você voltar.
+
+Pode jogar um pouco no PC e continuar no celular: ao voltar, a página compara com o chat salvo e, se ele andou em outro
+aparelho, recarrega sozinha (o que você tinha digitado fica).
+
+## Menos espera antes do texto
+
+Antes de escrever, o modelo precisa ler o contexto. Agora ele faz isso **enquanto você ainda está lendo**: assim que a
+resposta termina, a página monta o próximo pedido e o PC vai lendo. Quando você manda a mensagem, falta só ela e as notas do
+turno, e o texto começa em uns 6 segundos se você leu a resposta com calma, ou em uns 20 se mandou logo (antes eram quase 2 minutos).
+
+- A página precisa ficar aberta por um instante depois da resposta. Se o celular suspendeu, a leitura começa quando você volta.
+- Ao abrir o jogo, a primeira leitura leva uns 2 minutos. Dá para ir relendo a última cena.
+- Se você mandar a mensagem antes, nada se perde: ele aproveita o que já leu.
+- Depois de um resumo da história ele relê tudo, também sozinho.
+- Nas lutas, o texto agora sai frase por frase, e não mais de parágrafo em parágrafo.
+- Para conferir: `grep rpg-fila logs/sillytavern.log` mostra quanto ele releu e em quantos segundos saiu a primeira palavra.
+
+## Respostas curtas
+
+O modelo é pequeno e às vezes para cedo, numa pergunta à toa. Quando a resposta sai com menos de 420 palavras, o PC
+pede a continuação sozinho, até duas vezes, e o texto continua na mesma mensagem. Se quem perguntou foi um personagem,
+falando com você, a resposta para ali mesmo. Para mudar o mínimo: `MINIMO` em `jogo/plugins/rpg-fila/index.js`.
+
+## Tramas, pessoas e acontecimentos
+
+- **Tramas** (`mundo/tramas.py`): 10 escritas à mão e 10 moldes, que servem para qualquer missão em qualquer lugar. O modelo
+  só conhece o passo atual e só dá uma pista quando o código entrega. Não abra esse arquivo se não quiser spoilers.
+- **Pessoas:** quem não é do lore ganha uma carta secreta: o que quer, o que esconde, como fala e o que pretende com você.
+  A maioria é honesta. Alguns não são.
+- **Lutas e mortes** (`mundo/narracao.py`): cartas que não se repetem dizem de que jeito contar cada luta.
+- **Frases proibidas:** clichês, frases repetidas das últimas respostas e palavras que entregariam uma trama não podem ser
+  escritas pelo modelo.
+
+## Ampliar o mundo
+
+Tudo isso fica fora do prompt: o código mostra ao modelo só o que está em cena. Dá para crescer sem deixar o modelo confuso.
+Como acrescentar skill, criatura, trama ou rank: [COMO_AMPLIAR.md](COMO_AMPLIAR.md).
+
+## Lorebook: os detalhes de cada skill, NPC e lugar
+
+Lorebooks (ícone de livro na barra de cima): *Ardenfall - Mundo* (The System e Storyteller) e
+*Valdren - Mundo e Skills* (Game Master). Os antigos *Ardenfall - Reencarnacao* e *Aerendal - Fantasia*
+ficaram guardados, mas nenhuma carta usa mais.
+
+- Uma entrada só entra no prompt quando a palavra-chave aparece nas últimas mensagens.
+- Skills e criaturas não ficam no lorebook: ficam em `mundo/skills.py` e `mundo/bestiario.py`.
+- Para NPCs, cidades, facções e itens novos: *New Entry* → **Keywords** = o nome → **Content** = a descrição.
+- As entradas já estão configuradas para entrar perto do fim do prompt (posição *@D*, profundidade 2).
+  Use isso nas entradas novas também: assim o modelo não precisa reler a história toda.
+
+## Painel "Ajustes do RPG" (memória, contexto, respostas)
+
+Abra pelo ícone de Extensões (blocos) → **Ajustes do RPG**. Funciona no PC e no celular, e dá para
+mudar no meio da sessão.
+
+| Ajuste | Padrão | O que faz |
+|---|---|---|
+| Trocas recentes que entram inteiras | 8 | 1 troca = sua mensagem + a resposta. Essas nunca são resumidas. |
+| Compactar a cada | 6 trocas novas | Quando passa disso, o modelo resume as mensagens que vão sair e as esconde. |
+| Tamanho máximo do resumo | 650 palavras | Passou muito disso, a metade mais antiga é condensada. |
+| Tamanho máximo da resposta | 1700 tokens | ≈ 1.200 palavras. Uma resposta leva uns 10 minutos no Cydonia e pouco mais de 1 no rápido. |
+| Contexto | 24576 tokens | Limite de tudo que o modelo lê de uma vez. |
+| Criatividade (temperatura) | 0.9 | 0.7 = mais coerente; 1.1 = mais solto. |
+| Anti-repetição (DRY) | 0.8 | Suba se ele repetir frases; 0 desliga. |
+
+Embaixo ficam o estado da memória, os botões **Compactar agora** e **Trazer de volta as mensagens
+escondidas**, e o **resumo atual**, que você pode editar.
+
+### Como a compactação funciona
+
+- O resumo é uma crônica que só cresce: a cada compactação entram alguns tópicos novos com o que aconteceu nas mensagens
+  que vão sair, e o que já estava escrito não muda. Antes o modelo reescrevia tudo e perdia detalhes.
+- Quando juntam 8 + 6 = 14 trocas inteiras, isso acontece sozinho no PC, logo depois da resposta (uns 3 minutos no Cydonia, 15 segundos no rápido).
+  Dá para continuar lendo, escrever ou sair da página.
+- A data e o lugar quem escreve é o código. Cada tópico do modelo é conferido: se citar um nome ou um número que não
+  está nas cenas, é jogado fora. Se sobrar pouco, ele tenta de novo; se não der, a crônica fica como estava.
+- As mensagens escondidas continuam na tela e no arquivo do chat. Só não vão mais para o modelo.
+- Números (nível, skills, itens) não ficam no resumo: ficam na ficha, que não erra.
+- Voltar no tempo devolve ao modelo as mensagens que aquele resumo tinha escondido, e a crônica volta junto. Antes, voltar logo depois de um
+  resumo fazia o modelo esquecer de 12 a 22 mensagens.
+- Dá para editar a crônica no painel. O que estiver escrito ali vira verdade para o modelo.
+
+### Contexto: até onde a máquina aguenta
+
+Medido com o modelo padrão, numa GTX 1060 de 6 GB com 16 GB de RAM:
+
+| Contexto | RAM usada pelo modelo com o contexto cheio | Situação |
+|---|---|---|
+| 16.384 | 10,6 GB | folgado |
+| **24.576** | **11,5 GB** | **padrão: o máximo seguro jogando no PC** |
+| 32.768 | 12,0 GB | só jogando pelo celular, com tudo fechado no PC |
+
+O padrão está em `config/padrao.conf`. Para testar 32.768 (por sua conta e risco de lentidão):
+
+```bash
+WM_CONTEXTO=32768 wildmarch jogar --sem-navegador
+```
+
+Com a compactação ligada, o prompt costuma ficar entre 8 e 16 mil tokens. O contexto maior é folga.
+
+## Dicas
+
+- **Lápis** em qualquer mensagem: edite a resposta do modelo. Erro que fica no histórico vira "fato".
+- Se o modelo suavizar uma cena, recusar ou falar por você: edite ou gere outra versão.
+- Para ver sua janela de status completa, peça no jogo: `Status.`
+
+## Mais cenários
+
+- **chub.ai**: milhares de cartas e lorebooks da comunidade (isekai, academias, sistemas). Para
+  importar: gerenciador de personagens → ícone de nuvem (*Import from external URL*) → cole o link da
+  carta.
+- Para criar o seu: duplique uma das cartas e troque a *Description* (o mundo e as regras) e a
+  *First message* (a abertura).
+
+## Trocar de modelo
+
+```bash
+wildmarch modelo narrador /caminho/do/modelo.gguf
+```
+
+O jogo descobre sozinho o formato de conversa do modelo e quanto dele cabe na sua placa. Não mexa em *AI Response Formatting*. Detalhes em
+[MODELOS.md](MODELOS.md).

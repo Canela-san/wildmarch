@@ -1,0 +1,82 @@
+/* Diário, ideias e "onde paramos". Mesmas cores da barra da ficha. */
+dialog.rpg-diario { position: fixed; inset: 0; margin: auto; width: min(56em, 96vw); height: min(92vh, 60em); height: min(92dvh, 60em); max-width: none; max-height: none; padding: 0; overflow: hidden;
+    border: 1px solid rgba(110, 190, 255, 0.45); border-radius: 12px; background: #0b1428; color: #d8ecff; font-size: 0.95rem; line-height: 1.5; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6); }
+dialog.rpg-diario[open] { display: flex; flex-direction: column; }
+dialog.rpg-diario::backdrop { background: rgba(0, 0, 0, 0.65); }
+.rpg-diario header { flex: 0 0 auto; display: flex; align-items: center; gap: 0.8em; padding: 0.5em 0.6em 0.5em 1em; border-bottom: 1px solid rgba(110, 190, 255, 0.3); background: linear-gradient(180deg, #12244a, #0d1a35); }
+.rpg-diario header > b { color: #7cc4ff; letter-spacing: 0.05em; }
+.rpg-diario nav { flex: 1 1 auto; display: flex; gap: 0.25em; overflow-x: auto; scrollbar-width: none; }
+.rpg-diario button { font: inherit; color: inherit; cursor: pointer; border-radius: 7px; border: 1px solid rgba(124, 196, 255, 0.3); background: rgba(124, 196, 255, 0.07); }
+.rpg-diario button:hover, .rpg-diario button:focus-visible { background: rgba(124, 196, 255, 0.2); }
+.rpg-diario nav button { flex: 0 0 auto; padding: 0.4em 0.9em; min-height: 2.5em; border-color: transparent; background: none; white-space: nowrap; }
+.rpg-diario nav .rd-aqui { background: rgba(124, 196, 255, 0.18); border-color: rgba(124, 196, 255, 0.45); color: #fff; }
+.rpg-diario .rd-fechar { flex: 0 0 auto; width: 2.7em; height: 2.7em; border-color: transparent; background: none; font-size: 1em; }
+.rpg-diario .rd-corpo { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1em 1.2em calc(1.5em + env(safe-area-inset-bottom)); white-space: normal; }
+.rpg-diario h2 { margin: 0.3em 0; color: #ff8a80; font-size: 1.6em; }
+.rpg-diario h3 { margin: 1.3em 0 0.4em; font-size: 1.05em; color: #7cc4ff; }
+.rpg-diario h4 { margin: 0 0 0.1em; font-size: 1.05em; }
+.rpg-diario p { margin: 0.35em 0; max-width: 46em; }
+.rpg-diario small { color: #9db6d0; font-size: 0.86em; }
+.rpg-diario .rd-nota { color: #a9c0d8; }
+.rpg-diario .rd-corpo > h3:first-child { margin-top: 0; }
+.rpg-diario .rd-agora { font-size: 1.05em; margin-top: 0; }
+.rpg-diario .rd-cronica ul { margin: 0.2em 0 0.8em; padding-left: 1.2em; max-width: 46em; }
+.rpg-diario .rd-cronica li { margin: 0.2em 0; }
+.rpg-diario .rd-cronica h4 { margin-top: 0.8em; color: #ffd97a; }
+.rpg-diario .rd-feito { padding-left: 0.8em; border-left: 2px solid rgba(124, 196, 255, 0.3); }
+.rpg-diario .rd-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(24em, 100%), 1fr)); gap: 0.8em; margin-top: 0.6em; }
+.rpg-diario .rd-carta { display: flex; gap: 0.9em; padding: 0.7em; border: 1px solid rgba(124, 196, 255, 0.2); border-radius: 10px; background: rgba(255, 255, 255, 0.03); }
+.rpg-diario .rd-carta > div:last-child { flex: 1 1 auto; min-width: 0; }
+.rpg-diario .rd-carta > img, .rpg-diario .rd-sem { flex: 0 0 6.5em; width: 6.5em; height: 8.5em; object-fit: cover; object-position: 50% 15%; border-radius: 7px; cursor: zoom-in; }
+.rpg-diario .rd-sem { display: grid; place-items: center; font-size: 1em; background: rgba(124, 196, 255, 0.08); color: rgba(159, 220, 255, 0.45); cursor: default; }
+.rpg-diario .rd-sem i { font-size: 2em; }
+.rpg-diario .rd-selo { font-size: 0.72em; font-weight: 600; padding: 0.15em 0.6em; border-radius: 1em; background: #1f6b46; color: #e2ffee; vertical-align: 0.15em; white-space: nowrap; }
+.rpg-diario .rd-luto { background: #4a1a20; color: #ffc9c4; }
+.rpg-diario .rd-de-luto > img { filter: grayscale(1) brightness(0.75); }
+.rpg-diario .rd-skill { display: inline-block; margin: 0.15em 0.1em; padding: 0.1em 0.6em; border-radius: 1em; font-size: 0.88em; background: rgba(255, 255, 255, 0.09); }
+.rpg-diario .rd-minha { background: rgba(255, 217, 122, 0.18); color: #ffd97a; }
+.rpg-diario .rd-ir { margin-top: 0.5em; padding: 0.4em 0.9em; min-height: 2.5em; }
+.rpg-diario .rd-forte { background: #1c4f8f; border-color: #5aa9f0; color: #fff; }
+.rpg-diario .rd-forte:hover, .rpg-diario .rd-forte:focus-visible { background: #2766b3; }
+.rpg-diario .rd-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: 0.6em; margin-top: 0.6em; }
+.rpg-diario .rd-foto { padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left; }
+.rpg-diario .rd-foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20%; display: block; }
+.rpg-diario .rd-foto span { display: flex; justify-content: space-between; gap: 0.5em; padding: 0.35em 0.6em; font-size: 0.85em; }
+.rpg-diario .rd-foto small { white-space: nowrap; }
+.rpg-diario .rd-decisao { display: block; width: 100%; margin: 0.4em 0; padding: 0.6em 0.8em; text-align: left; white-space: normal; }
+.rpg-diario .rd-decisao small { display: flex; justify-content: space-between; gap: 1em; margin-bottom: 0.15em; }
+.rpg-diario .rd-decisao small span { flex: 0 0 auto; white-space: nowrap; }
+.rpg-diario .rd-escolha { display: flex; flex-wrap: wrap; gap: 0.5em; margin: -0.1em 0 0.8em; padding: 0 0 0 0.8em; }
+.rpg-diario .rd-escolha button { padding: 0.55em 1.1em; min-height: 2.8em; }
+dialog.rd-morte { width: min(34em, 94vw); height: auto; max-height: 92vh; max-height: 92dvh; border-color: rgba(255, 100, 90, 0.6); background: #1a0a10; }
+.rd-morte .rd-forte { width: 100%; padding: 0.7em; background: #8f1f2a; border-color: #ff8a80; }
+.rd-morte .rd-forte:hover, .rd-morte .rd-forte:focus-visible { background: #b32a38; }
+.mes.rd-achada { outline: 2px solid #7cc4ff; outline-offset: -2px; }
+
+#rpg-ideias-bt { cursor: pointer; opacity: 0.7; display: flex; align-items: center; justify-content: center; }
+#rpg-ideias-bt:hover, #rpg-ideias-bt:focus-visible { opacity: 1; color: #ffd97a; }
+#rpg-ideias { display: flex; flex-direction: column; gap: 0.35em; max-height: 46vh; max-height: 46dvh; overflow-y: auto; padding: 0.6em; white-space: normal; font-size: 0.95rem; color: #d8ecff; background: rgba(9, 17, 36, 0.98); border: 1px solid rgba(110, 190, 255, 0.45); border-bottom: 0; border-radius: 10px 10px 0 0; }
+#rpg-ideias > * { flex: 0 0 auto; }
+#rpg-ideias button, #rpg-recap button { font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0.5em 0.8em; min-height: 2.7em; border-radius: 7px; border: 1px solid rgba(124, 196, 255, 0.3); background: rgba(124, 196, 255, 0.08); }
+#rpg-ideias button:hover, #rpg-ideias button:focus-visible, #rpg-recap button:hover, #rpg-recap button:focus-visible { background: rgba(124, 196, 255, 0.2); }
+#rpg-ideias button small { display: block; font-size: 0.8em; color: #ffd97a; }
+#rpg-ideias footer, #rpg-recap footer { display: flex; gap: 0.5em; flex-wrap: wrap; }
+#rpg-ideias p { margin: 0.2em 0.3em; }
+
+#rpg-recap { flex: 0 0 auto; box-sizing: border-box; max-height: 50vh; max-height: 50dvh; overflow-y: auto; padding: 0.8em 1em; font-size: 0.95rem; line-height: 1.5; color: #d8ecff; background: rgba(9, 17, 36, 0.98); border: 1px solid rgba(110, 190, 255, 0.45); border-radius: 10px 10px 0 0; }
+#rpg-recap h3 { margin: 0 0 0.3em; font-size: 1.05em; color: #7cc4ff; }
+#rpg-recap h3 small { margin-left: 0.5em; font-weight: 400; color: #9db6d0; }
+#rpg-recap p { margin: 0.4em 0; }
+#rpg-recap footer { position: sticky; bottom: -0.8em; margin: 0 -1em -0.8em; padding: 0.6em 1em 0.8em; background: linear-gradient(180deg, rgba(9, 17, 36, 0), #091124 30%); }
+#rpg-recap p small { color: #ffd97a; }
+
+@media (max-width: 700px) {
+    dialog.rpg-diario:not(.rd-morte) { width: 100vw; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
+    .rpg-diario header { flex-wrap: wrap; padding: calc(0.4em + env(safe-area-inset-top)) 0.4em 0.4em 0.9em; gap: 0.2em 0.6em; }
+    .rpg-diario header > b { flex: 1 1 auto; }
+    .rpg-diario nav { order: 3; flex: 1 1 100%; gap: 0.1em; }
+    .rpg-diario nav button { padding: 0.4em 0.62em; }
+    .rpg-diario .rd-corpo { padding: 0.9em 0.9em calc(1.5em + env(safe-area-inset-bottom)); }
+}
+/* as cinco abas cabem num celular estreito */
+@media (max-width: 480px) { .rpg-diario nav { gap: 0; justify-content: space-between; } .rpg-diario nav button { font-size: 0.93em; padding: 0.45em 0.4em; } }
