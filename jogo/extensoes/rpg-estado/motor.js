@@ -784,6 +784,7 @@ export function processar(cru, anterior, op) {
     let trocas = {};   // nome de gente do mundo que o modelo não tinha como conhecer: coincidência
     if (op.sabe && op.gente && op.N?.nomes) { const g = op.M?.porId?.[e.regiao]?.gente; const h = semHomonimos(cru, { gente: op.gente, sabe: op.sabe, trocas: op.trocas, usado: op.jaDito, f: g?.f?.length ? g.f : op.N.nomes.f, m: g?.m?.length ? g.m : op.N.nomes.m, sorte: (x) => C.sorteio(`${op.semente || ''}${x}`) }); cru = h.texto; trocas = h.trocas; }
     cru = C.presa(cru, anterior, op.msgUsuario, op.B);
+    cru = C.anunciar(cru, anterior, op.oferta, op.B);
     const blocos = emBlocos(cru);
     // pergunta fora do personagem: só a resposta; a ficha, a hora e o lugar ficam como estavam
     if (op.B && C.soPergunta(op.msgUsuario)) {
@@ -1512,7 +1513,8 @@ export function processar(cru, anterior, op) {
     // o modelo matou o inimigo só na narração, sem a linha do Sistema: o abate vale do mesmo jeito
     const corpoVelho = e.luta && !e.luta.r && (e.abatidos?.ids || []).includes(e.luta.id) && !C.OUTRO.test(prosa);   // o cadáver da resposta passada citado de novo
     if (corpoVelho) e.luta = null;
-    if (m0 && e.luta && !morreu.length && !(e.luta.gente && op.dado?.dano >= anterior.hp) && C.mortoNaProsa(prosa, e.luta, m0)) {
+    // recém-chegada, e ninguém bateu nela: não morreu, por mais parada que esteja
+    if (m0 && e.luta && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(e.luta.gente && op.dado?.dano >= anterior.hp) && C.mortoNaProsa(prosa, e.luta, m0)) {
         const x = Math.min(C.expAbate(e.luta.lv, e.lv, e.luta.porte), Math.round(precisa(e.lv) * (C.PORTE[e.luta.porte].exp >= 4 ? 2.5 : 1.05))); morreu.push(e.luta.id); m0.ultimo = { ...e.luta }; expTotal += x;
         logoDepois(sys(`${e.luta.id} killed. +${x} EXP.`), e.luta.id);
     }
@@ -1653,6 +1655,14 @@ export function processar(cru, anterior, op) {
     // "Towards the Tannery", sem a cidade: ele não saiu dela
     if (c.lugar && !c.lugar.includes(',') && e.lugar.includes(',') && !op.viagem && /\b(?:tannery|alley\w*|streets?|square|market|docks?|inn|tavern|shed|gate|wharf|pier|warehouses?|guild\w*|chapel|shop|cellar|rooms?|stables?|smithy|forge|bridge|well|rooftops?|lane|palisade|barracks|jail|cells?)\b/i.test(c.lugar)) {
         const a = e.lugar.split(',')[0].trim(); if (!c.lugar.toLowerCase().includes(a.toLowerCase()) && !C.BRAVO.has(C.terreno(e.lugar, e.terr))) c.lugar = `${a}, ${c.lugar.replace(/^(?:towards?|near|heading (?:to|for)|outside|inside)\s+/i, '').replace(/^The /, 'the ')}`;
+    }
+    // "Deepening shadows" é a luz, e não um lugar
+    if (c.lugar && e.lugar && /^(?:the )?(?:deep\w*|gather\w*|grow\w*|thick\w*|heavy|total|utter|near|cold|silent|quiet)?\s*(?:shadows?|darkness|dark|silence|gloom|twilight|dusk|dawn|night|fog|mist|rain|storm|nowhere|same(?: place| location)?|unchanged)$/i.test(c.lugar.trim())) c.lugar = e.lugar;
+    // "The Ridge Trail" dentro da mata: a mata continua na frente do nome, senão o jogo esquece em que terra está
+    if (c.lugar && !c.lugar.includes(',') && !op.viagem && op.M) {
+        const a = e.lugar.split(/,/)[0].trim(); const mata = /^(?:the )?(?:Wildmarch|Greenveil|Webwood|Ashen Steppes|Shattered Reach|Hollow Barrow)$/i.test(a); const nome = c.lugar.toLowerCase().replace(/^the /, '');
+        const doMundo = op.M.entradas.some(x => x.k.some(k => /^[A-Z]/.test(k) && k.length > 3 && nome.includes(k.toLowerCase().replace(/^the /, '')))) || op.M.regioes.some(r => (r.povoados || []).some(p => p.nomes.some(n => /^[A-Z]/.test(n) && nome.includes(n.toLowerCase().replace(/^the /, '')))));
+        if (mata && !doMundo && !/\b(?:road|gates?|town|city|village|inn|tavern|harbou?r|outside|outskirts|edge of)\b/i.test(c.lugar)) c.lugar = `${a}, ${c.lugar.replace(/^The /, 'the ')}`;
     }
     // "The Silver Grove" depois de "Wildmarch, the Silver Grove": é o mesmo lugar, e o nome completo fica
     if (c.lugar && !c.lugar.includes(',') && e.lugar.includes(',')) { const nu = (t) => t.trim().toLowerCase().replace(/^the /, ''); if (nu(e.lugar.split(',').slice(1).join(',')) === nu(c.lugar)) c.lugar = e.lugar; }

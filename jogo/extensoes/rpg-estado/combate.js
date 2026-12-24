@@ -145,6 +145,7 @@ export function terreno(lugar, anterior = '') {
         const t = parte.toLowerCase(); const comum = LUGARES.find(([, re]) => re.test(t))?.[0];
         if (POVOADOS?.test(parte) && !['subsolo', 'corte'].includes(comum)) return 'cidade';
         if (comum === 'mata' && p !== regiao && POVOADOS?.test(regiao || '') && !/\b(?:forest|woods?|grove|glade|thicket|wildmarch|jungle|greenveil|webwood|clearing|canopy)\b/.test(t)) return 'cidade';   // "Valecrest, the river stairs" não é mata
+        if (comum === 'montanha' && p !== regiao && /^(?:the )?(?:Wildmarch|Greenveil|Webwood)$/i.test(regiao.trim()) && !/\b(?:mountains?|peaks?|summit|volcan\w*|lava)\b/.test(t)) return 'mata';   // "Wildmarch, the Ridge Trail" é mata: não é lugar de yeti
         if (comum) return comum;
     }
     return anterior || 'qualquer';
@@ -341,6 +342,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
             const miudo = MIUDO.test(pedido) || /\b(?:small\w*|tiny|little|mini|weak\w*|insects?|bugs?|spiders?|stomp\w*|step on|smash\w*|crush\w*|squash\w*|pequen\w*|frac\w*|insetos?|aranh\w*|pis(?:o|ar))\b/i.test(pedido); achou.miudo = miudo && fracos.length > 0; m.comuns = (miudo && fracos.length ? fracos : [...fracos.slice(0, 2), ...duros.slice(0, 1), ...fracos.slice(2), ...duros.slice(1)]).slice(0, 3);
         }
         if (m.vazio) linhas.push("Nothing that lives here would dare to attack {{user}}: beasts slip away before he sees them. Trouble in this place comes from people, weather, hunger, or something that followed him here.");
+        escolhas.oferta = m.comuns.filter(b => b.corpo !== 'humano').map(b => ({ n: b.nome, lv: nivelDe(b, e, semente) }));
         const lista = m.comuns.map(b => `${nomeCurto(b)} Lv ${nivelDe(b, e, semente)} (${Object.entries(b.skills).map(([s, r]) => `${s} ${r}`).join(', ')}${b.sinal ? `; first sign: ${b.sinal}` : ''})`).join(' | ');
         // a lista é o chão comum; de vez em quando a criatura é nova, inventada pelo modelo dentro do nível do lugar
         const meus = Object.entries(e.bichos || {}).filter(([, b]) => b.t === terr && (!b.r || b.r === e.regiao)); const novo = m.comuns.length && rnd() < 0.3 && !achou.length;
@@ -372,7 +374,7 @@ export function parMata(p, nome) {
     const n = esc(String(nome).toLowerCase().split(' ').at(-1)); const quem = `(?:the |its |this |that )?(?:\\w+ )?(?:${n}|creature|beast|monster|thing|brute|it${new RegExp(`\\b(?:${n}|creature|beast|brute)\\b`, 'i').test(s) ? '|he|she' : ''}|body|carcass)`;   // ele/ela só quando o parágrafo fala do inimigo
     const re = new RegExp([`${quem} (?:\\w+ )?(?:topples|crumples|collapses|dies|drops dead|falls dead|goes (?:still|limp|slack)|stops (?:moving|breathing|twitching)|falls (?:still|silent)|hits the ground and)`,
         `${quem} (?:does not|doesn't|never|will not|won't) (?:get (?:back )?up|rise|move|stir|breathe)(?: again)?`, `${quem} (?:is|lies) (?:\\w+ )?(?:dead|still(?=\\s*(?:[.,;!]|now|$))|motionless|lifeless|finished)`, `${quem} (?:crashes|falls|pitches|goes) (?:down )?(?:face-first|face first|forward) (?:in|on)to`,
-        `(?:dead|fallen|lifeless|slain) (?:${n}|creature|beast)`, `(?:${n}|creature|beast)(?:'s)? (?:corpse|carcass|dead body|remains)`, `(?:then|and|finally) (?:goes|falls|lies|is) (?:still|limp|slack|silent)(?=\\s*(?:[.,;!]|$))`, `(?:last|final|dying) breath`, `life (?:leaves|drains|fades|goes out)`, `(?:check|checks|search|searches|over|beside) the (?:body|corpse|carcass)`, `(?:kill|finish)(?:s|ed)? (?:it|him|her|the ${n})\\b`].map(x => `\\b${x}`).join('|'), 'gi');
+        `(?:dead|fallen|lifeless|slain) (?:${n}|creature|beast)`, `(?:${n}|creature|beast)(?:'s)? (?:corpse|carcass|dead body)`, `(?:${n}|creature|beast)'s remains`, `(?:then|and|finally) (?:goes|falls|lies|is) (?:still|limp|slack|silent)(?=\\s*(?:[.,;!]|$))`, `(?:last|final|dying) breath`, `life (?:leaves|drains|fades|goes out)`, `(?:check|checks|search|searches|over|beside) the (?:body|corpse|carcass)`, `(?:kill|finish)(?:s|ed)? (?:it|him|her|the ${n})\\b`].map(x => `\\b${x}`).join('|'), 'gi');
     for (const m of s.matchAll(re)) {
         const antes = s.slice(Math.max(0, m.index - 28), m.index);
         if (/\b(?:not|never|isn't|won't|can't|cannot|almost|nearly|as if|like|if|until|before|to|could|might|should|would|play(?:s|ing)?)\b[^.!?]{0,16}$/i.test(antes)) continue;
@@ -382,6 +384,21 @@ export function parMata(p, nome) {
     return false;
 }
 const GOLPE = 'stab|driv|slash|cut|strik|crush|smash|swing|slam|bring|shoot|throw|hit|kill|finish|plung|thrust|chok|strangl|punch|kick|burn|blast|bur(?:y|ies)|hurl|bash|ram|twist|loos|releas|lung|charg|attack|spit|snap|pin|drown|push|step on|stomp|heav|launch|fling|flung|lob|batter|bludgeon|skewer|impal';
+/** O modelo pôs na cena uma criatura que o código ofereceu e esqueceu a janela: sem ela o jogador não sabe com o que lida, e o nível mudava na resposta seguinte. */
+export function anunciar(cru, e, oferta, B) {
+    if (!oferta?.length || !B || e.luta || e.hp <= 0 || /\[System\][^\n]*\b(?:detected|encounter\w*|killed|slain|appears?|Lv \d+)\b/i.test(cru)) return cru;
+    const PRESENTE = /\b(?:turns?|points?|stares?|watch(?:es)?|lowers?|crouch\w*|lung\w+|leaps?|charg\w+|snarls?|growls?|hiss\w*|emerges?|steps?|crawls?|creeps?|circles?|waits?|tilts?|rears?|snaps?|moves?|drops?|blocks?|stands?|sniffs?|bares?|strikes?|bites?|freezes|scuttles?|slides?|is merely|is (?:close|here|on you))\b/i, RASTRO = /\b(?:tracks?|prints?|spoor|skulls?|pelts?|hides?|bones?|carcass\w*|corpse|dead|droppings|nests?|story|stories|tales?|like an?|as an?|heard of|kind of)\b/i;
+    const ps = cru.split(/\n{2,}/);
+    for (let i = 0; i < ps.length; i++) {
+        if (/^\W*\[?(?:System|Scene)\b/i.test(ps[i])) continue;
+        for (const f of ps[i].replace(/["“][^"”]*["”]/g, ' ').split(/(?<=[.!?…])\s+/)) {
+            const b = achar(f, B).map(x => x.b).find(b => oferta.some(o => o.n === b.nome)); if (!b || !PRESENTE.test(f) || RASTRO.test(f)) continue;
+            const sk = Object.entries(b.skills || {}).map(([n, r]) => `${n} (${r})`).join(', ');
+            ps.splice(i + 1, 0, `**[System] Detected: ${b.nome} (Lv ${oferta.find(o => o.n === b.nome).lv})${sk ? ` | Skills: ${sk}` : ''}**`); return ps.join('\n\n');
+        }
+    }
+    return cru;
+}
 /** Caça pequena morta só na narração ("The rat twitches once, then goes still"): entra a linha do abate, que vale EXP e skill como outra qualquer. */
 export function presa(cru, e, msg, B) {
     if (e.luta || e.hp <= 0 || !B?.reMiudo || !/\b(?:hunt|trap|snare|catch|fish|kill|shoot|stalk|prey|rats?|rabbits?|hares?|birds?)\w*\b/i.test(msg || '') || /\[System\][^\n]*\b(?:killed|slain|dead|caught|captured|detected)\b/i.test(cru)) return cru;
@@ -414,7 +431,7 @@ export function mortoNaProsa(prosa, luta, m) {
     if (mata >= 0 && !/\b(?:not|never|isn't) (?:quite )?dead\b/i.test(pars[mata]) && !(() => { const fs = pars[mata].split(/(?<=[.!?…])\s+/); const k = fs.findIndex(f => mata1(f)); return VIVO.test(fs.slice(Math.max(0, k)).join(' ')); })() && (luta.gente || !new RegExp(`\\b(?:the others|the rest of them|more of them|(?:another|other|second|more) ${nome}s?)\\b`, 'i').test(pars.slice(mata).join('\n')) && !VIVO.test(pars.slice(mata + 1).join('\n')))) return true;
     if (luta.gente) return false;   // "the fallen man", no meio de vários: só vale a frase que mata, e não o jeito de falar do caído
     const t = prosa.slice(-2600); if (new RegExp(`\\b(?:the others|the rest of them|more of them|(?:another|other|second|more) ${nome}s?)\\b`, 'i').test(t.slice(-900))) return false;
-    const re = new RegExp([`${n}(?:'s)? (?:body|corpse|carcass|remains)`, `(?:dead|fallen|lifeless) ${nome}`, `${n} (?:does not|doesn't|no longer) (?:move|breathe|get up)`, `${n} (?:is|lies|falls|drops|goes) (?:dead|still(?=\\s*(?:[.,;!]|now|$))|limp|lifeless|silent)`,   // "the wolf is still out there" está vivo
+    const re = new RegExp([`${n}(?:'s)? (?:body|corpse|carcass)`, `${n}'s remains`, `(?:dead|fallen|lifeless) ${nome}`, `${n} (?:does not|doesn't|no longer) (?:move|breathe|get up)`, `${n} (?:is|lies|falls|drops|goes) (?:dead|still(?=\\s*(?:[.,;!]|now|$))|limp|lifeless|silent)`,   // "the wolf is still out there" está vivo
         `${n} dies\\b`, `(?:check|checks|search|searches|loots?|over|beside|by) the (?:body|corpse|carcass)`, `(?:it|he|she) (?:stops moving|does not get up|doesn't get up|dies|goes (?:still|limp))`, `life (?:leaves|drains from|fades from)`].map(x => `\\b${x}`).join('|'), 'gi');
     const ult = [...t.matchAll(re)].filter(x => !/\b(?:not|never|isn't|almost|nearly|as if|like|if|until|before)\b[^.!?]{0,18}$/i.test(t.slice(0, x.index))).at(-1); if (!ult) return false;
     // levantou de novo depois disso?

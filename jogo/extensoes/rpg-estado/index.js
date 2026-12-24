@@ -118,7 +118,7 @@ function aoReceber(id, tipo) {
     try {
         const x = lerEscolhas(id); const d = x?.dado; if (d) m.extra.rpgDado = { tipo: d.tipo, res: d.res, p: d.p }; else if (!emenda) delete m.extra.rpgDado;
         if (x?.luta && !antes.luta) antes.luta = x.luta; if (x?.comeco && !antes.regiao && !antes.lugar) { antes.regiao = x.comeco; if (x.preso && !antes.condicoes.includes('Captive')) antes.condicoes.push('Captive'); }
-        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco });
+        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, oferta: x?.oferta, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco });
         D.atualizar(r.estado, r.corpo, pedido, tramas, semente(), N);
         D.marcar(r.estado, x); D.conheceu(r.estado, x, r.corpo, tramas);
     } catch (erro) { console.error('[rpg-estado]', erro); return; }   // na dúvida, deixa a resposta como veio
