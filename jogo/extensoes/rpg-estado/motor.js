@@ -567,7 +567,7 @@ const ACONTECEU = /\b(?:HP|MP|EXP|XP|killed|slain|skills?|items?|quest|title|con
 /** "EXP 175/190. HP 100/145 (minus bleeding). MP 100/125.": leitura solta de totais; quem mostra totais é o código. */
 const soConta = (t) => /\d+ *\/ *\d+/.test(t) && !/[+\-−–] *\d/.test(t) && !/@FICHA/.test(t) && !t.replace(/\([^)]*\)/g, '').replace(/\b(?:time|hours?|floor)\b[^.|]*/gi, '').replace(/\b(?:current|total|EXP|XP|HP|MP|Lv|level|and)\b|[^A-Za-z]/gi, '');
 /** "HP +60, MP +45, and 5 points spent" (nível inventado) e "Formic Acid (C) applied." (a narração já mostrou): sobram. */
-const SOBRA = new RegExp(`\\bpoints? (?:spent|allocated|distributed)\\b|^(?:HP|MP) ?\\+ ?\\d+,? (?:and )?(?:HP|MP) ?\\+ ?\\d+|\\b(?:WIS|CON|DEX|CHA|LUK) ?\\+ ?\\d|^[A-Z][\\w' -]{2,30} \\((?:Rank )?(?:EX|S\\+|S|A|B|C|D|E|F)\\) (?:is |was |has been )?(?:applied|used|activated|active|triggered|cast|initiated)\\b(?!.*\\b(?:MP|HP)\\b)|^skills? (?:tested|used|activated|applied)\\b`, 'i');
+const SOBRA = new RegExp(`\\bpoints? (?:spent|allocated|distributed)\\b|^(?:HP|MP) ?\\+ ?\\d+,? (?:and )?(?:HP|MP) ?\\+ ?\\d+|\\b(?:WIS|CON|DEX|CHA|LUK) ?\\+ ?\\d|^\\+ ?\\d+ ?(?:to )?(?:WIS|CON|DEX|CHA|LUK|wisdom|charisma|constitution|dexterity|luck)\\b|^[A-Z][\\w' -]{2,30} \\((?:Rank )?(?:EX|S\\+|S|A|B|C|D|E|F)\\) (?:is |was |has been )?(?:applied|used|activated|active|triggered|cast|initiated)\\b(?!.*\\b(?:MP|HP)\\b)|^skills? (?:tested|used|activated|applied)\\b`, 'i');
 // o ponto fraco é para o jogador descobrir
 const FRAQUEZA = /\b(?:is |are )?(?:vulnerable|weak|susceptible) (?:to|against)\b|\bweak(?:ness(?:es)?| ?(?:point|spot)s?)\b\s*(?::|detected|found|identified|is|are)|\bcan disrupt\b/i;
 const AMEACA = /^\W*(?:total hp\b|timer\b|[\w' -]{2,30} (?:prepares?|readies)\s*:|(?:death|survival|permanent)\b.*\b(?:imminent|status|critical)|[\w' -]{2,30}(?: \(Lv \d+\))? (?:is|looks|seems|becomes|grows) (?:\w+ )?(?:groggy|annoyed|angry|enraged|furious|confused|stunned|hurt|wounded|weakened|aware|alert|dying)\b|[\w' -]{2,30} uses? [A-Z][\w' -]+\(|[\w' -]{2,30} (?:descriptions?|profile)\s*:|(?:relationship|trust|attitude|bond)s?(?: \w+)? ?(?:change|update|increase|decrease)?\w*\s*:|(?:the |a |an )?[\w' -]{2,30} is (?:preparing|watching|approaching|waiting|about to|getting)\b|(?:descending|ascending|entering|exiting|leaving)\b[^.]*\.{0,3}\W*$|a (?:distant|faint|low|strange) \w+)/i;
@@ -1272,7 +1272,7 @@ export function processar(cru, anterior, op) {
 
         // atributo só sobe com nível, item ou poção: "STR 5 → 6" por matar um besouro some da tela também
         if (!/equip|item|ring|amulet|weapon|armou?r|title|bless|curse|buff|potion|elixir|enemy|detected|scan|for \d+ (?:min|hour|sec)/i.test(topo)) {
-            const ATR = '(?:STR|AGI|DEX|INT|VIT|MAG|LUK|all stats|every stat|strength|agility|intelligence|vitality|magic)';
+            const ATR = '(?:STR|AGI|DEX|INT|VIT|MAG|LUK|WIS|CON|CHA|all stats|every stat|strength|agility|intelligence|vitality|magic|wisdom|charisma|constitution|dexterity|luck)';
             const limpa = txt.replace(new RegExp(`[,;.]?\\s*\\b(?:new stats?|stats? (?:increased?|up|gained|points?))\\b\\s*[:!-]?`, 'gi'), '')
                 .replace(new RegExp(`[,;.]?\\s*(?:and\\s+)?(?:\\+\\s*\\d+\\s*(?:to\\s+)?${ATR}\\b|\\b${ATR}\\s*:?\\s*(?:\\+\\s*\\d+|\\d+\\s*(?:→|->|=>|to)\\s*\\d+)(?:\\s*\\(\\+?\\d+\\))?)`, 'gi'), '');
             if (limpa !== txt) { txt = limpa.replace(/^[\s,;.!:-]+/, '').trim(); if (!/[A-Za-z]{3}/.test(txt)) return []; if (!/[.!?]$/.test(txt)) txt += '.'; }
