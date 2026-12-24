@@ -339,7 +339,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         if (novo) {
             const lvs = m.comuns.map(b => nivelDe(b, e, semente)); const de = Math.min(...lvs), ate = Math.max(de + 2, Math.min(Math.max(...lvs), de + 8));
             linhas.push(`If something hostile is met here, let it be a creature with no name in the guild's books: invent it, born of this place and unlike any stock monster. Lv ${de}-${ate}. Decide its body, how it lives, a first sign before it is seen, where it can be hurt, and one or two skills of rank ${rankDoNivel(ate)} or lower, each with a clever use outside a fight. Tell only what he can see it do; never explain it or point out its weak spot. Announce it like this: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**`);
-        } else if (lista) linhas.push(`${achou.length ? `{{user}} is looking for exactly this and finds it in this reply, one of these${achou.miudo ? ' (small things live in numbers: he can crush several, counted on one line, **[System] NAME killed (xN).**)' : ''}` : 'If something hostile is met here, use one of these'}: ${lista}${meus.length ? ` | ${meus.slice(-2).map(([n, b]) => `${n} Lv ${b.lv} (${Object.entries(b.s).map(([s, r]) => `${s} ${r}`).join(', ')}; met before)`).join(' | ')}` : ''}.`);
+        } else if (lista) linhas.push(`${achou.length ? `{{user}} is looking for exactly this and finds it in this reply, one of these${achou.miudo ? ' (small things live in numbers: he can crush several, counted on one line, **[System] NAME killed (xN).**)' : ''}` : 'If something hostile is met here, use one of these'}: ${lista}${meus.length ? ` | ${meus.slice(-2).map(([n, b]) => `${n} Lv ${b.lv} (${Object.entries(b.s).map(([s, r]) => `${s} ${r}`).join(', ')}; met before)`).join(' | ')}` : ''}. Announce: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**`);
         if (m.grande) linhas.push(`Far off, and far too strong for {{user}}: ${nomeCurto(m.grande)}. Only a sign of it, a warning.`);
     }
     return { linhas, escolhas, luta, terr };
@@ -405,6 +405,7 @@ export function corrigirDetectado(e, linhas, m) {
             const certo = alvo?.skills[nome] || velho?.s?.[nome] || RANKS[Math.min(teto, idx(r === 'SS' ? 'S+' : r))]; achadas[nome] = certo; return `${nome} (${certo})`;
         }));
     if (velho && !Object.keys(achadas).length) Object.assign(achadas, velho.s);
+    if (alvo && !dito) novas[0] = novas[0].replace(/^(\W*(?:\[System\]\W*)?[^:\n]*:\s*)([^|(.,*\n]+?)(?=\s*(?:[|(.,*]|$))/, (_, x, n) => `${x}${n} (Lv ${luta.lv})`);   // sem nível na janela: o jogador precisa saber com quem lida
     if (Object.keys(achadas).length) luta.skills = achadas;   // o que a janela mostrou é o que ele pode levar
     const humano = !alvo && /\b(human|elf|dwarf|man|woman|merchant|villager|hunter|child|adventurer)\b/i.test(linhas[0]);
     if (!humano) e.luta = { ...luta, nova: true };

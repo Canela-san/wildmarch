@@ -117,6 +117,11 @@ export function traduzir(linha, x) {
     if ((m = t.match(/^(?:(?:your |new )?class\s*(?:acquired|gained|unlocked|changed|obtained|selected|assigned|advanced|evolved|upgraded)\s*(?:to\b|into\b|[:\-–])|new class\s*[:\-–])\s*["“']?([A-Z][\w' -]{2,30}?)["”']?\s*(?:\(.*\))?\s*(?:[.!].*)?$/i)) && !/^none$/i.test(m[1])) return [`Class acquired: ${m[1].trim()}.`];
     // ---- preso
     if (RE(`^(?:status|(?:new )?condition(?: gained| added| applied)?)\\s*[:\\-–]\\s*(?:captured|imprisoned|enslaved|prisoner|jailed|caged|slave(?!\\s+(?:brand|mark|collar|scar))|in chains|arrested|detained|taken (?:prisoner|captive))\\b`).test(t)) return ['Condition gained: Captive.'];
+    // "Mirage fox encountered. Phantasm (E), Suggestion (E).", "Encounter: Mirage fox, Lv 8": é a janela de inimigo com outra roupa
+    if (x.bicho && !/^(?:Quests?|Items?|Skills?|Condition|HP|MP)\b/i.test(t) && !/\b(?:killed|slain|defeated|dies|dead|fled|flees|escapes?|lost)\b/i.test(t)) {
+        const m = t.match(/^(?:(?:warning|alert|caution|danger)\s*[:!-]\s*)?(?:the |an? )?([A-Z][\w' -]{2,30}?)(?:,? \(?Lv\.? ?(\d+)\)?)?\s*(?:(?:has|have|is|are)\s+)?(?:been\s+)?(?:encountered|appears?|appeared|spotted|sighted|approach(?:es|ing)?|nearby|emerges?|engaged|detected|ahead)\b\W*(.*)$/i) || t.match(/^(?:encounter|new encounter|threat|foe|hostile)\s*[:\-–]\s*(?:the |an? )?([A-Z][\w' -]{2,30}?)(?:,? \(?Lv\.? ?(\d+)\)?)?\s*(?:[.|,]\s*(.*))?$/i);
+        const nome = m && x.bicho(m[1]); if (nome) { const sk = [...(m[3] || '').matchAll(/([A-Z][\w' -]+?)\s*\((?:Rank )?(S\+|S|A|B|C|D|E|F)\)/g)].map(k => `${k[1].replace(/^(?:Skills?\s*:?\s*)/i, '').trim()} (${k[2]})`); return [`Detected: ${m[1].trim()}${m[2] ? ` (Lv ${m[2]})` : ''}${sk.length ? ` | Skills: ${sk.join(', ')}` : ''}`]; }
+    }
     // "Sold: 3 wolf pelts for 4 silver.", "You sold the wolf pelts for 4 silver."
     if ((m = t.match(RE(`^(?:${eu}\\s+(?:have |has )?)?sold\\s*[:\\-–]?\\s*(?:the |your |all (?:the |your )?)?(.{3,60}?)\\s*(?:for|[.,;(]*\\s*\\+)\\s*(\\d+ (?:gold|silver|copper)\\b.*)$`))) && !/\b(?:into|slave|out)\b/i.test(m[1])) return [`Item sold: ${m[1]}. +${m[2]}`];
     // "Poisoned.", "Trapped: Canela.", "Status: Poisoned", "You are paralyzed": o estado sem a palavra condição também vai para a ficha
