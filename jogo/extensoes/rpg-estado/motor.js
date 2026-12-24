@@ -1195,6 +1195,14 @@ export function processar(cru, anterior, op) {
         // --- o que ele fabricou: quem conta é o código (oficio.js); a linha do modelo sobre o mesmo frasco sobra
         if (op.oficio && /^(?:New )?(?:Items?|Loot|Obtained|Crafted|Created|Brewed|Produced|Made)\b/i.test(topo) && !/\bsold\b/i.test(topo) && /\b(?:vials?|flasks?|bottles?|salves?|draughts?|venoms?|poisons?|potions?|antidotes?|reagents?|drops|silk|cloth|shawls?|ribbons?|gowns?|yards?)\b/i.test(topo)) return [];
         const venda = m0 && OF.fechar(e, topo, lerDinheiro, dinheiro); if (venda) { e.cobre += venda.cobre; pagas.push(venda.cobre); mexeuDinheiro = true; return [sys(venda.linha)]; }
+        const comp = m0 && !donos.ganhoDeOutro(topo) && OF.comprou(topo, jogador, lerDinheiro);
+        if (comp) {
+            if (comp.preco > e.cobre) { mexeuDinheiro = true; return [sys(`Not enough money: ${comp.nome} costs ${dinheiro(comp.preco)}, you carry ${dinheiro(e.cobre)}. No deal.`)]; }
+            if (comp.preco) { e.cobre -= comp.preco; mexeuDinheiro = true; } if (comp.bolsa) for (const i of comp.nome.split(/\s*,\s*(?:and\s+)?|\s+and\s+(?=(?:an?|the|\d+|two|three)\s)/i)) guardarItem(e.itens, i);
+            return [sys(`${comp.bolsa ? 'Item bought' : 'Paid'}: ${comp.nome}.${comp.preco ? ` -${dinheiro(comp.preco)}.` : ''}`)];
+        }
+        // "+2 silver." no meio de uma conversa em que ninguém falou de moeda: o modelo gosta de fechar a cena com um prêmio
+        if (m0 && /^\W*\+\s*\d+\s*(?:gold|silver|copper)\W*$/i.test(topo) && !/\b(?:coins?|silver|gold|copper|pouch|purse|pay(?:s|ment|ing)?|paid|rewards?|bounty|sells?|sold|loot\w*|pockets?|wages?|tips?|share|earn\w*|w[io]ns?|winnings|bet|wager|clinks?|money|debt|half|fee)\b/i.test([...saida.filter(l => l.trim() && !/^\*\*\[System\]|^@/.test(l)).slice(-2)].join(' ')) && prosa.length > 1500 && !/\[System\][^\n]*\b(?:Quest|Reward|Bounty|sold|Loot)\b/i.test(saida.join('\n'))) return [];
         // --- itens e dinheiro
         const it = topo.match(/^(?:New )?(?:Items?|Loot|Equipment)\s*(?:obtained|acquired|gained|received|found|looted|added)?\s*[:\-–]\s*(.+)$/i) || topo.match(/^(?:Obtained|Looted|Found|Received)\s*[:\-–]\s*(.+)$/i);
         const grana = !q && /\+|obtained|received|gained|earned|looted|found|reward|loot|sold/i.test(topo) ? lerDinheiro(topo) : null;
@@ -1223,7 +1231,8 @@ export function processar(cru, anterior, op) {
         const deve = topo.match(/^(?:new )?debt\s*(?:acquired|incurred|owed|added|registered|signed|created)?\s*[:\-–]\s*([^.;]+)[.;]?\s*(.*)$/i);
         if (deve && m0) { const nome = `Debt: ${limpo(deve[1]).slice(0, 40)}`; if (!e.missoes.some(q => q.nome === nome)) e.missoes.push({ nome, obj: limpo(deve[2]).slice(0, 140) || 'Pay it back before it is collected', feita: false }); }
         if (perde && /^Items?\s*used/i.test(topo) && !/\b(?:potions?|draughts?|elixirs?|tonics?|vials?|flasks?|salves?|scrolls?|bombs?|powders?|bandages?|herbs?|food|rations?|bread|meat|cheese|oil|coins?|poisons?|venom|arrows?|bolts?|bait|torch(?:es)?|candles?|water|antidotes?|tokens?|tickets?|charms?|crystals?|stones?|seeds?|traps?|x\d+)\b/i.test(perde[1])) return [];   // "Item used: iron dagger.": usar não gasta
-        if (perde) { const gastou = /^Items?\s*(?:used|consumed|sold|broken|given)/i.test(topo); for (const i of lista(perde[1].replace(/\.$/, ''))) { e.itens = tirarItem(e.itens, i, !gastou); if (gastou) usouItem = i; } }
+        if (perde) { const gastou = /^Items?\s*(?:used|consumed|sold|broken|given)/i.test(topo); for (const i of lista(perde[1].replace(/[\s.,;(]*(?:\bfor|\+)\s*\d.*$/i, '').replace(/\.$/, ''))) { const vende = /^Items?\s*(?:sold|given)/i.test(topo) && /[a-z][^s]s$/i.test(i) && e.itens.some(z => /[^s]\s*(?:x\d+)$/i.test(z));   // "wolf pelts": o monte todo
+            e.itens = tirarItem(e.itens, i, (!gastou || vende) && !/[x×]\s*\d|\(\d|^(?:\d|(?:one|two|three|four|five|six|seven|eight|nine|ten)\b)/i.test(i)); if (gastou) usouItem = i; } }
         if (it && e.tomado?.length && grana && /^Item received:/.test(topo)) { e.tomado = e.tomado.filter(z => lerDinheiro(z) === null); }
         if (e.tomado && !e.tomado.length) delete e.tomado;
         const levado = topo.match(/^(?:Captured|Taken|Abducted)\s*[:\-–]\s*([A-Z][\w'’-]*(?: [A-Z][\w'’-]*)?)/); if (levado && !mesmaPessoa(levado[1], jogador)) levar(e, levado[1]);

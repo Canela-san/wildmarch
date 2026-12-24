@@ -70,3 +70,16 @@ export function notas(e, pedido, tabela, dinheiro, sorte) {
 }
 /** Depois da resposta: o que ele fez entra na bolsa, o MP sai, e o dia conta. Devolve a linha do Sistema. */
 export function guardar(e, f) { guardarItem(e.itens, f.q > 1 ? `${f.nome} x${f.q}` : f.nome); e.oficio = { d: e.dia, n: (e.oficio?.d === e.dia ? e.oficio.n : 0) + f.q }; return `Item obtained: ${f.nome}${f.q > 1 ? ` x${f.q}` : ''}. MP -${f.mp}.`; }
+
+// ---------------------------------------------------------------- comprar: o que entra na bolsa e o que sai do dinheiro
+const PRECO = String.raw`(\d[\d,]*\s*(?:gold|silver|copper)\b(?:(?:\s*,\s*|\s+and\s+|\s+)\d[\d,]*\s*(?:gold|silver|copper)\b)*)`;
+const NAO_VAI_NA_BOLSA = /\b(?:rooms?|bed|lodging|nights?|meals?|stew|ale|beers?|mugs?|drinks?|wine|passage|fare|ride|informations?|services?|bath|entry|entrance|toll|stabling|repairs?|healing|treatment|lessons?|training|round)\b(?!\s+(?:potion|salve|draught|skin))/i;
+/** "Item purchased: healing potion. -30 silver.", "You bought a rope for 5 copper.", "Item obtained: lantern. -2 silver.": { nome, preco } ou null. */
+export function comprou(linha, jogador, lerDinheiro) {
+    const eu = `(?:you|player|${String(jogador).split(' ')[0].replace(/[^\p{L}]/gu, '')})`; const t = String(linha).trim(); let m;
+    if (!(m = t.match(/^(?:Items?\s*|New item\s*)?(?:purchased?|bought)\s*[:\-–]\s*(.+)$/i)) && !(m = t.match(new RegExp(`^${eu}\\s+(?:have\\s+|has\\s+)?(?:bought|purchased?|buys?)\\s+(.+)$`, 'i'))) && !(m = t.match(/^(?:New )?Items?\s*(?:obtained|acquired|gained|received)\s*[:\-–]\s*(.+?[\s.,;(]*[-−–]\s*\d[\d,]*\s*(?:gold|silver|copper)\b.*)$/i))) return null;
+    const c = m[1].match(new RegExp(`^(.*?)[\\s.,;(]*(?:\\bfor\\b|\\bcost(?:s|ing)?\\b|\\bat\\b|[-−–:]|(?<=\\())\\s*${PRECO}`, 'i')); const nome = (c ? c[1] : m[1].replace(/\.\s.*$/, '')).replace(/[\s.,;(]+$/, '').replace(/^(?:the|an?)\s+/i, '').trim();
+    return nome && nome.length < 70 ? { nome, preco: c ? lerDinheiro(c[2]) : null, bolsa: !NAO_VAI_NA_BOLSA.test(nome) } : null;
+}
+/** Ele quer comprar: o modelo precisa saber quanto há na bolsa, senão vende uma poção de 30 pratas a quem tem 5. */
+export const querComprar = (pedido) => /\b(?:buy|purchase|order|rent|hire|pay (?:him|her|them|for|the)|spend|compr(?:o|ar|e)|alug(?:o|ar|ue)|pag(?:o|ar))\b/i.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' '));

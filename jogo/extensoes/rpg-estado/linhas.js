@@ -38,7 +38,7 @@ const EMPILHA = /\b(?:potions?|draughts?|elixirs?|tonics?|vials?|flasks?|antidot
 export function contar(i) {
     let t = String(i).trim().replace(/\.$/, ''), q = 1, m;
     if ((m = t.match(/^(.+?)\s*(?:[x×]\s*(\d+)|\(\s*[x×]?\s*(\d+)\s*\))$/i))) { t = m[1]; q = +(m[2] || m[3]); }
-    else if ((m = t.match(/^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|an?)\s+(?:[x×]\s+)?(.+)$/i))) { t = m[2]; q = NUM[m[1].toLowerCase()] || +m[1]; }
+    else if ((m = t.match(/^(\d+(?=\s*[x×]?\s)|one|two|three|four|five|six|seven|eight|nine|ten|an?)\s*(?:[x×]\s+|\s)(.+)$/i))) { t = m[2]; q = NUM[m[1].toLowerCase()] || +m[1]; }
     t = t.replace(/^(?:the|some|your|his|her)\s+/i, ''); if (q > 1 && EMPILHA.test(t)) t = t.replace(/\bknives$/i, 'knife').replace(/\bteeth$/i, 'tooth').replace(/([^s])s$/i, '$1');
     return { n: t, q: Math.max(1, Math.min(999, q || 1)) };
 }
@@ -117,6 +117,8 @@ export function traduzir(linha, x) {
     if ((m = t.match(/^(?:(?:your |new )?class\s*(?:acquired|gained|unlocked|changed|obtained|selected|assigned|advanced|evolved|upgraded)\s*(?:to\b|into\b|[:\-–])|new class\s*[:\-–])\s*["“']?([A-Z][\w' -]{2,30}?)["”']?\s*(?:\(.*\))?\s*(?:[.!].*)?$/i)) && !/^none$/i.test(m[1])) return [`Class acquired: ${m[1].trim()}.`];
     // ---- preso
     if (RE(`^(?:status|(?:new )?condition(?: gained| added| applied)?)\\s*[:\\-–]\\s*(?:captured|imprisoned|enslaved|prisoner|jailed|caged|slave(?!\\s+(?:brand|mark|collar|scar))|in chains|arrested|detained|taken (?:prisoner|captive))\\b`).test(t)) return ['Condition gained: Captive.'];
+    // "Sold: 3 wolf pelts for 4 silver.", "You sold the wolf pelts for 4 silver."
+    if ((m = t.match(RE(`^(?:${eu}\\s+(?:have |has )?)?sold\\s*[:\\-–]?\\s*(?:the |your |all (?:the |your )?)?(.{3,60}?)\\s*(?:for|[.,;(]*\\s*\\+)\\s*(\\d+ (?:gold|silver|copper)\\b.*)$`))) && !/\b(?:into|slave|out)\b/i.test(m[1])) return [`Item sold: ${m[1]}. +${m[2]}`];
     // "Poisoned.", "Trapped: Canela.", "Status: Poisoned", "You are paralyzed": o estado sem a palavra condição também vai para a ficha
     if ((m = t.match(RE(`^(?:(?:status|effect|debuff|state)\\s*[:\\-–]\\s*|${eu}\\s+(?:(?:have|has)\\s+been|are|is)\\s+(?:now\\s+)?|${eu}\\s*[:\\-–]\\s*)?((?:(?:badly|heavily|lightly|severely|partially|slightly) )?(?:${ESTADOS}))(?:\\s*[:\\-–]\\s*${eu})?\\s*[.!]?$`)))) return [`Condition gained: ${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}.`];
     if (RE(`^(?:captured|taken|abducted|enslaved|imprisoned|arrested)\\s*[:\\-–]\\s*${eu}\\b`).test(t) || /^(?:captured|imprisoned|enslaved|arrested)\s*[.!]?$/i.test(t)) return ['Condition gained: Captive.'];
