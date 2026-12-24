@@ -1430,7 +1430,8 @@ export function processar(cru, anterior, op) {
             const dormiu = quer(/\b(?:room|bed|lodging|night)\b/i) && /\b(?:you (?:\w+ )?(?:sleep|slept|wake|lie down|climb (?:the|up the|to))|sleep (?:comes|takes|finds)|your room|the (?:mattress|bed) |you settle (?:in|down)|(?:exhaustion|weariness|sleep|tiredness) (?:\w+ )?(?:pulls|drags|carries) you)/i.test(nar);
             if (dormiu) {   // "Three copper for the night": vale o preço dito
                 const dito = (prosa.match(/["“][^"”]*["”]/g) || []).filter(f => /\b(?:nights?|rooms?|beds?|loft|sleep|stay|key)\b/i.test(f)).flatMap(f => [...f.matchAll(new RegExp(`\\b(\\d+|${Object.keys(NUM).join('|')}) (copper|silver)s?\\b`, 'gi'))])[0];
-                total += dito ? (Number(dito[1]) || NUM[dito[1].toLowerCase()]) * (dito[2].toLowerCase() === 'silver' ? 100 : 1) : quer(/\bcommon room\b|\bfloor\b|\bstables?\b/i) ? 10 : 30;
+                const v = dito ? (Number(dito[1]) || NUM[dito[1].toLowerCase()]) * (dito[2].toLowerCase() === 'silver' ? 100 : 1) : 0;
+                total += v && v <= 200 ? v : quer(/\bcommon room\b|\bfloor\b|\bstables?\b/i) ? 10 : 30;
             }
             if (quer(/\b(?:meal|food|stew|supper|dinner|breakfast|bread|soup|eat)\b/i) && /\byou (?:\w+ )?(?:eat|ate|chew|finish|swallow|spoon)\b|\b(?:the|your) (?:stew|bowl|bread|meat|soup|plate)\b/i.test(nar)) total += 5;
             if (quer(/\b(?:ale|beer|wine|drink|mug|cider)\b/i) && /\byou (?:\w+ )?(?:drink|sip|drain|gulp)\b|\b(?:the|your) (?:ale|beer|mug|tankard|wine|cider)\b/i.test(nar)) total += 2;
