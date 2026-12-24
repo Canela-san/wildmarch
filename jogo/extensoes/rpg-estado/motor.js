@@ -1337,6 +1337,8 @@ export function processar(cru, anterior, op) {
         for (const x of achados) {
             const n = x.replace(/^(?:a|an|the|some|both)\s+/i, '').replace(/\bof the\b/i, 'of').trim().slice(0, 60); const ws = n.toLowerCase().match(/[a-z]{3,}/g) || [];
             if (!ws.length || lerDinheiro(n) !== null || !ws.some(w => resp.includes(w.replace(/s$/, '')))) continue;
+            // o bicho escapou, ou ele mesmo largou
+            if (new RegExp(`\\blets? (?:it|the ${ws.at(-1)}) (?:drop|go|fall|down)\\b|\\b(?:it|the (?:\\w+ )?${ws.at(-1)}) (?:\\w+ly )?(?:wriggles|slips|squirms|twists|leaps|jumps|darts|bolts|tears|breaks|springs) (?:free|out|away|loose|from)\\b|\\byou (?:\\w+ )?(?:drop|release|set down|put down|let go of) (?:it|the (?:\\w+ )?${ws.at(-1)})\\b`, 'i').test(resp)) continue;
             if (!e.itens.some(z => chaveNome(z) === chaveNome(n))) e.itens.push(n);
         }
         const nome = msg.match(/\b(?:name|call|christen)\s+(?:my|the|this)\s+([a-z]+)\s+['‘]?([A-Z][\w'’-]+)/) || msg.match(/\bmy\s+([a-z]+)\b[^.!?]{0,30}\bgive it (?:a|the) name\W+(?:of )?['‘]?([A-Z][\w'’-]+)/);
@@ -1475,7 +1477,8 @@ export function processar(cru, anterior, op) {
         }
         // o que ele foi levar fica com quem pediu
         for (const q of e.missoes) if (q.feita && LEVAR.test(q.obj || '') && !(anterior.missoes || []).find(y => y.nome === q.nome)?.feita) {
-            const alvo = raizes(q.obj); e.itens = e.itens.filter(i => { const w = raizes(contar(i).n.replace(/\(.*?\)/g, '').trim().split(/\s+/).pop()); return !w.length || !alvo.includes(w[0]) || ROUPA.test(i); });   // "sack with ten rat tails": o que conta é a última palavra
+            const alvo = raizes(q.obj); e.itens = e.itens.filter(i => { const fim = contar(i).n.replace(/\(.*?\)/g, '').trim().split(/\s+/).pop().toLowerCase(); if (/^[a-z]{3}$/.test(fim)) return !new RegExp(`\\b${fim}\\b`, 'i').test(q.obj || '');   // o gato, o ovo
+                const w = raizes(fim); return !w.length || !alvo.includes(w[0]) || ROUPA.test(i); });   // "sack with ten rat tails": o que conta é a última palavra
         }
     }
     // ---- fecha a conta

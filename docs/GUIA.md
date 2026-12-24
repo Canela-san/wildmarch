@@ -266,6 +266,12 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 - paga a recompensa da missão uma vez, pelo preço combinado, mesmo que a entrega aconteça só na conversa; o que você foi levar
   sai da bolsa. Missão cumprida e ainda não paga fica anotada até você ir buscar o dinheiro;
 - cobra quarto e comida quando você diz que paga e o modelo esquece da conta (quarto 30 copper, comida 5, bebida 2);
+- faz a conta da compra e da venda: a quantidade certa sai da bolsa, o preço dito em cena entra ou sai do dinheiro (também quando o modelo
+  esquece a linha), e quem não tem o bastante não leva: aparece `Not enough money`. Peles, presas, escamas, anéis e armas têm um preço
+  justo que o modelo recebe quando você diz que quer vender;
+- registra estado curto (`Poisoned.`, `Trapped`) e faz passar sozinho o que é passageiro, como `Trapped` ou `Itchy`;
+- só aceita perda de HP quando a cena mostra algo acontecendo com você, e a mana de uma skill da mente é sempre a da tabela;
+- mantém na linha de cena quem conversou com você, mesmo que o modelo escreva "With: nobody", e o nome do lugar enquanto você não sai dele;
 - devolve à bolsa o que você pega de volta de quem o prendeu;
 - não deixa o HP subir do nada: tem de haver descanso, poção, curandeiro ou skill;
 - põe na bolsa o que te pagam em cena e tira o que você paga, mesmo sem a linha do Sistema;
