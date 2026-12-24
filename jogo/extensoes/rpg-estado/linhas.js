@@ -74,6 +74,7 @@ export function bebeuPocao(msg, prosa, itens) {
 export const SAROU = /\b(?:heal\w*|mend\w*|knits?\b|potion|elixir|draught|salve|poultice|medicine|remedy|bandag\w*|stitch\w*|rest(?:ed|ing|s)?\b|sleep\w*|slept|wak(?:e|es|ing)|woke|bath|hot spring|warmth (?:spreads|goes)|regenerat\w*|recover\w*|closes? (?:over|up)|healer|priest\w*|blessing|level(?:s|ed)? up|leech\w*|drain\w*)\b/i;
 
 /** linha: sem "[System]". x: { jogador, nomes, itens, skills, condicoes, lugar, cidades, msg, prosa }. Devolve as linhas que valem no lugar dela (vazio = não aconteceu). */
+const ESTADOS = 'poisoned|envenomed|bleeding|burned|burning|burnt|frozen|frostbitten|chilled|paraly[sz]ed|stunned|dazed|blinded|deafened|slowed|weakened|exhausted|trapped|entangled|netted|restrained|pinned|grappled|rooted|immobili[sz]ed|silenced|cursed|infected|feverish|crippled|confused|nauseous|drugged|sedated|hypothermic|concussed|winded|off.balance|prone|knocked down|disarmed|terrified|frightened|charmed|marked';
 export function traduzir(linha, x) {
     const t = String(linha).replace(/\*\*/g, '').replace(/^\W*\[?System\]?\s*/i, '').trim(); if (!t || /^(?:Detected|SKILL|Scan|Appraisal)\b/.test(t)) return [linha];
     const eu = `(?:you|player|host|the host|user|reincarnator|${rx(x.jogador.split(' ')[0])}(?:\\s+${rx(x.jogador.split(' ').slice(1).join(' ') || '-')})?)`;
@@ -116,6 +117,8 @@ export function traduzir(linha, x) {
     if ((m = t.match(/^(?:(?:your |new )?class\s*(?:acquired|gained|unlocked|changed|obtained|selected|assigned|advanced|evolved|upgraded)\s*(?:to\b|into\b|[:\-–])|new class\s*[:\-–])\s*["“']?([A-Z][\w' -]{2,30}?)["”']?\s*(?:\(.*\))?\s*(?:[.!].*)?$/i)) && !/^none$/i.test(m[1])) return [`Class acquired: ${m[1].trim()}.`];
     // ---- preso
     if (RE(`^(?:status|(?:new )?condition(?: gained| added| applied)?)\\s*[:\\-–]\\s*(?:captured|imprisoned|enslaved|prisoner|jailed|caged|slave(?!\\s+(?:brand|mark|collar|scar))|in chains|arrested|detained|taken (?:prisoner|captive))\\b`).test(t)) return ['Condition gained: Captive.'];
+    // "Poisoned.", "Trapped: Canela.", "Status: Poisoned", "You are paralyzed": o estado sem a palavra condição também vai para a ficha
+    if ((m = t.match(RE(`^(?:(?:status|effect|debuff|state)\\s*[:\\-–]\\s*|${eu}\\s+(?:(?:have|has)\\s+been|are|is)\\s+(?:now\\s+)?|${eu}\\s*[:\\-–]\\s*)?((?:(?:badly|heavily|lightly|severely|partially|slightly) )?(?:${ESTADOS}))(?:\\s*[:\\-–]\\s*${eu})?\\s*[.!]?$`)))) return [`Condition gained: ${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}.`];
     if (RE(`^(?:captured|taken|abducted|enslaved|imprisoned|arrested)\\s*[:\\-–]\\s*${eu}\\b`).test(t) || /^(?:captured|imprisoned|enslaved|arrested)\s*[.!]?$/i.test(t)) return ['Condition gained: Captive.'];
     if (RE(`^${eu}\\s+(?:(?:have|has|had)\\s+been|are|is|were|was)\\s+(?:now\\s+)?(?:an?\\s+)?(?:captured|imprisoned|enslaved|jailed|caged|abducted|kidnapped|arrested|detained|taken (?:prisoner|captive|hostage)|sold (?:in)?to slavery|sold as a slave|prisoner|captive|slave)\\b`).test(t)) return junto('Condition gained: Captive.');
     // ---- missão com o verbo no fim, ou largada

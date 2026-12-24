@@ -93,6 +93,7 @@ const custo = (x, e, tabela) => { const k = e.skills.find(k => k.nome === x.s); 
 // ------------------------------------------------------------------ em quem
 
 const GENTE = [   // [palavra, nível]: quem não tem ficha
+    [/\b(?:one|m[ae]n|wom[ae]n|guy) (?:on (?:watch|guard|the (?:left|right))|(?:by|at|near|with|behind|holding) the \w+)\b/i, 11], [/\b(?:lookouts?|watchm[ae]n|jailers?|wardens?)\b/i, 11], [/\b(?:leaders?|boss(?:es)?|chief(?:tain)?s?|warlords?)\b/i, 17],
     [/\b(?:king|queen|archmage|pontiff)\b/i, 55], [/\b(?:knight|captain|inquisitor|commander|noble(?:man|woman)?|lord|lady|baron\w*|mage|sorcere\w+|wizard|assassin)s?\b/i, 30], [/\b(?:mercenar(?:y|ies)|soldiers?|priest\w*|hunters?|rangers?|cultists?|slavers?|bandit (?:chief|leader))\b/i, 15],
     [/\b(?:guards?|sentr(?:y|ies)|thugs?|bandits?|thie(?:f|ves)|sailors?|smugglers?|bounc\w+|blacksmith)\b/i, 11], [/\b(?:merchants?|shopkeepers?|innkeepers?|barkeep\w*|clerks?|farmers?|villagers?|peasants?|beggars?|servants?|maids?|m[ae]n|wom[ae]n|boys?|girls?|child(?:ren)?|strangers?|travell?ers?|drunks?|prisoners?|crowd|people|patrons?|everyone|everybody)\b/i, 4],
 ];
@@ -134,10 +135,12 @@ const presaDe = (e, nome) => (e.mentes || []).filter(x => mesmaPessoa(x.n, nome)
 function ordem(pedido, a) {
     const f = String(pedido || '').replace(/\(?\s*OOC\b[\s\S]*/i, '').split(/(?<=[.!?;])\s+|\n+/).map(x => x.trim()).filter(Boolean); const x = f.find(t => PEDE[a]?.test(t)) || f.find(t => MENTAL.test(t)) || f[0] || ''; return x.length > 150 ? `${x.slice(0, 147).replace(/\s+\S*$/, '')}...` : x;
 }
+/** Como a presa aparece no pedido: "Mira", "one on watch". */
+const chama = (n) => { const x = n.replace(/^the /, ''); return /^[A-Z]/.test(x) ? x.split(' ')[0] : x; };
 /** Solta quem ele mandar soltar. Devolve os nomes. */
 export function soltar(e, pedido) {
-    const p = semFala(pedido); if (!e.mentes?.length || !/\b(?:release|let go of|set free|free|undo|lift|end|stop controlling|liberto|solto|desfa[çc]o)\b/i.test(p) || !(MENTAL.test(p) || /\b(?:control|hold|command|spell|order)\b/i.test(p) || e.mentes.some(x => p.includes(x.n.split(' ')[0])))) return [];
-    const citados = e.mentes.filter(x => p.includes(x.n.replace(/^the /, '').split(' ')[0])); const vai = citados.length ? citados : /\b(?:all|every\w*|them|todos)\b/i.test(p) || e.mentes.length === 1 ? e.mentes : []; return [...new Set(vai.map(x => x.n))];
+    const p = semFala(pedido); if (!e.mentes?.length || !/\b(?:release|let go of|set free|free|undo|lift|end|stop controlling|liberto|solto|desfa[çc]o)\b/i.test(p) || !(MENTAL.test(p) || /\b(?:control|hold|command|spell|order)\b/i.test(p) || e.mentes.some(x => p.includes(chama(x.n))))) return [];
+    const citados = e.mentes.filter(x => p.includes(chama(x.n))); const vai = citados.length ? citados : /\b(?:all|every\w*|them|todos)\b/i.test(p) || e.mentes.length === 1 ? e.mentes : []; return [...new Set(vai.map(x => x.n))];
 }
 /** Fora de luta. op: { pedido, tabela, rnd, M, N, semente, sorteio, brigando, conversa }. Devolve { linhas, fim, mente }. */
 export function notas(e, op) {
@@ -162,7 +165,7 @@ export function notas(e, op) {
     }
     const solta = soltar(e, pedido); if (solta.length) { (mente ||= { mp: 0, s: [], feito: [], presas: [], solta: [] }).solta = solta; linhas.push(`{{user}} takes his hold out of ${solta.join(' and ')}: show the moment the will comes back, and what is remembered of it.`); }
     // quem ainda carrega o que ele pôs lá dentro
-    const aqui = (e.mentes || []).filter(x => !solta.includes(x.n) && ((e.com || []).some(c => mesmaPessoa(c, x.n)) || new RegExp(`\\b${esc(x.n.replace(/^the /, '').split(' ')[0])}\\b`, 'i').test(pedido)));
+    const aqui = (e.mentes || []).filter(x => !solta.includes(x.n) && ((e.com || []).some(c => mesmaPessoa(c, x.n)) || new RegExp(`\\b${esc(chama(x.n))}\\b`, 'i').test(pedido)));
     for (const x of aqui.slice(-2)) linhas.push(`Still in ${x.n}'s mind, put there by {{user}}${x.d === e.dia ? ' today' : ` on day ${x.d}`}, ${ARTES[x.a].n} of rank ${x.r}: "${x.q}". It holds in this reply: ${x.n} acts on it${idx(x.r) < idx('C') ? ', and once a small crack shows' : ' and finds good reasons for it'}.`);
     // as que nunca dormem
     const pas = (a) => (e.skills || []).filter(k => artesDe(k, tabela).includes(a)).map(k => ({ s: k.nome, r: mestreDaMente(k, tabela) ? rankDaArte(k, a) : k.rank })).sort((x, y) => idx(y.r) - idx(x.r))[0];
@@ -181,7 +184,7 @@ export function alerta(e, tabela) { return Math.max(0, ...(e.skills || []).filte
 export function guardar(e, m) {
     const l = []; e.mentes = (e.mentes || []).filter(x => !(m.solta || []).includes(x.n));
     for (const x of m.presas || []) { const extra = DURA[x.r]; e.mentes = [...e.mentes.filter(y => !(mesmaPessoa(y.n, x.n) && y.a === x.a)), { ...x, ...(extra === null ? {} : { ate: e.dia + extra }) }].slice(-8); }
-    for (const [s, fs] of Object.entries((m.feito || []).reduce((o, f) => ((o[f.s] ||= []).push(f), o), {}))) l.push(`${s} (${fs[0].r})${fs[0].n ? ` on ${fs[0].n}` : ''}: ${fs.map(f => `${fs.length > 1 ? `${ARTES[f.a].n} ` : ''}${f.res === 'sim' ? 'it works' : f.res === 'meio' ? 'it half works' : 'it does not take hold'}`).join(', ')}.`);
+    for (const [s, fs] of Object.entries((m.feito || []).reduce((o, f) => ((o[f.s] ||= []).push(f), o), {}))) l.push(`${s} (${fs[0].r})${fs[0].n ? ` on ${fs[0].n}` : ''}: ${[['sim', 'it works'], ['meio', 'it half works'], ['nao', 'it does not take hold']].map(([k, t]) => [t, fs.filter(f => f.res === k)]).filter(([, l]) => l.length).map(([t, l]) => fs.length > 1 ? `${t} (${l.map(f => ARTES[f.a].n).join(', ')})` : t).join(', ')}.`);
     if (l.length && m.mp) l[l.length - 1] += ` MP -${m.mp}.`; for (const n of m.solta || []) l.push(`${n} is free of your hold.`);
     if (!e.mentes.length) delete e.mentes; return l;
 }

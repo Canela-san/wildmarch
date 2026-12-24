@@ -53,7 +53,7 @@ const FERIU = [
     /\byou (?:\w+ )?(?:bleed|stagger|chok\w*|cough\w*|scream|cry out|gasp|are (?:hit|struck|cut|stabbed|wounded|burned|bitten|thrown|knocked|bleeding))\b/i,
 ];
 /** O texto mostra ele ferido? "You drive your heel into it" é ele batendo; "you slam your knee into the rock" machuca do mesmo jeito. */
-function feriu(prosa) {
+export function feriu(prosa) {
     const t = prosa.replace(/["“][^"”]*["”]/g, ' ');
     const mexe = /\byou (?:\w+ly )?(?:lift|move|raise|shift|set|put|plant|place|press|drag|slide|lower|swing|pull|push|wipe|turn|hold|reach|stretch|extend|open|close|rest|lay|keep|use|bring|draw|tilt|tuck|cup|run)\s+$/i;   // "you lift your foot to reveal a split shell": o que rachou foi o bicho
     if ([...t.matchAll(new RegExp(FERIU[0].source, 'gi'))].some(m => !mexe.test(t.slice(Math.max(0, m.index - 40), m.index)))) return true;
@@ -429,7 +429,7 @@ export function linhaCena(e) {
 }
 
 // tontura, susto e confusão passam em duas respostas; ferimento fica dias
-const PASSAGEIRA = /\b(?:confus\w*|dazed?|stun\w*|disorient\w*|dizz\w*|winded|nause\w*|startled|shaken|blinded|dazzled|frightened|afraid|terrified|off.?balance|prone|staggered|numb(?:ed)?|breathless)\b/i;
+const PASSAGEIRA = /\b(?:confus\w*|dazed?|stun\w*|disorient\w*|dizz\w*|winded|nause\w*|startled|shaken|blinded|dazzled|frightened|afraid|terrified|off.?balance|prone|staggered|numb(?:ed)?|breathless|trapped|(?:en)?tangled|netted|restrained|pinned|grappled|rooted|immobili[sz]ed|slowed|chilled|silenced|charmed|disarmed|knocked down|itch\w*|sneez\w*|annoyed|embarrassed|nervous|uneasy|unsettled|on edge|wary|flustered|soaked|wet|muddy|filthy|sticky|smelly|tipsy|full|hungry|thirsty)\b/i;
 // preso que tentou fugir e está longe: o modelo quase nunca escreve que a prisão acabou
 const TENTOU_FUGIR = /\b(?:escap\w*|free|loose|run|bolt|flee|sprint|roll|jump|leap|dive|slip|cut (?:the|my)|pick the lock|climb|wriggle|squeeze|crawl|swim|bite|get (?:out|away)|break (?:out|the|away)|fujo|escapo|pulo|corro)\b/i;
 const LIVROU = /\b(?:you(?:r body)? (?!watch|see|hear|tell|let|make|order|beg)(?:\w+ ){0,3}?|you (?!watch|see|hear|tell|let|make|order|beg)[^.!?\n]{4,120}(?:,|\band\b|\bthen\b) (?:and |then )?)(?:roll|tumble|dive|plunge|fall|leap|jump|drop|scramble|sprint|run|bolt|race|swim|crawl|slip|wriggle|twist|burst|crash|surface|emerge|stagger|climb|squeeze)(?:s|es)?\b[^.!?\n]{0,70}\b(?:free|away|outside|off (?:the|its)|into the (?:water|river|night|dark\w*|trees|forest|street|crowd|alley|fog|brush|sea|reeds|woods|snow|rain|undergrowth|mist|thickets?|ferns|bushes|bracken|marsh|ravine|tree ?line)|downstream|through the (?:window|door\w*|gate|hatch|trees|gap|crowd|fence)|over the (?:edge|rail\w*|wall|side|fence)|through the (?:last |final |first )?(?:line of )?(?:ferns|brush|reeds|bushes|tents|hedge)|past (?:him|her|them|the guards?|the sentr\w+))\b/i;
@@ -456,11 +456,11 @@ const FOI_PELA_PORTA = /\b(?:walks?|moves?|goes|heads?|strides?|stalks?|storms?|
 export function quemFicou(prosa, conhecidos, e, jogador) {
     const nar = prosa.replace(/["“][^"”]*["”]/g, ' "" '); const fr = nar.split(/(?<=[.!?…])\s+/); const ditos = new Map();
     for (const m of nar.matchAll(/\b([A-Z][a-z]{2,})\b/g)) if (!NAO_E_NOME.test(m[1])) ditos.set(m[1], (ditos.get(m[1]) || 0) + 1);
-    const lugar = `${e.lugar || ''}`.split(/[^A-Za-z]+/); const achados = [];
+    const lugar = `${e.lugar || ''}`.split(/[^A-Za-z]+/); const achados = []; const amigo = (p) => [...(e.andou || []), ...Object.keys(e.npcs || {})].find(n => n.split(' ')[0] === p);
     for (const [p, n] of ditos) {
-        if (n < 2 || lugar.includes(p) || mesmaPessoa(p, jogador)) continue;
-        const inteiro = (conhecidos || []).filter(x => x.split(' ')[0] === p).sort((a, b) => b.length - a.length)[0]; const agiu = (v) => (nar.match(new RegExp(`\\b${p}\\b(?: [A-Z][a-z]+)?(?:, [^,.]{2,30},|,)? (?:[a-z]+ly )?(?:${v})\\b|(?:""|,) (?:${FALA}) ${p}\\b`, 'g')) || []).length;
-        if (inteiro ? agiu(GESTO) < 1 || n < 3 : agiu(GESTO) < 2) continue;   // nome que ninguém conhece precisa de mais prova
+        const velho = amigo(p); if (n < 2 && !velho || lugar.includes(p) || mesmaPessoa(p, jogador)) continue;
+        const inteiro = velho || (conhecidos || []).filter(x => x.split(' ')[0] === p).sort((a, b) => b.length - a.length)[0]; const agiu = (v) => (nar.match(new RegExp(`\\b${p}\\b(?: [A-Z][a-z]+)?(?:, [^,.]{2,30},|,)? (?:[a-z]+ly )?(?:${v})\\b|(?:""|,) (?:${FALA}) ${p}\\b`, 'g')) || []).length;
+        if (velho ? agiu(GESTO) < 1 : inteiro ? agiu(GESTO) < 1 || n < 3 : agiu(GESTO) < 2) continue;   // nome que ninguém conhece precisa de mais prova
         const ult = fr.findLastIndex(f => new RegExp(`\\b${p}\\b`).test(f)); const resto = []; for (let k = ult; k < fr.length && k < ult + 4; k++) { if (k > ult && [...ditos.keys()].some(o => o !== p && fr[k].includes(o))) break; resto.push(fr[k]); }
         if (fr.slice(0, ult + 1).join(' ').length < nar.length * 0.4) continue;   // apareceu só no começo
         if (fr.some((f, k) => k >= ult - 3 && new RegExp(`\\b${p}\\b`).test(f) && saiu(f)) || resto.some(f => saiu(f) || FOI_PELA_PORTA.test(f))) continue;
@@ -786,7 +786,7 @@ export function processar(cru, anterior, op) {
     const prosa = blocos.filter(b => b.tipo === 'prosa').map(b => b.linhas[0]).join('\n');
     const machucou = () => prosa.length < 1500 || feriu(prosa) || /\b(?:you (?:\w+ )?(?:fall|slip|trip|vomit|retch|faint|collapse|bruise)|poison\w*|venom|fever|starv\w*|frostbit\w*|whip\w*|lash\w*|beat(?:en|ing)s?|wounds?|(?:iron|blade|knife|brand|boot|fist|club|needle|hook|rope|teeth|claws?)\b[^.!?]{0,30}\byour)\b/i.test(prosa);
     const usouMagia = () => prosa.length < 1500 || (anterior.skills || []).some(k => new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(`${cru}\n${op.msgUsuario || ''}`)) || SINAL_MAGIA.test(`${op.msgUsuario || ''}\n${prosa}`);
-    const saida = [];
+    const saida = []; let mpNegado = false;
     const pedacos = [...cru.matchAll(/^\W*\[System\]\W*HP\s*[-−–]\s*(\d+)/gim)].map(x => +x[1]); let faltamPedacos = 0; { let t = 0; const k = pedacos.findIndex(n => (t += n) === op.dado?.dano); if (op.dado?.dano && k > 0) faltamPedacos = k + 1; }   // -175 e -106: o golpe de 281 contado em dois; o número que vier depois já é outra coisa
     const ganhas = []; const copias = {}, abates = {};   // cópias de cada skill e quantos de cada bicho nesta resposta
     const RE_MORTE = /\b(killed|defeated|slain|dies|died|destroyed|eliminated)\b/i;
@@ -1163,7 +1163,7 @@ export function processar(cru, anterior, op) {
                 }
                 const emPedacos = faltamPedacos > 0 && !doJogador && /^\W*HP\b/.test(topo); if (emPedacos) faltamPedacos--;
                 // "HP -20." solto numa cena de taverna, sem golpe, queda nem veneno: sobra de exemplo
-                if (m0 && /^\W*HP\s*:?\s*[-−–]\s*\d+\W*$/.test(topo) && !op.dado?.dano && !e.luta && !anterior.luta && !machucou()) return [];
+                if (m0 && /^\W*HP\s*:?\s*[-−–]\s*\d+\W*$/.test(topo) && !op.dado?.dano && (!e.luta && !anterior.luta || !op.dado && !/\b(?:you|your)\b/i.test(ultimoPar().replace(/["“][^"”]*["”]/g, ' '))) && !machucou()) return [];   // com bicho à vista: só se o parágrafo de cima nem fala dele
                 // apanhou outro ("The blade takes Kael's hand... HP -15"), e não ele: a linha some
                 if (m0 && !doJogador && !e.luta && !anterior.luta) {
                     const par = saida.filter(x => x.trim() && !/\[System\]/.test(x) && !/^@/.test(x)).slice(-2).join(' ').replace(/["“][^"”]*["”]/g, ' ');
@@ -1183,6 +1183,11 @@ export function processar(cru, anterior, op) {
             }
             m = l.match(/(?:-|−|–)\s*(\d+)\s*MP\b/i) || l.match(/\bMP\s*(?:-|−|–)\s*(\d+)/i) || l.match(/\b(\d+)\s*MP (?:spent|used|consumed)/i);
             if (m && m0 && /^\W*MP\s*:?\s*[-−–]\s*\d+\W*$/.test(topo) && !usouMagia()) return [];   // gastou MP sem usar nada
+            // "MP -8. (Mind Sovereign - Awareness)" numa conversa em que ele não usou skill nenhuma, nem a narração mostra ele usando
+            if (m && m0 && !op.mente && !op.eu && !op.oficio && !(op.dado?.ef || []).length && /^\W*MP\s*:?\s*[-−–]\s*\d+\W*\([^)]+\)\W*$/.test(topo)) {
+                const k = (anterior.skills || []).find(k => topo.toLowerCase().includes(k.nome.toLowerCase())); const nar = prosa.replace(/["“][^"”]*["”]/g, ' '); const tem = (t) => t.toLowerCase().includes(k.nome.toLowerCase()) || SINAL_MAGIA.test(t);
+                if (k && !tem(String(op.msgUsuario || '')) && !nar.split(/(?<=[.!?…])\s+/).some(f => /\b(?:you|your)\b/i.test(f) && tem(f))) { mpNegado = true; return []; }
+            }
             if (m && m0 && donoMp && !donoMp.dele) continue;   // quem gastou foi a Mira, ou o bicho
             if (m && m0 && !donoMp) { const q = !new RegExp(`\\b(?:${e.skills.map(k => esc(k.nome)).join('|') || '-'})\\b`, 'i').test(op.msgUsuario || '') && donos.agente(ultimoPar()); if (q) { if (!q.nome) return []; txt = /^\W*(?:MP|[-−–]\s*\d)/.test(topo) ? `${q.nome} ${txt.replace(/^\W*(?=MP|[-−–]\s*\d)/, '')}` : txt; continue; } }
             if (m && !/cost|a minute|per/i.test(l)) gastoMp += +m[1];
@@ -1528,7 +1533,7 @@ export function processar(cru, anterior, op) {
         if (c.hp !== undefined && c.hp < hpAntes && !ferido) c.hp = hpAntes;
         // "HP 115/115" de quem tem 170 é número inventado; e quando o dado disse que ele não apanhou, não apanhou
         if (m0 && c.hp > 0 && c.hp < hpAntes && !danoHp && hpExato === null && (c.hpDe && c.hpDe !== e.hpMax || op.dado?.tipo === 'luta' && !op.dado.dano)) c.hp = hpAntes;
-        if (m0 && c.mp < mpAntes && !gastoMp && mpExato === null && (c.mpDe && c.mpDe !== e.mpMax || op.eu || op.oficio || op.mente || /\b(?:SKILL FUSION|Skills? fus)/i.test(`${cru}\n${saida.join('\n')}`))) c.mp = mpAntes;   // fundir não custa; a dose e o que ele fabrica o código já cobra
+        if (m0 && c.mp < mpAntes && !gastoMp && mpExato === null && (mpNegado || c.mpDe && c.mpDe !== e.mpMax || op.eu || op.oficio || op.mente || /\b(?:SKILL FUSION|Skills? fus)/i.test(`${cru}\n${saida.join('\n')}`))) c.mp = mpAntes;   // fundir não custa; a dose e o que ele fabrica o código já cobra
         if (c.mp !== undefined && c.mp < mpAntes && !gastoMp && mpExato === null) {
             const custos = anterior.skills.filter(k => new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(cru)).map(k => Math.max(0, ...[...efeito(k, tabela).matchAll(/(\d+) MP/g)].map(x => +x[1])));
             const custo = custos.reduce((a, b) => a + b, 0);
@@ -1576,6 +1581,11 @@ export function processar(cru, anterior, op) {
     }
     if (m0 && op.oficio && e.hp > 0) { saida.push(sys(OF.guardar(e, op.oficio))); if (e.mp >= mpAntes || !gastoMp) e.mp = Math.min(e.mp, mpAntes - op.oficio.mp); }
     if (m0 && op.mente && e.hp > 0) {   // o que ele fez na cabeça dos outros: o MP, quem ficou preso, e a skill que aprende com quem está à altura dela
+        // o modelo cobra a mana da mente do jeito dele ("MP -10"), e o código já cobrou pela tabela: vale a tabela, numa linha só
+        if (op.mente.mp && !op.dado && gastoMp && e.mp < mpAntes - op.mente.mp && !(anterior.skills || []).some(k => !op.mente.s.includes(k.nome) && String(op.msgUsuario || '').toLowerCase().includes(k.nome.toLowerCase()))) {
+            for (let i = saida.length - 1; i >= 0; i--) saida[i] = String(saida[i]).split('\n').filter(l => !/^\W*\[System\]\W*MP\s*[-−–]\s*\d+[^\n]{0,40}$/i.test(l)).join('\n'); for (let i = saida.length - 1; i >= 0; i--) if (!saida[i].trim()) saida.splice(i, 1);
+            e.mp = Math.max(0, mpAntes - op.mente.mp);
+        }
         saida.push(...MT.guardar(e, op.mente).map(sys)); if (op.mente.mp && (e.mp >= mpAntes || !gastoMp)) e.mp = Math.min(e.mp, mpAntes - op.mente.mp);
         for (const x of op.mente.feito || []) { const k = x.res === 'sim' && x.d >= 0 && x.n && e.skills.find(k => k.nome === x.s); if (!k || !metaDoRank(k) || (e.treinos ??= {})[k.nome] === e.dia) continue; e.treinos[k.nome] = e.dia; const de = k.rank; somar(k, 1); if (k.rank !== de) saida.push(sys(`SKILL RANK UP! ${k.nome} (${de} → ${k.rank}): ${efeito(k, tabela)}`)); }
     }
@@ -1593,6 +1603,10 @@ export function processar(cru, anterior, op) {
     }
     e.hp = Math.min(e.hpMax, Math.round(e.hp)); e.mp = Math.max(0, Math.min(e.mpMax, Math.round(e.mp)));
     
+    if (c.lugar && e.lugar) {   // "North of the slaver camp, the Wildmarch", "The Wildmarch, north...": a cidade ou a mata vem primeiro e sem artigo
+        const a = e.lugar.split(',')[0].trim(); const sem = (t) => t.replace(/^the /i, '').trim().toLowerCase(); const ps = c.lugar.split(/\s*,\s*/);
+        if (a.length > 3 && ps[0] !== a) { const i = ps.findIndex(p => sem(p) === sem(a)); if (i >= 0) c.lugar = [a, ...ps.filter((_, k) => k !== i)].join(', '); }
+    }
     if (c.lugar && e.lugar) {   // "Wildlife"  no lugar de "Wildmarch": nome parecido que não aparece no texto é erro de escrita
         const [n, a] = [c.lugar, e.lugar].map(x => x.split(',')[0].trim());
         if (n !== a && !/\s/.test(n) && !/\s/.test(a) && n.length > 5 && a.length > 5 && (n.slice(0, 4).toLowerCase() === a.slice(0, 4).toLowerCase() || nomeCerto(n, [a]) === a) && !prosa.includes(n)) c.lugar = a + c.lugar.slice(n.length);
@@ -1612,6 +1626,13 @@ export function processar(cru, anterior, op) {
         const a = pal(velho), n = pal(novo); const quase = a.length >= 2 && a.length === n.length && a.join(' ') !== n.join(' ') && (a[0] === n[0] && a[0].length > 3 || a.at(-1) === n.at(-1) && a.at(-1).length > 3);
         if (quase && /^(?:The )?[A-Z]/.test(novo) && /^(?:The )?[A-Z]/.test(velho) && !/\b(?:north|south|east|west|upper|lower|old|new|first|second|third|inner|outer|floor|level|street|road|gate|quarter|district)\b/i.test(`${novo} ${velho}`) && !prosa.toLowerCase().includes(n.join(' '))) c.lugar = e.lugar;
     }
+    // "slaver camp" que vira "sylvan clearing" e depois "north of Greywater" sem ele dar um passo: vale o nome que já estava
+    if (c.lugar && e.lugar && c.lugar !== e.lugar && !op.viagem) {
+        const [ca, ...ra] = e.lugar.split(/\s*,\s*/), [cn, ...rn] = c.lugar.split(/\s*,\s*/); const velho = ra.join(', '), novo = rn.join(', ').toLowerCase().replace(/^the /, '');
+        const pediu = String(op.msgUsuario || '').replace(/\b(?:enter|(?:slip|step|reach|go|get|dive|push|move|crawl|walk) (?:in)?to)\b[^.!?\n]{0,40}\b(?:minds?|heads?|thoughts?|memor(?:y|ies)|dreams?)\b/gi, ' ').replace(/\bmake (?:him|her|it|them|the [\w ]{2,30}?)\b[^.!?\n]*/gi, ' ');   // "I enter the leader's mind", "make the guard walk away": quem anda não é ele
+        const nar = prosa.replace(/["“][^"”]*["”]/g, ' '); const ANDA = /\b(?:walk|run|ran|move|go|went|head|step|follow|climb|crawl|ride|rode|sprint|flee|fled|leave|left|enter|cross|reach|arrive|return|travel|sail|swim|swam|march|creep|crept|slip|push|drag|carr(?:y|ied)|fall|fell|wake|woke|drop|jump|leap|land|emerge|descend|turn (?:back|into|down)|make your way)(?:s|es|ed|ped)?\b/i;
+        if (cn === ca && velho && novo && !nar.toLowerCase().includes(novo) && !nar.split(/(?<=[.!?…])\s+/).some(f => /\b(?:you|your)\b/i.test(f) && ANDA.test(f)) && !ANDA.test(pediu) && !/\b(?:to|into|toward|escape|out|inside|vou|entro|saio|OOC)\b/i.test(pediu.replace(/\b(?:going|want\w*|try\w*|talk\w*|speak\w*|listen\w*|next|close) to\b/gi, ''))) c.lugar = e.lugar;
+    }
     // "With: nobody", e a Juniper conversou com ele a cena inteira
     if (c.com && !c.com.length) c.com = quemFicou(prosa, op.N?.conhecidos, e, jogador);
     if (c.com && m0) c.com = c.com.filter(n => { const x = C.achar(n, m0.B)[0]?.b; return !x || x.corpo === 'humano' || e.com.includes(n) || n.toLowerCase().replace(/^the /, '') !== x.nome.toLowerCase().replace(/^the /, '') && !x.chaves.some(k => k.toLowerCase() === n.toLowerCase()); });   // bicho não é companhia
@@ -1622,7 +1643,7 @@ export function processar(cru, anterior, op) {
     if (cena) { e.vagos = vagos.filter(n => GENTE_VAGA.test(n) && !(m0 && C.achar(n, m0.B).some(x => x.b.corpo !== 'humano')) && !/strangers?$/.test(n)).slice(0, 2); if (!e.vagos.length) delete e.vagos; }
     if (c.com) c.com = c.com.map(n => nomeCerto(n, e.com)).filter((n, i, a) => a.indexOf(n) === i);   // "Scarred Women" é a mesma "Scarred Woman"
     if (c.com) c.com = semFantasmas(c.com, anterior.com || [], prosa);
-    if (cena) { e.dia = c.dia; e.hora = c.hora; if (c.lugar && !/^unknown(?: (?:place|location|area|land|region|realm))?$|^TOWN\b|\bexact place\b/i.test(c.lugar)) e.lugar = c.lugar; if (c.com) e.com = aindaJunto(e.com, c.com, prosa); }
+    if (cena) { e.dia = c.dia; e.hora = c.hora; if (c.lugar && !/^unknown(?: (?:place|location|area|land|region|realm))?$|^TOWN\b|\bexact place\b/i.test(c.lugar)) e.lugar = c.lugar; if (c.com) e.com = aindaJunto(e.com, c.com, prosa); if (e.com.length) e.andou = [...new Set([...e.com, ...(e.andou || [])])].slice(0, 8); }   // andou: quem já esteve com ele; basta um gesto para voltar à cena
     if (m0) {   // quem morreu fica morto: sai de perto dele e não volta por engano do modelo
         for (const n of anterior.com || []) if (!mortosAgora.some(x => mesmaPessoa(x, n)) && !(c.com || []).some(x => mesmaPessoa(x, n)) && morreuNaProsa(n, prosa)) mortosAgora.push(n);
         for (const n of entraram) if (!e.com.some(x => mesmaPessoa(x, n)) && !mesmaPessoa(n, jogador)) e.com.push(n);

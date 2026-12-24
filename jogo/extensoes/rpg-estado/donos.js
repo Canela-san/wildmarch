@@ -72,7 +72,12 @@ export function criarDonos(x) {
         if ((m = cab.match(/§\d+§/)) && !/[@&]/.test(cab) && !/\b(?:by|from) (?:the )?§\d+§\W*$/i.test(cab.replace(/[^§\w ]/g, ' ').trimEnd())) return outro(quem, m[0]);
         if (/[@&]/.test(t)) return null;
         if ((m = rabo.match(/\((?:on |to )?(§\d+§)\)/)) || (m = rabo.match(/^[\w ]{0,40}\b(?:to|on|for) (§\d+§)/)) || (m = rabo.match(/[:–—-]\s*(§\d+§)(?: (?:is|was|has)\b|\s*[,:])/))) return outro(quem, m[1]);
-        if (/§/.test(t) || !/\b(?:bleed\w*|stun\w*|blind\w*|slow\w*|poison\w*|burn\w*|immobili\w*|entangl\w*|snared|rooted|paraly\w*|dazed?|weaken\w*|crippl\w*|disorient\w*|confus\w*|froz\w*|pinned|wound\w*|injur\w*|broken|gash|cut)\b/i.test(nome || rabo)) return null;
+        if (/§/.test(t) || !/\b(?:bleed\w*|stun\w*|blind\w*|slow\w*|poison\w*|burn\w*|immobili\w*|entangl\w*|snared|rooted|trapped|netted|restrained|paraly\w*|dazed?|weaken\w*|crippl\w*|disorient\w*|confus\w*|froz\w*|pinned|wound\w*|injur\w*|broken|gash|cut)\b/i.test(nome || rabo)) return null;
+        // "Trapped." com o bicho debaixo da rede que ele jogou: preso é quem a rede pegou
+        if (/\b(?:trapped|netted|restrained|pinned|entangl\w*|snared|rooted|immobili\w*)\b/i.test(nome || rabo)) {
+            const f = semFala(paragrafo); if (/\b(?:nets?|mesh|ropes?|webs?|silk|vines?|roots?|snares?|jaws|traps?|chains?|weight|rubble|beam|hands?|it|he|she|they)\b[^.!?]{0,60}\b(?:you|your)\b(?! (?:threw|throw|set|cast|laid|tied|wove|made|left|shot|spun|own))|\byou (?:are|cannot|can't|fall|struggle|strain|thrash|hang)\b/i.test(f)) return null;
+            const m2 = marcar(f); const k = m2.t.match(/§(\d+)§/); return k ? outro(m2.quem, k[0]) : null;
+        }
         if (semFala(paragrafo).split(/(?<=[.!?…])\s+/).some(f => x.ferido(f))) return null; const p = peloTexto(paragrafo); return p && !p.dele ? p : null;   // "Condition gained: Blinded." logo depois de ele cegar o bicho
     }
     /** Quem gastou o MP, só pela linha. */
