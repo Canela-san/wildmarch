@@ -256,6 +256,10 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
   (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);
+- se você deixa num canto da cidade alguém que anda com você (duas mudanças de lugar juntos já contam), essa pessoa continua existindo: aparece
+  à noite, deixa recado ou é encontrada quando você procura. Depois de quatro dias, ou em outra região, ela segue a vida dela;
+- preso, você só leva uma surra se atacar, e ela não mata. Falar, esperar e procurar uma saída usam outros dados, e a história muda de lugar;
+- caça pequena morta na narração ("the rat goes still") conta como abate: rende EXP e a skill dela;
 - oferece ao modelo, a cada cena em lugar perigoso, três criaturas da lista que vivem ali e cabem no nível do lugar, com as skills e o primeiro
   sinal de cada uma. Na cidade, às vezes, oferece gente (valentão de beco, duelista, assassino). Chefes só aparecem pelas tramas;
 - deixa o modelo inventar: em cerca de 1 a cada 3 explorações em lugar selvagem, se houver encontro, ele cria um bicho que não está na
