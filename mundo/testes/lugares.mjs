@@ -1,5 +1,5 @@
 // "a estalagem", "o padre", "o ferreiro": cada palavra comum vale a pessoa ou o lugar da cidade onde ele está. Uso: node lugares.mjs
-import { W, mundo, ficha, rodar } from './base.mjs';
+import { W, C, mundo, ficha, rodar } from './base.mjs';
 const q = (t, lugar, antes = [], regiao = '') => { const e = ficha({ lugar, regiao }); const c = W.contexto(e, { pedido: t, lugares: antes, M: mundo }); return W.apelidos(t, c.reg, c.povoado, mundo).map(([, k]) => k).join('|'); };
 const ig = (a, b) => a === b || a;
 rodar([
@@ -13,4 +13,5 @@ rodar([
     ['a recepcionista da guilda é a de cada cidade', () => ig([q('I ask the receptionist', 'Greywater, guild post'), q('I ask the receptionist', 'Saltmere, Salted Anchor')].join(), 'Maddy,Lina')],
     ['palavra dentro de outra não vale', () => ig(q('beginning of the inner wall', 'Greywater'), '')],
     ['andando para a cidade vizinha, valem as pessoas de lá', () => ig(q('I walk to Millbrook and look for the miller', 'Greywater, north gate', [], 'greywater'), 'Aldo Fenn')],
+    ['salão, altar e corredor de masmorra não são cidade', () => { for (const [l, t] of [['Hollow Barrow, first hall', 'subsolo'], ['The Drowned Shrine, altar', 'ruina'], ['Sunken temple, hall of pillars', 'ruina'], ['Crimson Labyrinth, red corridor', 'subsolo'], ['Greywater, market square', 'cidade'], ['Greywater, the Last Lantern', 'cidade'], ['Millbrook, mill', 'cidade'], ['Outside the Hollow Barrow', null]]) { const x = C.terreno(l, ''); if (t && x !== t) return `${l}: ${x}`; } return true; }],
 ]);

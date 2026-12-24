@@ -128,8 +128,15 @@ export function usarMundo(M) {
     POVOADOS = alt(new Set([...M.regioes.flatMap(r => r.povoados.flatMap(p => p.nomes.filter(n => /^(?:the )?[A-Z]/.test(n)))), ...M.entradas.filter(x => x.em && x.y === 'lugar').flatMap(x => x.k.filter(k => /^[A-Z]/.test(k)))]));
 }
 /** Tipo de lugar, tirado do nome que está na linha de cena. Primeiro a parte específica, depois a região. */
+// "Hollow Barrow, first hall", "The Drowned Shrine, altar": salão, altar e corredor de masmorra não são cidade
+const FUNDURA = /\b(?:barrow|crypt|tomb|catacombs?|dungeon|labyrinth|maze|warren|necropolis|lair|undercroft|mines?|sewers?|catacomb)\b/i;
+const RUINARIA = /\b(?:sunken|drowned|buried|ruined|abandoned|forgotten|cursed|haunted|collapsed|lost|overgrown|burned.out) (?:\w+ )?(?:temple|shrine|chapel|hall|fort|keep|tower|manor|city|monastery|abbey|library|village|mill)\b/i;
 export function terreno(lugar, anterior = '') {
     const [regiao, ...resto] = String(lugar || '').split(/,|:| - /);
+    for (const p of [regiao, resto.join(' ')]) {
+        if (!p.trim() || TERRAS.some(x => x.re.test(p)) || !(FUNDURA.test(p) || RUINARIA.test(p)) || /\b(?:inn|tavern|streets?|gates?|market|square|outside|near|above|road to|entrance to)\b/i.test(lugar)) continue;
+        const c = p === regiao && resto.length ? LUGARES.find(([, re]) => re.test(resto.join(' ').toLowerCase()))?.[0] : ''; if (!c || ['cidade', 'corte', 'estrada', 'campo'].includes(c)) return FUNDURA.test(p) ? 'subsolo' : 'ruina';
+    }
     for (const p of [resto.join(' '), regiao]) {
         // "Road to Valecrest" e "second day out of Greywater" são estrada, não cidade; "Wildmarch, near Greywater" é mata
         const semRumo = String(p || '').replace(/\b(?:to|toward|towards|for|from|out of|away from|outside|past|beyond|near|leaving|(?:north|south|east|west) of)\s+(?:the\s+)?[A-Z].*$/, ''); const parte = /\w/.test(semRumo) ? semRumo : p === regiao ? p : '';
@@ -341,6 +348,14 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
             linhas.push(`If something hostile is met here, let it be a creature with no name in the guild's books: invent it, born of this place and unlike any stock monster. Lv ${de}-${ate}. Decide its body, how it lives, a first sign before it is seen, where it can be hurt, and one or two skills of rank ${rankDoNivel(ate)} or lower, each with a clever use outside a fight. Tell only what he can see it do; never explain it or point out its weak spot. Announce it like this: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**`);
         } else if (lista) linhas.push(`${achou.length ? `{{user}} is looking for exactly this and finds it in this reply, one of these${achou.miudo ? ' (small things live in numbers: he can crush several, counted on one line, **[System] NAME killed (xN).**)' : ''}` : 'If something hostile is met here, use one of these'}: ${lista}${meus.length ? ` | ${meus.slice(-2).map(([n, b]) => `${n} Lv ${b.lv} (${Object.entries(b.s).map(([s, r]) => `${s} ${r}`).join(', ')}; met before)`).join(' | ')}` : ''}. Announce: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**`);
         if (m.grande) linhas.push(`Far off, and far too strong for {{user}}: ${nomeCurto(m.grande)}. Only a sign of it, a warning.`);
+    }
+    // na cidade o perigo é gente: assassino, duelista e valentão de beco nunca entravam na oferta
+    if (!luta && !op.paz && !tipo && (terr === 'cidade' || terr === 'corte')) {
+        const feio = /\b(?:alley\w*|docks?|slums?|warehouses?|low city|piers?|wharf|back ?streets?|cellar|chain market|rookery|lampless|undergate|gambling|arena)\b/i.test(e.lugar || ''), escuro = /night|evening|dusk/.test(e.hora || '');
+        if (sorteio(`${semente}gente${e.dia}${e.hora}${pedido}`) % 100 < (feio ? 20 : 0) + (escuro ? 12 : 3)) {
+            const l = B.bichos.filter(b => b.onde.includes(terr) && vive(b, e.regiao) && !['chefe', 'apice', 'enxame'].includes(b.porte) && b.lv[0] <= e.lv + 12 && b.lv[1] >= e.lv - 6 && !(terr === 'cidade' && b.nome === 'Town guard')).map(b => ({ b, x: sorteio(`${semente}${b.nome}${e.dia}${pedido}`) % 1000 + ((e.vistos || []).includes(b.nome) ? 1000 : 0) })).sort((p, q) => p.x - q.x).slice(0, 2).map(x => x.b);
+            if (l.length) linhas.push(`If trouble finds {{user}} here, and only if the scene leads there, it has a face: ${l.map(b => `${nomeCurto(b)} Lv ${nivelDe(b, e, semente)} (${Object.entries(b.skills).map(([s, r]) => `${s} ${r}`).join(', ')}${b.sinal ? `; first sign: ${b.sinal}` : ''})`).join(' | ')}.`);
+        }
     }
     return { linhas, escolhas, luta, terr };
 }
