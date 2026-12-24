@@ -71,6 +71,7 @@ def trazer(origem):
             alvo = onde[raiz] / resto if resto else onde[raiz]; dado = z.read(i)
             if alvo.exists():
                 if alvo.read_bytes() == dado: iguais += 1; continue
+                if raiz == "galeria": alvo.write_bytes(dado); n += 1; continue   # as do pacote público dão lugar às suas
                 velho = alvo.with_name(alvo.name + ".antes")
                 if not velho.exists(): alvo.rename(velho); guardados.append(velho)
             alvo.parent.mkdir(parents=True, exist_ok=True); alvo.write_bytes(dado); n += 1

@@ -60,7 +60,7 @@ respostas certas, e o mundo não espera por você: tem gente com segredos, criat
 
 > [!NOTE]
 > É fantasia sombria para adultos: tem violência, morte, crueldade e horror. O jogo é em inglês, a língua em que os modelos narram melhor. Os menus
-> próprios e os guias estão em português.
+> próprios e os guias estão em português. O que o jogo limita, e onde mudar: [docs/CONTEUDO.md](docs/CONTEUDO.md).
 
 ## O que você precisa
 
