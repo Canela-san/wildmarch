@@ -10,6 +10,7 @@ import * as W from './mundo.js';
 import { citado, mesmaPessoa, primeiro, semHomonimos } from './nomes.js';
 import * as EF from './efeitos.js';
 import * as OF from './oficio.js';
+import * as MT from './mente.js';
 export { mesmaPessoa } from './nomes.js';
 import { levar } from './diretor.js';
 import { criarDonos } from './donos.js';
@@ -194,7 +195,7 @@ export function ganharSkill(estado, nome, rank, vezes, tabela, desc = '') {
     let s = estado.skills.find(x => x.nome === certo);
     // quem tem a Poison Maker não coleciona vidros soltos: o veneno roubado entra nela, e o tipo novo ela aprende
     const mestre = !s && estado.skills.find(k => EF.faz(k, tabela) && EF.ingrediente(certo, EF.faz(k, tabela), tabela));
-    if (mestre && EF.faz(mestre, tabela) === 'veneno') {
+    if (mestre && EF.mestreDeVeneno({ ...mestre, faz: EF.faz(mestre, tabela) })) {
         const de = mestre.rank; const r = EF.alimentar(mestre, { nome: certo, rank, desc }, n, tabela, somar); return { s: mestre, nova: false, valeu: r.pontos, subiu: mestre.rank !== de ? de : null, veio: certo, novos: r.novos };
     }
     if (mestre) {
@@ -212,7 +213,7 @@ export function ganharSkill(estado, nome, rank, vezes, tabela, desc = '') {
 /** As linhas do Sistema para uma captura: skill nova, cópia, rank que subiu, ou veneno que entrou na Poison Maker. */
 function linhasDoGanho(r, rank, tabela, x = '') {
     const meta = metaDoRank(r.s); const n = `${r.s.nome} (${r.s.rank})`; const l = [];
-    if (r.veio) l.push(`${r.s.nome} absorbs ${r.veio} (${rank})${x}${r.novos.length ? ` and learns a new kind: ${EF.nomesDosTipos(r.novos)}` : ''}.${!r.subiu && meta ? (r.valeu ? ` ${n} is now at ${r.s.prog}/${meta}.` : ' Venom this weak adds nothing more to it.') : ''}`);
+    if (r.veio) l.push(`${r.s.nome} absorbs ${r.veio} (${rank})${x}${r.novos.length ? ` and learns a new kind: ${EF.nomesDosTipos(r.novos)}` : ''}.${!r.subiu && meta ? (r.valeu ? ` ${n} is now at ${r.s.prog}/${meta}.` : ' Something this weak adds nothing more to it.') : ''}`);
     if (r.subiu) l.push(`SKILL RANK UP! ${r.s.nome} (${r.subiu} → ${r.s.rank}): ${efeito(r.s, tabela)}`);
     else if (r.nova) l.push(`SKILL ACQUIRED! ${textoSkill(r.s, tabela).replace(/\):/, `)${x}:`)}`);
     else if (!r.veio) l.push(r.valeu ? `Skill stolen again: ${r.s.nome} (${rank})${x}. ${n} is now at ${r.s.prog}/${meta}.` : `Skill stolen again: ${r.s.nome} (${rank})${x}. ${meta ? `Prey this weak has nothing left to teach ${n}.` : `${n} cannot grow from copies any more.`}`);
@@ -984,16 +985,16 @@ export function processar(cru, anterior, op) {
             const partes = f[1].split(/\s*(?:\+|,|&|\band\b|\bwith\b)\s*/).map(p => limpo(p).replace(/\(.*?\)/g, '').replace(/^(?:skills?|complete[d]?)\W*/i, '').trim()).filter(Boolean);
             const antes = e.skills.length; const usados = [];
             for (const p of partes) { const c = nomeCerto(p, e.skills.map(s => s.nome)); usados.push(...e.skills.filter(s => s.nome === c)); e.skills = e.skills.filter(s => s.nome !== c); }
-            const fim = nomeCerto(f[2], [...usados.map(k => k.nome), ...Object.keys(tabela)]); const tipos = [...new Set(usados.flatMap(k => EF.tiposDaSkill(k, tabela)))].filter(t => EF.TIPOS_VENENO.includes(t) || t === 'web');
+            const fim = nomeCerto(f[2], [...usados.map(k => k.nome), ...Object.keys(tabela)]); const tipos = [...new Set(usados.flatMap(k => EF.tiposDaSkill(k, tabela)))].filter(t => EF.TIPOS_VENENO.includes(t) || t === 'web' || EF.ehArte(t));
             // juntar um veneno à Poison Maker: ela continua a mesma e aprende
             const mesma = usados.find(k => k.nome === fim);
             if (mesma && usados.length > 1) {
                 e.skills.push(mesma); const de = mesma.rank; const novos = tipos.filter(t => !EF.tiposDaSkill(mesma, tabela).includes(t)); if (tipos.length && (EF.faz(mesma, tabela) || mesma.tipos)) mesma.tipos = [...new Set([...EF.tiposDaSkill(mesma, tabela), ...tipos])];
-                if (EF.faz(mesma, tabela) === 'veneno') { mesma.tipos = EF.tiposDaSkill(mesma, tabela).filter(t => !novos.includes(t)); for (const k of usados) if (k !== mesma) EF.alimentar(mesma, k, 1 + Math.floor((k.prog || 0) / PONTOS_COPIA), tabela, somar); }
+                if (['veneno', 'mente'].includes(EF.faz(mesma, tabela))) { mesma.tipos = EF.tiposDaSkill(mesma, tabela).filter(t => !novos.includes(t)); for (const k of usados) if (k !== mesma) EF.alimentar(mesma, k, 1 + Math.floor((k.prog || 0) / PONTOS_COPIA), tabela, somar); }
                 else for (const k of usados) if (k !== mesma) for (let i = 0; i < 1 + Math.floor((k.prog || 0) / PONTOS_COPIA); i++) umaCopia(mesma, k.rank);
                 return [sys(`SKILL FUSION! ${partes.join(' + ')} → ${textoSkill(mesma, tabela)}${novos.length ? `. New: ${EF.nomesDosTipos(novos)}` : ''}${mesma.rank !== de ? ` (rank up from ${de})` : ''}`)];
             }
-            const fabrica = usados.filter(k => EF.faz(k, tabela)); const venenos = tipos.filter(t => t !== 'web'); // a que cria não se gasta: a Poison Maker faz a teia venenosa e continua existindo
+            const fabrica = usados.filter(k => EF.faz(k, tabela)); const venenos = tipos.filter(t => t !== 'web' && !EF.ehArte(t)); // a que cria não se gasta: a Poison Maker faz a teia venenosa e continua existindo
             if (e.skills.length < antes) {
                 e.skills.push(...fabrica);
                 const dita = bullets.map(tirarAstericos).join(' ').replace(/^[-•]\s*/, '');
@@ -1003,7 +1004,9 @@ export function processar(cru, anterior, op) {
                 const mudos = e.skills; e.skills = e.skills.filter(k => !EF.faz(k, tabela)); const { s } = ganharSkill(e, f[2], RANKS[teto], 1, tabela, desc); e.skills = [...mudos, ...e.skills.filter(k => !mudos.includes(k))];
                 if (tipos.length > 1 || EF.faz(s, tabela)) s.tipos = [...new Set([...tipos, ...(s.tipos || [])])];
                 if (!tabela[s.nome]?.faz && !tipos.includes('web') && (venenos.length >= 3 || venenos.length >= 2 && /\b(?:maker|forge|brew\w*|alchem\w*|craft\w*|factory|lab\w*|master\w*|creat\w*|gland|arsenal)\b/i.test(s.nome))) { s.faz = 'veneno'; if (dita.length <= 8) s.desc = tabela['Poison Maker']?.base || s.desc; }
-                if (EF.faz(s, tabela) === 'veneno' && !mudos.includes(s)) {   // nasce no F, com o que cada veneno trouxe; a força de cada um continua a dele
+                // duas artes da mente juntas, com o nome que ele quiser: nasce uma mestra
+                if (!tabela[s.nome]?.faz && usados.length > 1 && usados.every(k => MT.artesDe(k, tabela).length)) { s.faz = 'mente'; if (dita.length <= 8) s.desc = tabela['Mind Sovereign']?.base || s.desc; }
+                if (['veneno', 'mente'].includes(EF.faz(s, tabela)) && !mudos.includes(s)) {   // nasce no F, com o que cada veneno trouxe; a força de cada um continua a dele
                     Object.assign(s, { rank: 'F', prog: 0, tipos: [] }); usados.filter(k => !fabrica.includes(k)).sort((a, b) => RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank)).forEach((k, i) => EF.alimentar(s, k, 1 + Math.floor((k.prog || 0) / PONTOS_COPIA), tabela, somar, !i));
                     s.tipos.sort((a, b) => tipos.indexOf(a) - tipos.indexOf(b)); const m = metaDoRank(s); return [sys(`SKILL FUSION! ${partes.join(' + ')} → ${textoSkill(s, tabela)}${m ? `. ${s.prog}/${m} to rank ${RANKS[RANKS.indexOf(s.rank) + 1]}` : ''}`)];
                 }
@@ -1240,18 +1243,19 @@ export function processar(cru, anterior, op) {
     function destino(partes) {
         for (const p of partes) for (const x of (tabela[p]?.funde || '').split(/;\s*/)) { const m = x.match(/^(.+?) -> ([A-Z][\w' -]+)$/); if (!m) continue; if (partes.some(q => q !== p && m[1].split(/ or /).some(a => a.trim() === q)) && partes.length === 2) return m[2]; }
         const v = partes.filter(p => EF.ingrediente(p, 'veneno', tabela)), t = partes.filter(p => EF.ingrediente(p, 'teia', tabela));
+        if (partes.every(p => EF.ingrediente(p, 'mente', tabela))) return 'Mind Sovereign';
         return v.length === partes.length ? 'Poison Maker' : t.length === partes.length ? 'Silk Maker' : v.length && t.length ? 'Venom Silk' : '';
     }
     /** "I fuse A and B, call it X": junta as linhas soltas do modelo em uma fusão só, ou faz a fusão se ele só narrou. */
     function arrumarFusao() {
         const msg = String(op.msgUsuario || ''); if (!m0) return;
         // "I add Rot Venom to my Poison Maker": quem recebe é ela
-        const mestra = e.skills.find(k => EF.faz(k, tabela) === 'veneno' && new RegExp(`\\b(?:in|into|to|with|na|no|à|com)\\W+(?:my |the |a |minha )*${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(msg));
+        const mestra = e.skills.find(k => ['veneno', 'mente'].includes(EF.faz(k, tabela)) && new RegExp(`\\b(?:in|into|to|with|na|no|à|com)\\W+(?:my |the |a |minha )*${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(msg));
         if (!/\b(?:fus(?:e|ing)|merg(?:e|ing)|combin(?:e|ing)|blend|fundo|fundir|junto|juntar)\b/i.test(msg) && !(mestra && /\b(?:add|feed|pour|put|mix|absorb|coloco|colocar|ponho|adiciono|misturo)\w*\b/i.test(msg))) return;
         const citadas = e.skills.map(k => k.nome).filter(n => new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(msg));
         const todas = (re, oque) => (re.test(msg) ? e.skills.filter(k => EF.ingrediente(k.nome, oque, tabela)).map(k => k.nome) : []);   // "I fuse all my venom skills"
-        const partes = [...new Set([...citadas, ...todas(/\b(?:all|every|both|the) (?:of )?(?:my |the )?(?:\w+ )?(?:venom|poison|toxin)s?\b|\btod(?:os|as) (?:os |as )?(?:meus |minhas )?(?:\w+ )?venenos?\b/i, 'veneno'), ...todas(/\b(?:all|every|both|the) (?:of )?(?:my |the )?(?:\w+ )?(?:web|silk)s?\b/i, 'teia')])].filter(n => !EF.faz({ nome: n }, tabela) || citadas.includes(n) && !new RegExp(`\\b(?:call(?:ed)?|named?|into|as)\\W+(?:it |a |the )*${n}`, 'i').test(msg));
-        if (mestra) { const soltos = partes.filter(n => n !== mestra.nome); if (!soltos.length || soltos.some(n => !EF.ingrediente(n, 'veneno', tabela))) { if (!soltos.length) return; } else partes.splice(0, partes.length, ...soltos, mestra.nome); }
+        const partes = [...new Set([...citadas, ...todas(/\b(?:all|every|both|the) (?:of )?(?:my |the )?(?:\w+ )?(?:venom|poison|toxin)s?\b|\btod(?:os|as) (?:os |as )?(?:meus |minhas )?(?:\w+ )?venenos?\b/i, 'veneno'), ...todas(/\b(?:all|every|both|the) (?:of )?(?:my |the )?(?:\w+ )?(?:web|silk)s?\b/i, 'teia'), ...todas(/\b(?:all|every|both|the) (?:of )?(?:my |the )?(?:\w+ )?(?:mind|psychic|mental)\b(?! sovereign)|\btod(?:os|as) (?:os |as )?(?:meus |minhas )?(?:\w+ )?(?:da mente|ps[íi]quic\w+|menta(?:l|is))\b/i, 'mente')])].filter(n => !EF.faz({ nome: n }, tabela) || citadas.includes(n) && !new RegExp(`\\b(?:call(?:ed)?|named?|into|as)\\W+(?:it |a |the )*${n}`, 'i').test(msg));
+        if (mestra) { const soltos = partes.filter(n => n !== mestra.nome); if (!soltos.length || soltos.some(n => !EF.ingrediente(n, EF.faz(mestra, tabela), tabela))) { if (!soltos.length) return; } else partes.splice(0, partes.length, ...soltos, mestra.nome); }
         if (partes.length < 2) return;
         const sis = blocos.filter(b => b.tipo === 'sistema'); const junto = (b) => b.linhas.join(' ');
         if (sis.some(b => /\b(?:fusion|fused|fuse|merged?)\b[^:]*:?.+?(?:→|->|=>|\binto\b)\s*[A-Z]/i.test(junto(b)))) return;   // já veio no formato certo
@@ -1498,7 +1502,7 @@ export function processar(cru, anterior, op) {
         if (c.hp !== undefined && c.hp < hpAntes && !ferido) c.hp = hpAntes;
         // "HP 115/115" de quem tem 170 é número inventado; e quando o dado disse que ele não apanhou, não apanhou
         if (m0 && c.hp > 0 && c.hp < hpAntes && !danoHp && hpExato === null && (c.hpDe && c.hpDe !== e.hpMax || op.dado?.tipo === 'luta' && !op.dado.dano)) c.hp = hpAntes;
-        if (m0 && c.mp < mpAntes && !gastoMp && mpExato === null && (c.mpDe && c.mpDe !== e.mpMax || op.eu || op.oficio || /\b(?:SKILL FUSION|Skills? fus)/i.test(`${cru}\n${saida.join('\n')}`))) c.mp = mpAntes;   // fundir não custa; a dose e o que ele fabrica o código já cobra
+        if (m0 && c.mp < mpAntes && !gastoMp && mpExato === null && (c.mpDe && c.mpDe !== e.mpMax || op.eu || op.oficio || op.mente || /\b(?:SKILL FUSION|Skills? fus)/i.test(`${cru}\n${saida.join('\n')}`))) c.mp = mpAntes;   // fundir não custa; a dose e o que ele fabrica o código já cobra
         if (c.mp !== undefined && c.mp < mpAntes && !gastoMp && mpExato === null) {
             const custos = anterior.skills.filter(k => new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(cru)).map(k => Math.max(0, ...[...efeito(k, tabela).matchAll(/(\d+) MP/g)].map(x => +x[1])));
             const custo = custos.reduce((a, b) => a + b, 0);
@@ -1539,12 +1543,17 @@ export function processar(cru, anterior, op) {
         else if (calmo && !gastoMp && mpExato === null && !mudouMp) { e.hp += Math.ceil(e.hpMax * 0.05); e.mp += Math.ceil(e.mpMax * 0.1); }
     }
     // tentou de novo um veneno que nunca roubou: na terceira dose ela aprende sozinha, sem precisar achar o bicho
-    if (m0) for (const x of [...(op.dado?.ef || []).filter(x => x.n === 0), ...(op.eu ? [op.eu] : []), ...(op.oficio?.novo ? [{ s: op.oficio.skill, t: op.oficio.novo }] : [])]) {
-        const k = e.skills.find(k => k.nome === x.s && EF.faz(k, tabela) === 'veneno'); const sei = k && EF.tiposDaSkill(k, tabela); if (!k || sei.includes(x.t) || !EF.TIPOS_VENENO.includes(x.t)) continue;
+    if (m0) for (const x of [...(op.dado?.ef || []).filter(x => x.n === 0), ...(op.eu ? [op.eu] : []), ...(op.oficio?.novo ? [{ s: op.oficio.skill, t: op.oficio.novo }] : []), ...(op.mente?.feito || []).filter(x => x.novo && x.res !== 'nao').map(x => ({ s: x.s, t: x.a }))]) {
+        const k = e.skills.find(k => k.nome === x.s && ['veneno', 'mente'].includes(EF.faz(k, tabela))); const sei = k && EF.tiposDaSkill(k, tabela); if (!k || sei.includes(x.t) || !(EF.faz(k, tabela) === 'mente' ? EF.ehArte(x.t) : EF.TIPOS_VENENO.includes(x.t))) continue;
         const n = ((k.tenta ||= {})[x.t] || 0) + 1; if (n < 3) { k.tenta[x.t] = n; continue; } delete k.tenta[x.t]; if (!Object.keys(k.tenta).length) delete k.tenta; k.tipos = [...sei, x.t]; const m = metaDoRank(k), de = k.rank; if (m) somar(k, Math.max(1, Math.round(m * 0.1)));
         saida.push(sys(`${k.nome} works out a new kind on its own: ${EF.nomesDosTipos([x.t])}.${k.rank !== de ? ` RANK UP! (${de} → ${k.rank})` : m ? ` ${k.nome} (${k.rank}) is now at ${k.prog}/${m}.` : ''}`));
     }
     if (m0 && op.oficio && e.hp > 0) { saida.push(sys(OF.guardar(e, op.oficio))); if (e.mp >= mpAntes || !gastoMp) e.mp = Math.min(e.mp, mpAntes - op.oficio.mp); }
+    if (m0 && op.mente && e.hp > 0) {   // o que ele fez na cabeça dos outros: o MP, quem ficou preso, e a skill que aprende com quem está à altura dela
+        saida.push(...MT.guardar(e, op.mente).map(sys)); if (op.mente.mp && (e.mp >= mpAntes || !gastoMp)) e.mp = Math.min(e.mp, mpAntes - op.mente.mp);
+        for (const x of op.mente.feito || []) { const k = x.res === 'sim' && x.d >= 0 && x.n && e.skills.find(k => k.nome === x.s); if (!k || !metaDoRank(k) || (e.treinos ??= {})[k.nome] === e.dia) continue; e.treinos[k.nome] = e.dia; const de = k.rank; somar(k, 1); if (k.rank !== de) saida.push(sys(`SKILL RANK UP! ${k.nome} (${de} → ${k.rank}): ${efeito(k, tabela)}`)); }
+    }
+    MT.envelhecer(e);
     // Regeneration: a tabela diz quanto por minuto. Numa luta a resposta dura perto de um minuto; fora dela, uns três; se a hora do dia mudou, passou muito mais
     if (m0 && e.hp > 0 && e.hp < e.hpMax) {
         const porMin = Math.max(0, ...e.skills.map(k => (/regenerat|regrow|royal jelly/i.test(k.nome) ? +(efeito(k, tabela).match(/(\d+)% HP a minute/)?.[1] || (tabela[k.nome] ? 0 : 1 + RANKS.indexOf(k.rank))) : 0)));

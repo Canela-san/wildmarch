@@ -7,6 +7,6 @@ um() { local n; n=$(basename "$1" | tr ' ' '_'); case $1 in *.py) nice -n 19 pyt
 export -f um
 MEUS=$(ls ../../privado/testes/*.mjs ../../privado/testes/*.py 2>/dev/null)   # testes das suas linhas, se houver
 # shellcheck disable=SC2086
-[ $# = 0 ] && set -- $MEUS 'fuzz.mjs 3 0' 'fuzz.mjs 3 3' 'fuzz.mjs 2 6' regioes.mjs mundo.mjs fila_regiao.py vivo.mjs morte.mjs perdas.mjs ganhos.mjs donos.mjs sons.mjs companhia.mjs venenos.mjs mestre.mjs oficio.mjs febre.mjs cena.mjs motor.mjs efeitos.mjs balanco.mjs poderes.mjs momentos.mjs glitch.mjs fundo.mjs diario.mjs voltar.mjs lugares.mjs continuacao.cjs formato.cjs
+[ $# = 0 ] && set -- $MEUS 'fuzz.mjs 3 0' 'fuzz.mjs 3 3' 'fuzz.mjs 2 6' regioes.mjs mundo.mjs fila_regiao.py vivo.mjs morte.mjs perdas.mjs ganhos.mjs donos.mjs sons.mjs companhia.mjs venenos.mjs mestre.mjs mente.mjs oficio.mjs febre.mjs cena.mjs motor.mjs efeitos.mjs balanco.mjs poderes.mjs momentos.mjs glitch.mjs fundo.mjs diario.mjs voltar.mjs lugares.mjs continuacao.cjs formato.cjs
 printf '%s\n' "$@" | xargs -P 4 -I{} bash -c 'um "{}"' | tee "$S/tudo"
 if grep -q '^ERRO' "$S/tudo"; then echo; echo 'Tem coisa errada acima.'; exit 1; fi; echo; echo "Tudo certo: $(grep -c '^certo' "$S/tudo") testes."

@@ -8,6 +8,7 @@ import { primeiro as prim } from './nomes.js';
 import { textoSkill, dinheiro } from './motor.js';
 import * as OF from './oficio.js';
 import * as EF from './efeitos.js';
+import * as MT from './mente.js';
 
 const { esc, sorteio } = C;
 const borda = (k) => `${/^\w/.test(k) ? '\\b' : ''}${esc(k)}${/\w$/.test(k) ? '\\b' : ''}`;
@@ -181,10 +182,12 @@ export function notas(e, op) {
     };
     const papo = !e.luta && e.com.length > 0 && CONVERSA.test(pedido) && !/\b(?:attack|kill|fight|stab|interrogat\w*|tortur\w*)\b/i.test(pedido);
     const eu = EF.emMim(e, pedido, op.tabela || {}); if (eu) escolhas.eu = eu; if (eu || e.dose) linhas.push(EF.notaEmMim(eu || e.dose));
-    const luta = C.notas(e, { ...op, eu, carta, paz: papo || !!viagem || CALMA.test(pedido) }); Object.assign(escolhas, luta.escolhas); escolhas.luta = luta.luta;
+    const daMente = !e.luta && MT.usadas(e, pedido, op.tabela || {}).length > 0;   // o dado de quem mexe numa mente é o do mente.js
+    const luta = C.notas(e, { ...op, eu, carta, paz: papo || !!viagem || daMente || CALMA.test(pedido) }); Object.assign(escolhas, luta.escolhas); escolhas.luta = luta.luta;
     const terr = luta.terr; const povoado = ['cidade', 'corte'].includes(terr);
     linhas.push(...luta.linhas);
     if (!luta.luta) { const of = OF.notas(e, pedido, op.tabela || {}, dinheiro, C.sorteio(`${semente}oficio${e.dia}${pedido}`)); linhas.push(...of.linhas); if (of.oficio) escolhas.oficio = of.oficio; }
+    const mt = MT.notas(e, { ...op, pedido, rnd, sorteio: C.sorteio, brigando: !!luta.luta, conversa: papo || FALOU.test(pedido) && e.com.length > 0 }); linhas.push(...mt.linhas); if (mt.mente) escolhas.mente = mt.mente; const alerta = MT.alerta(e, op.tabela || {});
     const falta = C.naoTem(pedido, e, op.tabela || {}); if (falta.length) linhas.push(`{{user}} does NOT have ${falta.join(' or ')}: no such power answers. Tell the attempt failing in one plain sentence and what it costs; the rest of the plan goes on with what he really has.`);
     if (op.conhecidos?.length && !luta.luta) linhas.push(`Already known in this town: ${op.conhecidos.map(([w, k]) => `"${w}" means ${k}`).join('; ')}. Use exactly the names, looks and prices of their entries; do not invent other names for them.`);
     const forte = !luta.luta && CENA_FORTE.test(pedido); const calma = !luta.luta && !forte && CALMA.test(pedido);
@@ -199,6 +202,7 @@ export function notas(e, op) {
     }
     // a última resposta saiu em terceira pessoa ("Canela walks"): o modelo copia o que vem antes, então a ordem volta
     if (ultima && !/\b(?:you|your)\b/i.test(String(ultima).replace(/["“][^"”]*["”]/g, ' ').replace(/\[Scene:[^\]]*\]|\*\*\[System\][^\n]*/gi, ' ')) && !/told to "you"/i.test(escolhas.fim || '') && !/as "you"/.test(escolhas.fim || '')) aoFim('Told to "you", in the present tense.');
+    if (mt.fim) aoFim(`Already decided, about the mind: ${mt.fim}`);
     if (forte) aoFim('This whole reply is the scene the player asked for, beat by beat, to its real end, told to "you" in the present tense.');
     if (calma) aoFim('A calm scene from the first line to the last: nobody bursts in, nothing is found, no omen, no case. It ends on something small.');
     const brigando = !!luta.luta && (escolhas.dado?.tipo === 'luta' || e.luta);
@@ -252,16 +256,16 @@ export function notas(e, op) {
         const aqui = Object.entries(e.elenco || {}).filter(([n]) => e.com.some(c => prim(c) === prim(n)));
         for (const [n, c] of aqui.slice(0, 2)) {
             linhas.push(`${n}, secret card (show it in behavior, never state it): wants ${N.quer[c.q]}; hides: ${N.esconde[c.e]}; ${N.jeito[c.j]}; speaks in ${N.fala[c.f]}; ${N.intencao[c.i][1]}.${c.i >= 2 ? ` One small tell a careful player could catch: ${N.sinal_traicao[c.s]}.` : ''}`);
-            if (c.i >= 2 && c.n >= 3 && CONFIA.test(pedido) && rnd() < (c.i === 3 ? 0.6 : 0.3) && (escolhas.traido = true)) { const golpe = carta(`traicao_${N.traicao[terr] ? terr : povoado ? 'cidade' : 'mata'}`, N.traicao[terr] || N.traicao[povoado ? 'cidade' : 'mata']); linhas.push(`This is the moment ${n} was waiting for. The betrayal happens now and it can succeed: ${golpe}.${custoDaTraicao(golpe)}`); }
+            if (c.i >= 2 && c.n >= 3 && CONFIA.test(pedido) && rnd() < (c.i === 3 ? 0.6 : 0.3) * (1 - alerta) && (escolhas.traido = true)) { const golpe = carta(`traicao_${N.traicao[terr] ? terr : povoado ? 'cidade' : 'mata'}`, N.traicao[terr] || N.traicao[povoado ? 'cidade' : 'mata']); linhas.push(`This is the moment ${n} was waiting for. The betrayal happens now and it can succeed: ${golpe}.${custoDaTraicao(golpe)}`); }
         }
         // aceitou a bebida da estranha e contou que está sozinho: quase sempre isso custa
         const lugarRuim = C.BRAVO.has(terr) || povoado || terr === 'qualquer';
-        if (lugarRuim && !enc && !escolhas.traido && ACEITA.test(pedido) && ESTRANHO.test(pedido) && rnd() < (EXPOE.test(pedido) ? 0.75 : 0.2)) {
+        if (lugarRuim && !enc && !escolhas.traido && ACEITA.test(pedido) && ESTRANHO.test(pedido) && rnd() < (EXPOE.test(pedido) ? 0.75 : 0.2) * (1 - alerta)) {
             const k = N.traicao[terr] ? terr : povoado ? 'cidade' : 'mata';
             const golpe = carta(`traicao_${k}`, N.traicao[k]);
             aoFim(`This trust in a stranger costs you, already decided, and it happens in THIS reply: ${paraVoce(golpe)}. The one you trusted does it. Keep what comes before short: the kindness, one wrong detail, then it happens to "you", in the present tense, step by step. Nobody helps. The reply ends inside the consequence, never before it.${custoDaTraicao(golpe)}`);
         }
-        if (DORME.test(pedido) && C.BRAVO.has(terr) && rnd() < (CUIDADO.test(pedido) ? 0.12 : 0.45)) linhas.push(`The night is not safe: ${carta('noite', N.noite)}. It interrupts the sleep and has consequences.`);
+        if (DORME.test(pedido) && C.BRAVO.has(terr) && rnd() < (CUIDADO.test(pedido) ? 0.12 : 0.45) * (1 - alerta)) linhas.push(`The night is not safe: ${carta('noite', N.noite)}. It interrupts the sleep and has consequences.`);
         if (op.conv && !enc) { escolhas.morador = op.conv.nome; linhas.push(`If the scene needs one more person, it is ${op.conv.nome}, who lives here (see the entry), in the middle of a day of their own. {{user}} learns the name only when somebody says it. Nobody else new.`); }
         else if (!enc && (povoado || terr === 'estrada' || rnd() < (reg && reg !== 'greywater' ? 0.7 : 0.25)) && linhas.length < 5) {   // elfos e clãs moram no mato e na planície: nomes da terra, para o modelo não inventar os de sempre
             const g = M?.porId[reg]?.gente; const [nf, nm] = g?.f?.length ? [carta(`nomes_f_${reg}`, g.f), carta(`nomes_m_${reg}`, g.m)] : [carta('nomes_f', N.nomes.f), carta('nomes_m', N.nomes.m)];

@@ -311,6 +311,44 @@ b("Star-eater", "star-eater, star eater", (95, 110), "demonio", "ruina deserto m
 b("Angel of the Codex", "angel of the codex, codex angel", (100, 115), "construto", "corte ruina campo", {"Smite": "S+", "Holy Chains": "S", "Flight": "S"},
   "corrects, does not fight; what it touches was never there", "it cannot act on what the System has not recorded", "status windows closing by themselves", "apice", "", True)
 
+# ------------------------------------------------------------------ os da mente (24/12): cada um dá uma ou duas artes; juntas, viram a Mind Sovereign
+b("Sorrow finch", "sorrow finch, sorrow finches", (1, 3), "fera", "mata campo", {"Emotion Sense": "F"},
+  "harmless; it sings the mood of whoever stands under its tree, and flies off when that mood is about it", "a calm hand and a crumb", "a bird singing something you were trying not to feel", "enxame", "three or four to a tree")
+b("Thought louse", "thought louse, thought lice", (1, 2), "inseto", "mata cidade ruina subsolo", {"Thought Reading": "F"},
+  "sits in the hair and repeats, in a voice like a pin, the last thing its host thought", "smoke, a comb, cold water", "a whisper behind the ear that knows your name", "enxame", "a dozen on one head")
+b("Flinch deer", "flinch deer", (2, 5), "fera", "mata campo", {"Intent Sense": "F"},
+  "runs before the hunter has decided; kicks backwards at the exact moment", "someone who means it no harm until the last step; a rope laid the day before", "a herd that leaves the clearing for no reason", "pequeno", "alone or with a fawn")
+b("Blindfold bat", "blindfold bat, blindfold bats", (3, 6), "fera", "subsolo mata ruina", {"Mind Sense": "F"},
+  "no eyes and no ears: it flies around minds, not around walls, and drops on whoever sleeps", "it cannot find what is thinking of nothing", "bats that swerve around you and hit the tree", "pequeno", "a dozen under one branch")
+b("Liar's magpie", "liar's magpie, liar's magpies, liars magpie", (3, 6), "fera", "campo cidade mata", {"Truth Sense": "F", "Suggestion": "F"},
+  "cannot be cheated with an empty hand; drops a thought instead of a stone: leave the ring on the sill", "shiny things it has been honestly given", "people patting their pockets under a tree", "pequeno", "a pair")
+b("Migraine toad", "migraine toad, migraine toads", (3, 7), "escamoso", "pantano mata", {"Mind Spike": "F"},
+  "croaks once and every nose nearby bleeds; waits for the second one to fall into the water", "it must fill its throat first; mud in the ears does not help", "a red drop on a white flower", "pequeno", "one to a pond")
+b("Lantern owl", "lantern owl, lantern owls", (5, 9), "fera", "mata ruina", {"Hypnosis": "F", "Lull": "F"},
+  "its eyes turn slowly in opposite directions; whoever looks sits down, and it takes its time", "a mirror; looking at its feet", "a rabbit sitting still in the open, watching a branch", "pequeno", "alone")
+b("Whisper moss hare", "whisper hare, whisper hares", (2, 4), "fera", "mata campo pantano", {"Mind Link": "F"},
+  "a warren of them moves like one animal: what one sees, all of them know", "a cage, far from the others; it goes quiet and lets itself be held", "forty hares turning their heads together", "enxame", "a warren")
+b("Mirage fox", "mirage fox, mirage foxes", (8, 13), "fera", "mata neve campo", {"Phantasm": "E", "Suggestion": "E"},
+  "shows a path where the ravine is, a cub where its teeth are, and lets the prey do the work", "it cannot fake a smell; follow the nose, not the eyes", "your own footprints, ahead of you", "normal", "alone or a pair")
+b("Nerve eel", "nerve eel, nerve eels", (9, 14), "escamoso", "pantano mar subsolo", {"Sense Twist": "E"},
+  "touches once, and from then on the water feels like knives, or like nothing", "it is blind out of the water; salt", "a fisherman who does not notice he has cut his hand", "normal", "a few under the same bank")
+b("Gloom imp", "gloom imp, gloom imps", (11, 16), "demonio", "ruina cidade corte", {"Stir Emotion": "E", "Phantasm": "E"},
+  "sits where two people are talking and turns a small resentment until one of them picks up a knife", "laughter; being named aloud", "a house where everybody has stopped speaking to everybody", "pequeno", "one to a household")
+b("Hedge hypnotist", "hedge hypnotist, hedge hypnotists, street hypnotist", (13, 18), "humano", "estrada cidade campo", {"Hypnosis": "E", "Memory Touch": "E"},
+  "swings a coin, asks for the purse politely and leaves people sure they were never robbed", "noise, pain, and people who cannot sit still", "travelers who all lost the same hour", "normal", "one, with a partner in the crowd", True)
+b("Night mare", "night mare, night mares, nightmare horse", (22, 29), "espirito", "campo mata ruina neve", {"Mental Torment": "D", "Lull": "D"},
+  "stands over the camp, puts it to sleep and feeds on what the sleepers see; a waking man gets the hooves and his worst day together", "iron shoes laid across the door; someone who has already forgiven himself", "a whole camp that wakes with grey hair", "bruto", "alone, on moonless nights")
+b("Puppeteer cap", "puppeteer cap, puppeteer caps, puppet cap", (21, 27), "planta", "subsolo mata", {"Domination": "D"},
+  "grows behind the ears of deer, wolves and men and walks them to where it wants to seed; the host fights, the cap waits", "cut the threads at the neck; fire", "a wolf that walks upright a few steps too long", "normal", "three or four hosts")
+b("Confessor", "confessor, confessors, truth-finder, truth-finders", (27, 35), "humano", "cidade corte estrada", {"Truth Sense": "C", "Mind Spike": "D", "Mind Ward": "C"},
+  "asks one question at a time and hits the mind, not the body, when the answer tastes wrong", "a truth said out of order; pity", "a village that answers before being asked", "normal", "one, with two armed brothers", True)
+b("Veiled sphinx", "veiled sphinx, veiled sphinxes, sphinx", (40, 48), "fera", "deserto ruina montanha", {"Thought Reading": "B", "Truth Sense": "B", "Memory Touch": "B"},
+  "knows the answer before it asks the riddle; what it wants is to watch somebody look for it, and whoever lies leaves without his name", "a question it has never heard", "a caravan sitting in a circle, trying to remember where it was going", "bruto", "alone")
+b("Thought-eater", "thought-eater, thought-eaters, thought eater, thought eaters", (52, 59), "demonio", "subsolo ruina corte", {"Domination": "A", "Mind Break": "A", "Mind Spike": "A"},
+  "never fights: its servants do, smiling; when it is alone it opens a mind the way one opens a letter", "it is weak in the hands and terrified of anything that does not think", "a town where everybody uses the same words", "bruto", "a household of emptied people")
+b("Crownless king", "crownless king, crownless kings", (64, 74), "espirito", "ruina corte", {"Mind Break": "S", "Mental Torment": "S", "Domination": "S", "Mind Ward": "S"},
+  "a will that outlived its body and its kingdom; it puts itself on whoever kneels, and everybody kneels", "it cannot order somebody who knows its true name", "a throne room swept clean, with fresh footprints of forty people walking in step", "apice", "a court of the obedient")
+
 # ------------------------------------------------------------------ para os testes: python3 bestiario.py
 if __name__ == "__main__":
     import skills

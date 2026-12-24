@@ -3,6 +3,7 @@
 // Um inimigo que não está no bestiário também funciona: vale o nível que o modelo deu, com as mesmas contas.
 import { RANKS, NIVEL_MIN, PCT, CORTE_POR_RANK, DEFESA_MAX, DEFESA_EXTRA } from './regras.js';
 import * as EF from './efeitos.js';
+import * as MT from './mente.js';
 import { mesmaPessoa } from './nomes.js';
 
 export const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -219,7 +220,7 @@ const b0 = (luta, B) => B.porNome.get(luta.id)?.nome || luta.id; const nomeSimpl
 export function naoTem(pedido, e, tabela) {
     const p = String(pedido || '').replace(/\(?\s*OOC\b[^)]*\)?/gi, ' ').replace(/["“][^"”]*["”]/g, ' ');
     if (!/\bI\b|\bmy\b|\b(?:uso|usar|minha)\b/i.test(p) || /\b(?:fuse|fusion|merge|combine|learn|train|teach|steal|absorb|buy|want|wish|what|which|how|if only|its|his|her|their)\b/i.test(p)) return [];
-    return Object.keys(tabela).filter(n => n.includes(' ') && new RegExp(`\\b${esc(n)}\\b`, 'i').test(p) && !e.skills.some(k => k.nome.toLowerCase() === n.toLowerCase())).slice(0, 2);
+    return Object.keys(tabela).filter(n => n.includes(' ') && new RegExp(`\\b${esc(n)}\\b`, 'i').test(p) && !e.skills.some(k => k.nome.toLowerCase() === n.toLowerCase() || EF.faz(k, tabela) && EF.ingrediente(n, EF.faz(k, tabela), tabela))).slice(0, 2);   // a que a mestra absorveu continua dele
 }
 // "I attack the wolf" e mais nada: ele não disse com o quê. Às vezes o código escolhe uma skill dele que caiba: ativa, de ataque ou controle, que o MP
 // pague, que pegue neste inimigo, e de preferência não a da resposta passada. O modelo só recebe o nome dela; quem disse a arma manda.
@@ -238,7 +239,8 @@ export function skillSozinha(e, luta, pedido, ultima, tabela, B, semente) {
     let r = (dado >>> 8) % 1000 / 1000 * saco.reduce((a, b) => a + b.x, 0); for (const s of saco) if ((r -= s.x) < 0) return s; return saco.at(-1) || null;
 }
 /** Ele quer um tipo de bicho: "I look for something venomous", "I hunt for silk". Devolve o teste para o nome da skill, ou null. */
-const QUER = [[/\b(?:venom\w*|poison\w*|toxic|toxins?|venenos\w*|veneno)\b/i, /venom|poison|toxi/i], [/\b(?:webs?|silk\w*|seda|teia)\b/i, /web|silk/i], [/\b(?:regenerat\w*|regrow\w*|heals? (?:itself|themselves)|regenera\w*)\b/i, /regenerat|hibernat|royal jelly/i], [/\b(?:sounds?|noises?|clicks?)\b/i, /clicker|echo|mimicry|shriek|roar/i], [/\b(?:acid\w*|corrosive)\b/i, /acid|rot venom/i], [/\b(?:frost|cold|ice)\b/i, /frost|ice/i]];
+const QUER = [[/\b(?:psychic\w*|minds?|mental\w*|telepath\w*|thoughts?|emotions?|illusions?|mente|ps[íi]quic\w*)\b/i, /^(?:Emotion Sense|Thought Reading|Intent Sense|Truth Sense|Mind (?:Sense|Link|Spike|Break)|Phantasm|Suggestion|Stir Emotion|Sense Twist|Lull|Hypnosis|Memory Touch|Mental Torment|Domination|Hex of Fear|Charm)$/],
+    [/\b(?:venom\w*|poison\w*|toxic|toxins?|venenos\w*|veneno)\b/i, /venom|poison|toxi/i], [/\b(?:webs?|silk\w*|seda|teia)\b/i, /web|silk/i], [/\b(?:regenerat\w*|regrow\w*|heals? (?:itself|themselves)|regenera\w*)\b/i, /regenerat|hibernat|royal jelly/i], [/\b(?:sounds?|noises?|clicks?)\b/i, /clicker|echo|mimicry|shriek|roar/i], [/\b(?:acid\w*|corrosive)\b/i, /acid|rot venom/i], [/\b(?:frost|cold|ice)\b/i, /frost|ice/i]];
 const PROCURA = /\b(?:look(?:ing|s)?|search(?:ing|es)?|hunt(?:ing|s)?|seek(?:ing|s)?|find(?:ing)?|track(?:ing)?|want|need|procur\w*|ca[çc]\w*|quero|achar)\b/i;
 export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narração), semente, rnd, carta }
     const { pedido, ultima, tabela, B, N, semente, rnd, carta } = op;
@@ -249,15 +251,16 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     let luta = e.luta && !pulou ? { ...e.luta } : null;
     // "I fuse Poison Bite and ..." não é ataque, e o corpo do que acabou de morrer não volta a lutar
     const falaDeMatar = ATACA.test(FUNDE.test(pedido || '') ? Object.keys(tabela).reduce((t, n) => t.replace(new RegExp(esc(n), 'gi'), ' '), pedido) : pedido || '');
+    const comMente = MT.ataca(e, pedido, tabela);   // "I send a psychic pulse at the wolf" não tem palavra de golpe
     const jaMorto = (b) => (e.abatidos?.ids || []).includes(b.nome) && !OUTRO.test(pedido || '');
-    if (!luta && falaDeMatar) {   // o jogador ataca algo que apareceu na última resposta ou que ele mesmo citou
+    if (!luta && (falaDeMatar || comMente && achar(pedido, B).length)) {   // o jogador ataca algo que apareceu na última resposta ou que ele mesmo citou
         // da última cena só vale o bicho que está nela: fala, comparação ("like a troll") e boato não; e quem vai procurar "algo pequeno" não ataca o que passou
         const procura = /\b(?:look(?:ing)?|search(?:ing)?|hunt(?:ing)?|scout(?:ing)?|seek|find|wait) (?:around )?(?:for|out|down)?\b/i.test(pedido) && !/\b(?:it|him|her|them|the (?:beast|creature|monster|thing|same))\b/i.test(pedido) || MIUDO.test(pedido);
         const cena = String(ultima).replace(/["“][^"”]*["”]/g, ' ').replace(/\b(?:like|than|as if|of) (?:an?|the|some|two)\b[^,.;!?\n]{0,50}/gi, ' ').slice(-1500);
         const alvo = achar(pedido, B).find(x => !jaMorto(x.b)) || !pulou && !procura && achar(cena, B).find(x => !jaMorto(x.b));
         if (alvo) luta = novaLuta(alvo.b, nivelDito(alvo.b, `${ultima}\n${pedido}`) ?? op.visto?.(alvo.b) ?? nivelDe(alvo.b, e, semente));
     }
-    const tipo = tipoDeAcao(pedido, !!luta);
+    const tipo = comMente && luta ? 'luta' : tipoDeAcao(pedido, !!luta);
     const trivial = luta && (luta.lv <= e.lv - 5 || (luta.porte === 'enxame' && luta.lv <= e.lv + 1));
     if (luta) {
         const b = B.porNome.get(luta.id); const rank = rankDoNivel(luta.lv);
@@ -309,7 +312,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         // "I look for venomous things": o que ele procura existe aqui, e ele acha
         const quer = PROCURA.test(pedido || '') && QUER.find(([re]) => re.test(pedido)); const achou = quer ? B.bichos.filter(b => b.onde.includes(terr) && vive(b, e.regiao) && !['chefe', 'apice'].includes(b.porte) && b.lv[0] <= e.lv + 6 && Object.keys(b.skills).some(s => quer[1].test(s))) : [];
         if (achou.length) {   // quem quer pisar em bichinho acha bichinho; quem só procura acha no máximo um que dê trabalho
-            const tipos = EF.tiposPedidos(pedido); const serve = (b) => tipos.length && Object.keys(b.skills).some(n => EF.tiposDaSkill({ nome: n }, tabela).some(t => tipos.includes(t)));   // "something whose venom brings sleep"
+            const tipos = [...EF.tiposPedidos(pedido), ...MT.artesPedidas(pedido)]; const serve = (b) => tipos.length && Object.keys(b.skills).some(n => EF.tiposDaSkill({ nome: n }, tabela).some(t => tipos.includes(t)));   // "something whose venom brings sleep"
             const sorte = (l) => l.map(b => ({ b, x: rnd() + ((e.vistos || []).includes(b.nome) ? 0.6 : 0) - (serve(b) ? 2 : 0) })).sort((p, q) => p.x - q.x).map(x => x.b); const fracos = sorte(achou.filter(b => b.lv[0] <= Math.max(3, e.lv - 2))), duros = sorte(achou.filter(b => !fracos.includes(b)));
             const miudo = MIUDO.test(pedido) || /\b(?:small\w*|tiny|little|mini|weak\w*|insects?|bugs?|spiders?|stomp\w*|step on|smash\w*|crush\w*|squash\w*|pequen\w*|frac\w*|insetos?|aranh\w*|pis(?:o|ar))\b/i.test(pedido); achou.miudo = miudo && fracos.length > 0; m.comuns = (miudo && fracos.length ? fracos : [...fracos.slice(0, 2), ...duros.slice(0, 1), ...fracos.slice(2), ...duros.slice(1)]).slice(0, 3);
         }

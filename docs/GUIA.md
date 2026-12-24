@@ -251,8 +251,8 @@ progresso até o próximo rank, itens, dinheiro, missões e quem está com você
 O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta e:
 
 - soma o EXP e sobe o nível quando a conta fecha; os atributos só sobem com o nível;
-- confere cada inimigo com o bestiário (144 criaturas, mais 26 bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
-- dá o efeito de cada skill pela régua de ranks (150 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
+- confere cada inimigo com o bestiário (quase 200 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
+- dá o efeito de cada skill pela régua de ranks (169 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
   (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);
@@ -353,6 +353,36 @@ venom"), e o código guarda o efeito no inimigo por algumas respostas:
   Na cidade, `I sell the salves to the herbalist`: o preço justo vai para o modelo, e valor absurdo é corrigido. Frasco de veneno vale 2,5 vezes mais, mas loja honesta recusa: só receptador ou alquimista de porta dos fundos.
   Vender sempre a mesma coisa baixa o preço, que volta com os dias.
 - **Regeneration** (Moss newt) agora cura de verdade a cada resposta, mais rápido fora de luta.
+
+**A mente.** Outra família de skills para roubar, juntar e crescer. Diga `I look for creatures with mind powers`: os primeiros bichos são pequenos.
+
+| Skill | O que faz | De quem |
+|---|---|---|
+| Emotion Sense | sente o que o outro sente (sempre ligada, em conversa) | Sorrow finch |
+| Thought Reading | ouve o pensamento de agora | Thought louse, Veiled sphinx |
+| Intent Sense | avisa de quem quer mal e evita parte das emboscadas e traições (sempre ligada) | Flinch deer |
+| Truth Sense | sente o gosto da mentira (sempre ligada, em conversa) | Liar's magpie, Confessor |
+| Mind Sense | detecta as mentes em volta, mesmo escondidas | Blindfold bat |
+| Mind Link | fala sem voz | Whisper hare |
+| Suggestion | planta uma ideia que o outro acha que é dele | Liar's magpie, Mirage fox |
+| Stir Emotion | sobe, baixa ou troca uma emoção | Gloom imp |
+| Phantasm | ilusões | Mirage fox |
+| Sense Twist | deixa os sentidos mais fortes ou mais fracos: dor, toque, calor, visão | Nerve eel |
+| Lull, Hypnosis | sono; transe | Lantern owl, Hedge hypnotist |
+| Memory Touch | lê, apaga ou troca lembranças | Hedge hypnotist, Veiled sphinx |
+| Mind Spike | pulso psíquico: dano direto, sem armadura que segure; no S, o cérebro vira água | Migraine toad |
+| Mental Torment | tortura mental | Night mare |
+| Domination, Mind Break | controla a vontade; quebra a mente e refaz | Puppeteer cap, Thought-eater, Crownless king |
+
+- **Como usar:** pelo nome (`I use Suggestion on the guard: leave the door open`) ou com as suas palavras (`I read her mind`, `I calm his fear with my mind`, `I make the crowd see a dragon with an illusion`).
+- **Do empurrão ao controle total:** o rank diz até onde vai. No F é uma palavra solta ou um gesto que a pessoa talvez fizesse sozinha; no C, uma ordem que espera por dias; no S, uma mente desmontada e refeita.
+- **Quem resiste:** o jogo compara o rank da skill com o da pessoa e joga o dado. Mais fraca que você cede quase sempre; do mesmo rank, umas quatro em cinco; um rank acima, uma em três; três acima, nunca. Quem está
+  ferido, bêbado, amarrado ou já preso cede mais fácil. Quem é forte percebe que alguém mexeu ali.
+- **O que fica:** ideia, ordem e memória mexida continuam valendo, e o jogo lembra o narrador disso sempre que a pessoa aparece. No F e no E duram o dia; no D, até o dia seguinte; no C, uns quatro dias; no B, quinze; do A em
+  diante, até você soltar (`I release my hold on Mira's mind`). A ficha mostra quem está preso em **Minds you hold**.
+- **Na luta** elas enfraquecem, assustam, adormecem ou viram o bando contra si mesmo. Esqueleto, golem, gosma e planta não têm mente.
+- **Mind Sovereign:** funda duas ou mais (`I fuse all my mind skills, call it Mind Sovereign`). Cresce como a Poison Maker: nasce no F, tipo novo rende muito, repetir rende pouco. No F faz uma arte por vez; no S, cinco
+  de uma vez. Arte que você nunca roubou sai pela metade, e na terceira vez ela aprende.
 
 **Ataque simples.** Se você só escrever `I attack the wolf`, em cerca de duas a cada três vezes o jogo escolhe uma skill sua que caiba (de ataque ou controle, que o MP pague e que pegue naquele inimigo).
 Se você disser a arma, o golpe ou a skill, vale o que você escreveu.

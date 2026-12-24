@@ -9,7 +9,7 @@ SKILLS = {}
 
 
 # ef="poison paralysis": os efeitos que ela põe no inimigo (efeitos.js), quando o nome não basta para saber. faz="veneno" ou "teia": skill que cria e
-# aprende: guarda os tipos do que foi fundido nela e absorve os novos que ele roubar depois.
+# aprende ("mente" é a das skills da mente): guarda os tipos do que foi fundido nela e absorve os novos que ele roubar depois.
 def sk(nome, tipo, base, uso="", funde="", ef="", faz="", **ranks):
     ranks = {("S+" if r == "SS" else r): t for r, t in ranks.items()}
     SKILLS[nome] = {"tipo": tipo, "base": base, "uso": uso, "funde": funde, "ranks": ranks, **({"ef": ef.split()} if ef else {}), **({"faz": faz} if faz else {})}
@@ -96,9 +96,9 @@ sk("Grasping Hands", "active, control", "grabs from water, mud or shadow; {p}% h
 sk("Poison Tail", "active, attack", "a venomous whip strike for {d}x damage; 6 MP", E="nausea", C="numbs the limb it hits", A="kills without an antidote")
 sk("Blood Drain", "active, attack", "drinks blood through a bite for {d}x damage and heals half of it; 8 MP", D="the bitten feel no pain", B="dulls the will of the bitten", S="drains at a touch")
 sk("Mist Form", "active, defense", "becomes mist for a few breaths; 20 MP", F="only a hand", D="2 seconds", B="10 seconds, passes under doors", S="a minute; can drift on the wind")
-sk("Charm", "active, control", "makes people want to agree; {p}% chance to turn a suspicious person friendly; 10 MP", D="holds for an hour", B="a day", S="until it is broken on purpose")
+sk("Charm", "active, control", "makes people want to agree; {p}% chance to turn a suspicious person friendly; 10 MP", D="holds for an hour", B="a day", S="until it is broken on purpose", funde="two or more other mind skills -> Mind Sovereign", ef="mood")
 sk("Petrifying Gaze", "active, control", "flesh stiffens under his stare; 15 MP", F="fingers go numb", D="a leg locks for 5 seconds", B="turns a held man to stone in a minute", S="at a glance")
-sk("Hex of Fear", "active, control", "{p}% chance to make a weaker mind run or freeze for 3 seconds; 8 MP", C="a whole group")
+sk("Hex of Fear", "active, control", "{p}% chance to make a weaker mind run or freeze for 3 seconds; 8 MP", C="a whole group", funde="two or more other mind skills -> Mind Sovereign", ef="dread")
 sk("Fire Bolt", "active, attack", "a bolt of fire for {d}x damage; 6 MP", D="sets dry things alight", B="bursts on impact", S="melts armor")
 sk("Bone Ward", "active, defense", "a shell of bone splinters takes {p}% less damage for ten seconds; 10 MP")
 sk("Shadow Bolt", "active, attack", "a cold dark bolt for {d}x damage; 7 MP", C="the wound goes numb")
@@ -251,3 +251,45 @@ sk("Silk Maker", "active, control, utility", "makes any silk he can imagine and 
    B="silk armor under a shirt: turns blades; holds an ogre", A="bridges, walls, a cocoon that heals while he sleeps", S="a city's worth of thread, and he feels every strand of it", uso="swing, trap, weave, sell cloth, climb down from anywhere", funde="any venom or Poison Maker -> Venom Silk", ef="web", faz="teia")
 sk("Venom Silk", "active, control, attack", "silk soaked in his venoms: what it holds, it poisons; 9 MP", F="a string; nausea", E="a net 1 m wide", D="a snare that waits a day for someone to touch it", C="wire that cuts and poisons", B="a room of it, all but invisible", S="a forest that belongs to him",
    uso="traps, a poisoned trip line, hold and weaken in one throw", funde="Silk Maker or Poison Maker, to choose silk and venom freely", ef="web poison")
+
+# ---- a mente (24/12). O alcance cresce com o rank: um empurrão no F, a vontade inteira no S. "Mind Sovereign" nasce de fundir duas ou mais.
+# ef= diz a arte; o que cada arte faz fora e dentro de uma luta fica no mente.js da extensão rpg-estado.
+_MENTE = "two or more other mind skills -> Mind Sovereign"
+sk("Emotion Sense", "passive, utility", "feels what other people feel, the way skin feels heat", F="the strongest feeling of one person within 5 m", E="everyone in a room, and at whom it is aimed", D="a feeling somebody hides from himself", C="how to touch it with a word", B="a whole street", S="the mood of a city, and who will break first",
+   uso="know when to push and when to stop, bargain, comfort, choose the weak link in a group", funde=_MENTE, ef="emotion")
+sk("Thought Reading", "active, utility", "hears what somebody is thinking right now; 4 MP", F="one loose word or image", E="the sentence behind the sentence", D="what he is trying not to think", C="follows a thought back to where it began", B="walks through a week of memories", A="a whole life, in the order he chooses", S="everything, at a glance, through a wall",
+   uso="a password, a price, the next blow, what a smile is worth", funde=_MENTE, ef="read")
+sk("Intent Sense", "passive, utility", "a pressure behind the eyes when somebody means to act; {p}% harder to surprise", F="that someone near means harm", E="who", D="what: steal, stab, run", B="a breath before it happens", S="the whole plan, step by step",
+   uso="walk out of an ambush, see the hand before the knife", funde=_MENTE, ef="intent")
+sk("Truth Sense", "passive, utility", "a lie leaves a taste in his mouth", F="a flat lie told to his face", E="half a truth", D="what was left out", B="why", S="knows a truth the liar himself does not",
+   uso="contracts, confessions, merchants, friends", funde=_MENTE, ef="verity")
+sk("Mind Sense", "active, utility", "feels the minds around him as points of light, even hidden or asleep; 3 MP", F="10 m, and how many", E="25 m, and how big each one is", D="60 m: man, beast or something else; awake or asleep", C="200 m; tells a known mind from a stranger's", B="a village", A="a city", S="anyone he has ever touched, anywhere",
+   uso="hunt, hide, count guards through a wall, find who is missing", funde=_MENTE, ef="detect")
+sk("Mind Link", "active, support", "talks without a voice; 2 MP", F="ten words, across a room, with somebody who lets him in", E="a street away; pictures too", D="three people at once, across a forest", B="feels what they feel, sees through their eyes", S="no distance, no permission",
+   uso="plan in the middle of a fight, whisper to a prisoner, guide someone in the dark", funde=_MENTE, ef="link")
+sk("Phantasm", "active, control", "puts in front of a mind something that is not there; 6 MP", F="a sound, a shape at the edge of the eye", E="one object or animal, stiff in its movements", D="a person who speaks", C="a room; pain that leaves no wound", B="a false hour", S="a false life",
+   uso="lose a pursuer, scare a camp, hide a door, fight beside three of himself", funde=_MENTE, ef="mirage")
+sk("Suggestion", "active, control", "plants an idea that the target believes is its own; 5 MP", F="something small he might have done anyway: look away, sit down, yawn", E="a small act out of habit: leave a door open, name a lower price", D="a decision he will defend: trust, buy, go home", C="an idea that grows alone for days", B="something against his own interest", S="a belief he would die for",
+   uso="prices, guards, doors, quarrels between enemies", funde=_MENTE, ef="plant")
+sk("Stir Emotion", "active, control", "raises, lowers or trades a feeling; 5 MP", F="a shade calmer, sadder or angrier", E="enough to make a hand stop, or strike", D="rage, terror or devotion, for an hour", B="a whole room; love or hatred without a reason", S="a feeling that never leaves",
+   uso="end a brawl, start one, give courage to a friend, turn a pack on itself", funde=_MENTE, ef="mood")
+sk("Sense Twist", "active, control", "turns the senses of a body up or down from inside its mind, sharper or duller: pain, touch, heat, hunger, sight; 5 MP", F="numb fingertips, or a scratch that burns", E="a blow felt twice, or half", D="a touch felt like a flame, or nothing felt at all", C="takes away one whole sense, or gives it back", B="the body believes what it is told: cold iron leaves a burn", S="every nerve, as he pleases",
+   uso="dull a friend's wound, make a small blade enormous, blind a sentry without touching him", funde=_MENTE, ef="sense")
+sk("Lull", "active, control", "puts a mind to sleep from the inside; 5 MP; a hard blow wakes it", F="yawns, slow hands", E="a tired man sleeps", D="a guard on duty, for ten minutes", C="a room", B="a bear, until morning; he chooses the dream", S="a castle",
+   uso="pass a guard, rest the wounded, end a fight without blood", funde=_MENTE, ef="lull")
+sk("Hypnosis", "active, control", "takes hold of a mind that looks at him or listens to him; 6 MP", F="heavy, slow, staring", E="does one simple thing it is told", D="walks, answers, and forgets it happened", C="an order that waits for a word or an hour", B="works in the middle of a fight", S="a crowd",
+   uso="questions, doors, alibis, a sword put down", funde=_MENTE, ef="trance")
+sk("Memory Touch", "active, control", "reads, blurs or moves a memory by touch; 8 MP", F="blurs the last minute", E="sees one memory; blurs the last hour", D="takes out a face, a name, a night", C="returns what was forgotten", B="sews in one that never happened", S="rewrites who somebody was",
+   uso="leave no witness, heal an old fear, find where a thing was hidden", funde=_MENTE, ef="memory")
+sk("Mental Torment", "active, attack, control", "locks a mind inside its own worst place: {d}x a normal blow, all of it in the head; 8 MP", F="a headache with a voice", E="an old pain, as if it were new", D="minutes that last hours", C="begs", B="breaks a hardened man without touching him", S="years, in one breath",
+   uso="make a strong thing kneel, interrogate, wear out something too big to cut", funde=_MENTE, ef="agony")
+sk("Mind Spike", "active, attack", "a psychic pulse straight into the head: {d}x a normal blow that no armor stops; 7 MP", F="a nosebleed, a lost second", E="drops what it holds", D="everything within 3 m", C="deaf and blind for a breath", B="blood from eyes and ears; some never wake", A="bursts what is inside the skull", S="a brain turns to water",
+   uso="armored enemies, casters in the middle of a spell, things with one mind and many bodies", funde=_MENTE, ef="spike")
+sk("Domination", "active, control", "takes the reins of somebody's will; 15 MP", F="a finger, an eyelid, a small animal", E="one clumsy step; a dog, a crow", D="a weaker man, for a minute", C="a man as strong as himself, for an hour; he remembers", B="several at once; they do not remember", A="until he lets go", S="whoever he looks at",
+   uso="a sword that turns around, a gate opened from inside, a beast that carries him", funde=_MENTE, ef="charm")
+sk("Mind Break", "active, attack, control", "cracks a mind that is already held, tired or in pain; 15 MP", F="stammers for an hour", E="a courage or a habit gone", D="obeys because nothing is left to refuse with", C="cuts out one fear or one loyalty", B="empties it, or puts another in its place", S="takes a mind apart and builds it again as he likes",
+   uso="finish what torment or hypnosis began, undo what another mind did", funde=_MENTE, ef="shatter")
+sk("Mind Ward", "passive, defense", "walls around his own head: {p}% harder to read, frighten, charm or put to sleep", D="notices who tried", B="sends it back", S="covers whoever stands beside him", uso="sirens, hags, inquisitors, his own kind")
+sk("Mind Sovereign", "active, attack, control", "every art of the mind he has taken, in one will, and others he only imagines, at half strength until he has done them three times: he reads, shows, plants, soothes, hurts, commands and breaks; 6 MP a mind, 15 MP to hold or break one",
+   F="one mind and one art at a time, in sight, by small pushes", E="two arts at once; an equal obeys for a few breaths", D="three arts; a room; holds a will for an hour, or breaks one that is tired", C="through walls; orders that wait for days; a nightmare with doors in it", B="ten minds as if they were fingers; takes out a memory and sews in another", A="a town dreams what he wants; a broken mind is his to furnish",
+   S="takes a mind apart and builds another in its place: will, memory, senses, the shape of the self", uso="talk, spy, interrogate, end a fight before it starts, turn an army around", funde="every new mind skill he steals feeds it", ef="plant", faz="mente")

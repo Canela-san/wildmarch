@@ -237,7 +237,8 @@ export function escolher(m, galeria, hist, notas) {
         if (g.classe === 'poder') {
             const u = usos.get(g.poder); if (!u || repetida(g)) continue; const perto = `${narr[u.k - 1]?.texto || ''} ${narr[u.k].texto}`;
             if ((g.reReq && !g.reReq.test(perto)) || destoa(g, `${ondeEsta} ${tudo}`, hora) === 1) continue;
-            por(g, u.k, u.forca + (g.reReq ? 0.3 : 0), hist.grupos.has(g.grupo) ? 2.2 : 0.7);   // a primeira vez que ele usa aquilo vale mais que o monstro
+            const bate = g.reReq ? g.termos.filter(t => t.re.test(perto)).length : 0;   // entre duas da mesma família, a que tem mais a ver com o trecho
+            por(g, u.k, u.forca + (g.reReq ? 0.3 + Math.min(0.15, 0.04 * (bate - 1)) : 0), hist.grupos.has(g.grupo) ? 2.2 : 0.7);   // a primeira vez que ele usa aquilo vale mais que o monstro
             continue;
         }
         if (g.classe === 'momento') {

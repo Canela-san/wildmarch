@@ -10,6 +10,8 @@ export const FAMILIAS = {
     veneno: { nome: /poison|venom|toxi|disease|plague|tetanus|sting\b/i,
         sinal: re(`\\byour ${P}(?:venom|poison|toxin)\\b`, `\\byour ${P}(?:blade|dagger|knife|sword|stone|nails|teeth|bite|weapon)\\b${F}\\b(?:venom|poison)`, `\\b(?:the|your) (?:venom|poison|toxin) (?:takes|works|spreads|goes|sinks|does|is (?:already|doing|working)|reaches|finds|runs|climbs)\\b`),
         nao: /\b(?:burns?|climb\w*|spread\w*|crawl\w*|pump\w*) (?:in|into|up|through|toward) (?:your|the) (?:\w+ )?(?:arm|forearm|leg|blood|veins?|elbow|shoulder|hand)\b|\benters your\b/i },
+    mente: { nome: /\b(?:mind|thought|psych|psion|telepath|hypno|suggestion|phantasm|illusion|emotion|dominat|memory touch|truth sense|intent sense|sense twist|mental|lull\b)/i,
+        sinal: re(`\\byour (?:mind|will|thoughts?|attention)\\b${F}\\b(?:reach\\w*|push\\w*|press\\w*|slid\\w*|slip\\w*|spread\\w*|touch\\w*|close\\w*|sink\\w*|go(?:es)?|open\\w*|find\\w*|brush\\w*|wrap\\w*|into|through)`, `\\byou ${P}(?:reach|push|press|slide|slip|lean|look|listen|step|send|plant)\\b${F}\\b(?:mind|minds|thoughts?|head|skull|will)\\b`, `\\b(?:his|her|its|their) (?:eyes|face|mind|gaze|expression|will)\\b${F}\\b(?:blank|empt\\w*|glaz\\w*|slack\\w*|vacant|unfocus\\w*|go(?:es)? (?:flat|still|soft|quiet)|cracks?|breaks?|gives? way|obeys?)`, '\\bbehind (?:his|her|its|their|your) eyes\\b', '\\b(?:points? of light|the shape of (?:a|his|her|its) (?:mind|thought))\\b') },
     acido: { nome: /acid|corro/i, sinal: re('\\bacid\\b', `\\byour ${P}${MAO}\\b${F}\\b(?:hiss\\w*|smok\\w*|dissolv\\w*|corrod\\w*|sizzl\\w*|melt\\w*)`) },
     fogo: { nome: /fire|flam|burn|ember (?!skin)|cinder|blaz|inferno|lava|magma|molten|scorch/i,
         sinal: re(`\\byour ${P}(?:${MAO}|mouth|throat|breath|arms?)\\b${F}\\b(?:fire|flames?|embers?|burn\\w*|blaz\\w*|cinders?|coal)`, `\\b(?:fire|flames?|embers?|cinders?|a live coal)\\b${F}\\b(?:from|leaves?|around|out of|along|over|off) your ${P}(?:${MAO}|mouth|throat|arms?|lips)`, `\\byou breathe (?:out )?(?:\\w+ ){0,3}(?:fire|flames?)\\b`, `\\bwhat you breathe out is (?:fire|flame)`, `\\byou ${P}(?:throw|hurl|fling|spit|loose|send|cast)\\b${F}\\b(?:fire\\w*|flames?|cinders?|coal)`),
@@ -89,6 +91,7 @@ export function poderes(narr, m) {
 }
 // jeitos de pedir sem dizer o nome da skill
 const PEDE = {
+    mente: /\b(?:minds?|psychic\w*|mental\w*|thoughts?|telepath\w*|hypno\w*|illusions?|(?:read|control|break) (?:him|her|them))\b/i,
     teia: /\b(?:weav\w*|spin(?:ning)?|swing\w*|webs?|silk)\b/i, veneno: /\b(?:venom\w*|poison\w*|toxin\w*|antidote|brew\w*)\b/i,
     luz: /\b(?:my light|glow|light up|blind (?:it|him|her|them)|dazzle|flash)\b/i, sombra: /\b(?:sneak|hide|creep|slip past|stay (?:low|hidden|quiet)|unseen)\b/i, olhos: /\b(?:in the dark|look around|my eyes)\b/i,
     rastro: /\b(?:track|trail|footprints?|read the ground|sniff|smell)\b/i, parede: /\bclimb\b/i, forca: /\b(?:lift|smash|break (?:it|down)|carry)\b/i, sangue: /\bdrain|drink (?:its|his|her) blood\b/i, mortos: /\b(?:skeleton|corpse|the dead)\b/i,

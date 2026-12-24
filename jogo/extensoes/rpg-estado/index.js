@@ -13,6 +13,7 @@
 import * as M from './motor.js';
 import { fraseDoItem } from './linhas.js';
 import * as D from './diretor.js';
+import * as MT from './mente.js';
 import * as C from './combate.js';
 import * as W from './mundo.js';
 import { citado, genteDoMundo } from './nomes.js';
@@ -117,7 +118,7 @@ function aoReceber(id, tipo) {
     try {
         const x = lerEscolhas(id); const d = x?.dado; if (d) m.extra.rpgDado = { tipo: d.tipo, res: d.res, p: d.p }; else if (!emenda) delete m.extra.rpgDado;
         if (x?.luta && !antes.luta) antes.luta = x.luta; if (x?.comeco && !antes.regiao && !antes.lugar) { antes.regiao = x.comeco; if (x.preso && !antes.condicoes.includes('Captive')) antes.condicoes.push('Captive'); }
-        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco });
+        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco });
         D.atualizar(r.estado, r.corpo, pedido, tramas, semente(), N);
         D.marcar(r.estado, x); D.conheceu(r.estado, x, r.corpo, tramas);
     } catch (erro) { console.error('[rpg-estado]', erro); return; }   // na dúvida, deixa a resposta como veio
@@ -301,7 +302,7 @@ function htmlPainel(e) {
         ${feitas.length ? `<p><small>Done: ${feitas.map(q => esc(q.nome)).join(', ')}</small></p>` : ''}
         ${mapa(e)}
         <h5>Bag</h5><p>${e.itens.map(i => (M.ROUPA.test(i) ? `<span class="rh-roupa">${esc(i)}</span>` : escreve(esc(i), fraseDoItem(i)))).join(' ') || 'Empty'}<br>${esc(M.dinheiro(e.cobre))}</p>
-        <p><b>Titles:</b> ${esc(e.titulos.join(', ') || 'none')}${e.condicoes.length ? `<br><b>Conditions:</b> ${e.condicoes.map(c => `${esc(c)} <small>(${esc(passaQuando(e, c))})</small>`).join(', ')}` : ''}${e.dose ? `<br><b>In your blood:</b> ${esc(e.dose.s)} <small>(${e.dose.f} more)</small>` : ''}${e.luta ? `<br><b>Fighting:</b> ${esc(e.luta.id)} (Lv ${e.luta.lv})${e.luta.ef?.length ? ': ' + esc(e.luta.ef.map(x => `${x.t}${x.s === 'what is at hand' ? '' : ` (${x.s})`}`).join(', ')) : ''}` : ''}</p>
+        <p><b>Titles:</b> ${esc(e.titulos.join(', ') || 'none')}${e.condicoes.length ? `<br><b>Conditions:</b> ${e.condicoes.map(c => `${esc(c)} <small>(${esc(passaQuando(e, c))})</small>`).join(', ')}` : ''}${e.dose ? `<br><b>In your blood:</b> ${esc(e.dose.s)} <small>(${e.dose.f} more)</small>` : ''}${e.mentes?.length ? `<br><b>Minds you hold:</b> ${e.mentes.map(x => `${esc(x.n)}, ${esc(MT.ARTES[x.a]?.n || x.a)} (${x.r}${x.ate === undefined ? '' : `, until day ${x.ate}`}) <small>${esc(x.q)}</small>`).join('; ')}` : ''}${e.luta ? `<br><b>Fighting:</b> ${esc(e.luta.id)} (Lv ${e.luta.lv})${e.luta.ef?.length ? ': ' + esc(e.luta.ef.map(x => `${x.t}${x.s === 'what is at hand' ? '' : ` (${x.s})`}`).join(', ')) : ''}` : ''}</p>
         <div class="rh-botoes"><div class="menu_button" data-a="editar">Editar ficha</div><div class="menu_button" data-a="fechar">Fechar</div></div>`;
 }
 
