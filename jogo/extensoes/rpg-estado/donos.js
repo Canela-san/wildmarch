@@ -53,6 +53,8 @@ export function criarDonos(x) {
         const { t, quem } = marcar(linha); let m; if (!new RegExp(N).test(t)) return /\bdamage (?:dealt|done|inflicted)\b/i.test(t) ? { dele: false, nome: '', pessoa: false } : new RegExp(`(?:^|[.!:]\\s*)(?:${VERBO}) by\\b`, 'i').test(t) ? DELE : null;
         const R = (s) => t.match(new RegExp(s, 'i'));
         if (/@/.test(t) && R(`(?:^|[^§])\\b(?:take|suffer|lose|recover|regain)\\s+\\d+`)) return DELE;   // "You hit the beast but take 22 damage"
+        // "Dire Wolf escaped trap. HP -5.": preso, solto ou tropeçando, quem perde a vida é o bicho
+        if (!/[@&]/.test(t) && (m = R(`^\\W*(${O}) (?:is |was |gets? |got )?(?:trapped|netted|snared|ensnared|pinned|webbed|entangled|restrained|paraly[sz]ed|escap\\w+|break\\w* (?:free|loose|out)|broke (?:free|loose|out)|struggl\\w+|thrash\\w*|tears? (?:free|loose)|tore (?:free|loose)|stumbl\\w+|limp\\w*|triggers? (?:the |a )?trap|falls? into)\\b`))) return outro(quem, m[1]);
         if ((m = R(`(${N})(?:['’]s)?(?: (?!${N})[\\w'’-]+){0,3}? (?:${VERBO}|killed) by (?:the |an? )?${N}`))) return de(quem, m[1]);
         if (R(`(?:^|[.!:]\\s*)(?:${VERBO}) by (?:the |an? )?${O}`)) return DELE;
         if ((m = R(`(${N})[^.!:;|§@&]{0,24}?\\b(?:takes?|took|suffers?|suffered|loses?|lost|recovers?|recovered|regains?|regained|regenerates?|regenerated)\\b\\D{0,14}\\d`))) return de(quem, m[1]);

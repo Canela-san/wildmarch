@@ -1194,6 +1194,7 @@ export function processar(cru, anterior, op) {
                 danoHp += n;
             }
             m = l.match(/(?:-|−|–)\s*(\d+)\s*MP\b/i) || l.match(/\bMP\s*(?:-|−|–)\s*(\d+)/i) || l.match(/\b(\d+)\s*MP (?:spent|used|consumed)/i);
+            if (m && m0 && /^\W*MP\b[^(]*\((?:[^)]*\b)?(?:stamina|adrenaline|exert\w*|effort|movement|moving|running|hiding|fear|pain|stress|fatigue|struggl\w*)\b/i.test(topo)) return [];   // "MP -20. (Stamina used for movement)": correr não gasta magia
             if (m && m0 && /^\W*MP\s*:?\s*[-−–]\s*\d+\W*$/.test(topo) && !usouMagia()) return [];   // gastou MP sem usar nada
             // "MP -8. (Mind Sovereign - Awareness)" numa conversa em que ele não usou skill nenhuma, nem a narração mostra ele usando
             if (m && m0 && !op.mente && !op.eu && !op.oficio && !(op.dado?.ef || []).length && /^\W*MP\s*:?\s*[-−–]\s*\d+\W*\([^)]+\)\W*$/.test(topo)) {
@@ -1244,6 +1245,13 @@ export function processar(cru, anterior, op) {
         }
         const perde = topo.match(/^Items?\s*(?:lost|used|consumed|sold|broken|removed|given)\s*[:\-–]\s*(.+)$/i);
         if (perde && /\b(?:purse|money|coins?|wallet|pouch of (?:coins|gold|silver)|everything)\b/i.test(perde[1])) { e.cobre = 0; mexeuDinheiro = true; if (/\beverything\b/i.test(perde[1])) e.itens = e.itens.filter(i => ROUPA.test(i)); }
+        // "Item lost: loose board": o que nunca foi dele, ou o que os captores já tinham levado, não se perde de novo
+        if (perde && m0 && /^Items?\s*(?:lost|broken)\b/i.test(topo)) {
+            const nomes = lista(perde[1].replace(/\.$/, '')).map(i => chaveNome(contar(i).n)).filter(Boolean); const tem = (l) => (l || []).some(z => { const c = chaveNome(z); return nomes.some(n => c.includes(n) || n.includes(chaveNome(contar(z).n))); });
+            const grana1 = /\b(?:gold|silver|copper|coins?|purse|money|pouch|everything|all)\b/i.test(perde[1]);
+            if (nomes.length && (tem(e.tomado) || grana1 && e.cobre === 0 && e.tomado?.length) && !tem(e.itens)) return [];
+            if (nomes.length && !grana1 && !tem(e.itens) && /\b(?:boards?|planks?|locks?|doors?|bars?|ropes? (?:around|on)|chains?|cage|latch|straps?|gag|bindings?|wall|window)\b/i.test(perde[1])) return [];
+        }
         // "Item lost: iron dagger" de quem só tinha uma pedra: é a arma que ele tinha
         const ARMA = /\b(?:dagger|sword|longsword|knife|weapon|blade|axe|spear|bow|club|staff|mace)\b/i;
         if (perde && ARMA.test(perde[1]) && !e.itens.some(z => lista(perde[1]).some(i => chaveNome(z).includes(chaveNome(i.replace(/\.$/, '')))))) e.itens = e.itens.filter(z => !ARMA.test(z));
@@ -1263,6 +1271,7 @@ export function processar(cru, anterior, op) {
         if (hpDele && +hpDele[2] !== anterior.hpMax && +hpDele[2] !== e.hpMax && +hpDele[1] <= +hpDele[2]) { const max = C.vida(e.luta.lv, e.luta.porte); txt = txt.replace(hpDele[0], `HP ${+hpDele[1] ? Math.max(1, Math.round(hpDele[1] / hpDele[2] * max)) : 0}/${max}`); }
         if (cond && !doBicho && !condAlheia) { const c = limpo(cond[1].replace(/\s*[([].*$/, '')); const sai = topo.replace(/\(.*$/, '');
             if (m0 && /^(?:New )?Condition gained\s*:\s*[^.(]+\.?$/i.test(topo) && e.condicoes.includes(c) && saida.some(l => new RegExp(`Condition gained: ${esc(c)}\\b`, 'i').test(l))) return [];   // a mesma linha duas vezes   // "(... until healed)" é a explicação, e não a cura
+            if (m0 && /^\W*Conditions? updated\b/i.test(topo) && c && (anterior.condicoes || []).some(z => chaveNome(z) === chaveNome(c)) && !/\(/.test(topo)) return [];   // "Condition updated: Muted." sem nada de novo
             if (m0 && /removed|cured|healed/i.test(sai) && c === 'Captive' && trancado(prosa)) return [];   // cortaram a corda e trancaram a porta: continua preso
             if (/removed|cured|healed/i.test(sai) && c === 'Captive' && !SOLTO.test(`${prosa.replace(/["“][^"”]*["”]/g, ' ')}\n${op.msgUsuario || ''}`) && !(TENTOU_FUGIR.test(op.msgUsuario || '') && !PRESO.test(prosa.replace(/["“][^"”]*["”]/g, ' ').slice(-700)))) return [];   // continua preso: ninguém o soltou
             if (/removed|cured|healed|cleared|ended|lifted|expired|gone\s*:/i.test(sai)) e.condicoes = e.condicoes.filter(z => chaveNome(z) !== chaveNome(c)); else if (c && !e.condicoes.includes(c)) { e.condicoes.push(c); if (m0 && c === 'Captive' && tomarTudo(e)) txt = 'Condition gained: Captive. What you carried is gone.'; 
@@ -1427,7 +1436,7 @@ export function processar(cru, anterior, op) {
         const matou = /\b(?:you die|your heart stops|last breath leaves|lifeless|slits? your throat|your corpse)\b/i.test(fimCru);
         if (b?.leva !== false && (b?.leva || vivo) && !e.condicoes.includes('Captive') && (vivo || (op.dado?.leva ?? (C.sorteio(`${m0.semente}${cru.length}`) % 10 < 7)) && !matou)) {
             e.hp = Math.max(1, Math.round(e.hpMax * 0.1)); e.condicoes.push('Captive'); tomarTudo(e); e.luta = null;
-            saida.push(`${sys(`HP 0. ${jogador} falls and does not get up.`)}\n${sys('Condition gained: Captive. Everything you carried is gone.')}`);
+            saida.push(`${sys(`HP ${e.hp}/${e.hpMax}. ${jogador} goes down and is taken alive.`)}\n${sys('Condition gained: Captive. Everything you carried is gone.')}`);
         } else { e.hp = 0; e.morto = true; saida.push(`${sys('HP 0. Vital signs lost.')}\n${sys(`${jogador}, Lv ${e.lv}. Died on Day ${e.dia}${e.lugar ? `, ${e.lugar}` : ''}.`)}`); }
     }
 
@@ -1514,7 +1523,7 @@ export function processar(cru, anterior, op) {
     const corpoVelho = e.luta && !e.luta.r && (e.abatidos?.ids || []).includes(e.luta.id) && !C.OUTRO.test(prosa);   // o cadáver da resposta passada citado de novo
     if (corpoVelho) e.luta = null;
     // recém-chegada, e ninguém bateu nela: não morreu, por mais parada que esteja
-    if (m0 && e.luta && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(e.luta.gente && op.dado?.dano >= anterior.hp) && C.mortoNaProsa(prosa, e.luta, m0)) {
+    if (m0 && e.luta && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(op.dado?.tipo === 'luta' && op.dado.res === 'ruim') && !(e.luta.gente && op.dado?.dano >= anterior.hp) && C.mortoNaProsa(prosa, e.luta, m0)) {
         const x = Math.min(C.expAbate(e.luta.lv, e.lv, e.luta.porte), Math.round(precisa(e.lv) * (C.PORTE[e.luta.porte].exp >= 4 ? 2.5 : 1.05))); morreu.push(e.luta.id); m0.ultimo = { ...e.luta }; expTotal += x;
         logoDepois(sys(`${e.luta.id} killed. +${x} EXP.`), e.luta.id);
     }
@@ -1657,7 +1666,7 @@ export function processar(cru, anterior, op) {
         const a = e.lugar.split(',')[0].trim(); if (!c.lugar.toLowerCase().includes(a.toLowerCase()) && !C.BRAVO.has(C.terreno(e.lugar, e.terr))) c.lugar = `${a}, ${c.lugar.replace(/^(?:towards?|near|heading (?:to|for)|outside|inside)\s+/i, '').replace(/^The /, 'the ')}`;
     }
     // "Deepening shadows" é a luz, e não um lugar
-    if (c.lugar && e.lugar && /^(?:the )?(?:deep\w*|gather\w*|grow\w*|thick\w*|heavy|total|utter|near|cold|silent|quiet)?\s*(?:shadows?|darkness|dark|silence|gloom|twilight|dusk|dawn|night|fog|mist|rain|storm|nowhere|same(?: place| location)?|unchanged)$/i.test(c.lugar.trim())) c.lugar = e.lugar;
+    if (c.lugar && e.lugar && /^(?:the )?(?:deep\w*|gather\w*|grow\w*|thick\w*|heavy|total|utter|near|cold|silent|quiet)?\s*(?:shadows?|darkness|dark|silence|gloom|twilight|dusk|dawn|night|fog|mist|rain|storm|day(?: \d+)?|morning|afternoon|evening|nowhere|same(?: place| location)?|unchanged)$/i.test(c.lugar.trim())) c.lugar = e.lugar;
     // "The Ridge Trail" dentro da mata: a mata continua na frente do nome, senão o jogo esquece em que terra está
     if (c.lugar && !c.lugar.includes(',') && !op.viagem && op.M) {
         const a = e.lugar.split(/,/)[0].trim(); const mata = /^(?:the )?(?:Wildmarch|Greenveil|Webwood|Ashen Steppes|Shattered Reach|Hollow Barrow)$/i.test(a); const nome = c.lugar.toLowerCase().replace(/^the /, '');
@@ -1671,6 +1680,11 @@ export function processar(cru, anterior, op) {
     if (c.lugar && e.lugar) {   // "North of the slaver camp, the Wildmarch", "The Wildmarch, north...": a cidade ou a mata vem primeiro e sem artigo
         const a = e.lugar.split(',')[0].trim(); const sem = (t) => t.replace(/^the /i, '').trim().toLowerCase(); const ps = c.lugar.split(/\s*,\s*/);
         if (a.length > 3 && ps[0] !== a) { const i = ps.findIndex(p => sem(p) === sem(a)); if (i >= 0) c.lugar = [a, ...ps.filter((_, k) => k !== i)].join(', '); }
+    }
+    if (c.lugar && op.M) {   // "Greyweather, docks alleyway": nome de cidade deformado que não está no texto
+        const n = c.lugar.split(/[ ,]/)[0]; const cidades = op.M.regioes.flatMap(r => (r.povoados || []).flatMap(p => p.nomes)).filter(x => /^[A-Z][a-z]{6,}$/.test(x));
+        if (n.length > 6 && !cidades.includes(n) && !prosa.includes(n) && !op.M.entradas.some(x => x.k.some(k => k.includes(n)))) { const c1 = cidades.find(x => x.slice(0, 5) === n.slice(0, 5) && (e.lugar.includes(x) || distancia(x.toLowerCase(), n.toLowerCase()) <= 2)); if (c1) c.lugar = c1 + c.lugar.slice(n.length); }
+        const c2 = cidades.find(x => c.lugar.startsWith(`${x} `) && /^[a-z]/.test(c.lugar.slice(x.length + 1))); if (c2) c.lugar = `${c2}, ${c.lugar.slice(c2.length + 1)}`;
     }
     if (c.lugar && e.lugar) {   // "Wildlife"  no lugar de "Wildmarch": nome parecido que não aparece no texto é erro de escrita
         const [n, a] = [c.lugar, e.lugar].map(x => x.split(',')[0].trim());
@@ -1743,6 +1757,7 @@ export function processar(cru, anterior, op) {
     if (m0) consequencias(); guardarDoJogador(); e.hp = Math.max(0, e.hp);
     if (morreu.length) e.abatidos = { ids: [...new Set(morreu)], n: 2 }; else if (e.abatidos && --e.abatidos.n <= 0) delete e.abatidos;
     if (e.provisorio > 0) e.provisorio--;
+    { const l = e.luta || anterior.luta; if (l?.id && l.lv) e.nv = Object.fromEntries(Object.entries({ ...(e.nv || {}), [l.id]: { lv: l.lv, d: e.dia } }).filter(([, x]) => e.dia - x.d <= 2).slice(-6)); }
     if (m0) C.atualizarLuta(e, blocos.flatMap(b => b.linhas).join('\n'), m0, morreu);
     if (e.luta && op.dado?.ef) e.luta.ef = op.dado.ef;
 
@@ -1771,6 +1786,10 @@ export function processar(cru, anterior, op) {
         const ls = saida[i].split('\n');
         for (let j = ls.length - 1; j >= 0; j--) if (ls[j].includes('@EXP@')) { ls[j] = ls[j].replace(/\s*(\(?)\s*@EXP@\s*\.?\s*\)?/g, (_, abre) => (!fica ? '' : abre ? ` (EXP ${e.exp}/${precisa(e.lv)})` : ' @EXP@')); if (!/[A-Za-z]{3}/.test(ls[j].replace(/\[System\]/i, '')) && !fica) ls.splice(j, 1); fica = false; }
         saida[i] = ls.join('\n');
+    }
+    // resposta que acabou no meio de uma frase ("The slaver's"): o pedaço sai, e fica a última frase inteira
+    const iU = saida.findLastIndex(x => x.trim() && !/^\*\*|^@|^- /.test(x)); if (iU > 1 && m0) {
+        const u = saida[iU].trimEnd(); if (!/[.!?…"”'’)*:;—\]-]$/.test(u) || /\b\w+['’]s$/.test(u)) { const f = u.match(/^[\s\S]*[.!?…]["”'’)*]*(?=\s)/)?.[0] || ''; if (f.split(/\s+/).length >= 4) saida[iU] = f; else saida.splice(iU, 1); }
     }
     let texto = saida.map(t => t.replace(/ @EXP@/g, ` EXP ${e.exp}/${precisa(e.lv)}.`)).map(s => s.replace(/[ \t]+$/gm, '')).filter(s => s.trim()).join('\n\n');
     // linhas [System] seguidas ficam juntas na mesma janela

@@ -87,7 +87,7 @@ export function achar(texto, B) {
     }
     return [...n].sort((a, b) => b[1] - a[1]).map(([b, vezes]) => ({ b, vezes }));
 }
-export function nivelDe(b, e, semente) { return b.lv[0] + sorteio(`${semente}${b.nome}${e.dia}${e.lugar}`) % (b.lv[1] - b.lv[0] + 1); }
+export function nivelDe(b, e, semente) { const v = e.nv?.[b.nome]; if (v && e.dia - v.d <= 2 && v.lv >= b.lv[0] && v.lv <= b.lv[1]) return v.lv;   /* o mesmo bando não muda de nível porque a cena andou uma rua */ return b.lv[0] + sorteio(`${semente}${b.nome}${e.dia}${e.lugar}`) % (b.lv[1] - b.lv[0] + 1); }
 /** O nível que as últimas respostas anunciaram, da mais nova para a mais velha. A luta pode ter saído da ficha: sem isto, a aranha "Lv 4" era sorteada de novo e pagava como Lv 7. */
 export function nivelVisto(b, textos) { for (const t of [...textos].reverse()) { const n = nivelDito(b, t); if (n !== null) return n; } return null; }
 /** Nível que a história já disse deste bicho ("the spider... Lv 4"): vale mais que o sorteio. */
@@ -283,6 +283,8 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         if (alvo) luta = novaLuta(alvo.b, nivelDito(alvo.b, `${ultima}\n${pedido}`) ?? op.visto?.(alvo.b) ?? nivelDe(alvo.b, e, semente));
         else if (!pulou && !procura) luta = genteHostil(pedido, cena, e, B, semente);
     }
+    // amarrado, falar com o guarda ou esperar que ele durma não é luta: só apanha quem ataca
+    const preso = (e.condicoes || []).includes('Captive'); if (preso && luta && !falaDeMatar && !comMente) luta = null;
     const tipo = comMente && luta ? 'luta' : tipoDeAcao(pedido, !!luta);
     const trivial = luta && (luta.lv <= e.lv - 5 || (luta.porte === 'enxame' && luta.lv <= e.lv + 1));
     if (luta) {
@@ -299,6 +301,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         const eu = EF.contaEmMim(op.eu || e.dose, e.hpMax); aj.chance += eu.chance; aj.golpe += eu.golpe;   // a dose que está no sangue dele
         const dura = luta ? Math.max(0, PORTE[luta.porte].dura - aj.dura - eu.dura) : 0;
         const d = rolar(e, tabela, luta, tipo, pedido, rnd, aj); escolhas.dado = d;
+        if (preso && luta && d.dano) { d.dano = Math.max(0, Math.min(d.dano, e.hp - 1, Math.round(e.hpMax * 0.2))); d.preso = true; }   // surra em mercadoria não mata
         if (luta) {
             const so = tipo === 'luta' && skillSozinha(e, luta, pedido, ultima, tabela, B, semente); if (so) escolhas.sozinha = so.k.nome;
             const ap = EF.aplicar(luta.ef, d.res === 'ruim' ? [] : EF.usadas(e, so ? so.k.nome : pedido, tabela).filter(x => !(op.eu && x.t === op.eu.t && (x.s === op.eu.s || x.s === 'what is at hand'))), bicho, rk);
@@ -318,11 +321,12 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
             d.ferida = carta('ferida', N.feridas.filter(f => !e.condicoes.includes(f)));
             t += ` That blow leaves a real wound: ${d.ferida}. Show how it happens and what he can no longer do; the engine announces the condition.`;
         }
+        if (preso && luta && d.res === 'ruim') t += " {{user}} is already bound: he is beaten for it and pays in what he is allowed (food, light, a hand kept tied). Then time passes: before this reply ends hours have gone by and they have moved him on to the next place of his captivity (the cart on the road, a pen, a hold, a cellar), where he sees one thing he can use.";
         linhas.push(t);
         const vive = luta && tipo === 'luta' && !(luta.r >= dura && d.res !== 'ruim');
         if (vive) escolhas.vive = luta.id;   // o gerador fica sem as palavras de abate (diretor.proibidas)
         // o modelo obedece mais ao que lê por último: o resultado vai de novo, curto, no fim de tudo
-        escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? d.leva ? ' and go down, and they take you alive: the reply ends with you bound and in their hands' : ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. End the reply in the middle of the fight, in this same place, on its next move.` : ''}]`;
+        escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? d.leva ? ' and go down, and they take you alive: the reply ends with you bound and in their hands' : ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. ${preso ? 'End the reply hours later, still a prisoner, in a new place.' : 'End the reply in the middle of the fight, in this same place, on its next move.'}` : ''}]`;
         if (luta && tipo === 'luta') linhas.push(`The way to write this fight, different from the last ones: ${carta('angulo', N.angulos)}.`);
     } else if (trivial && tipo === 'luta') {
         if (luta.porte === 'enxame') linhas.push('They come many at a time and one blow or stomp can kill several. Count them on one line: **[System] NAME killed (xN).**');
@@ -368,12 +372,12 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
 // ------------------------------------------------------------------ conferência da resposta (chamada pelo motor.js)
 
 /** Este parágrafo mata o inimigo? Usado pelo servidor (plugins/rpg-fila) quando o dado disse que ele continua vivo. */
-export function parMata(p, nome) {
+export function parMata(p, nome, bicho) {   // bicho: não é gente, e "he does not move" fala de outra pessoa
     const s = String(p).replace(/[*_]/g, '');
     if (/^\s*\[?System\]?/i.test(s)) return /\b(?:killed|slain|defeated|dies|dead|vanquished|destroyed|stolen|acquired|level up|gains? (?:a )?level)\b|\+\s*[\d,]+\s*E?XP/i.test(s) && !/vital signs|\bquest\b/i.test(s);
-    const n = esc(String(nome).toLowerCase().split(' ').at(-1)); const quem = `(?:the |its |this |that )?(?:\\w+ )?(?:${n}|creature|beast|monster|thing|brute|it${new RegExp(`\\b(?:${n}|creature|beast|brute)\\b`, 'i').test(s) ? '|he|she' : ''}|body|carcass)`;   // ele/ela só quando o parágrafo fala do inimigo
+    const n = esc(String(nome).toLowerCase().split(' ').at(-1)); const quem = `(?:the |its |this |that )?(?:\\w+ )?(?:${n}|creature|beast|monster|thing|brute|it${new RegExp(`\\b(?:${n}|creature|beast|brute)\\b`, 'i').test(s) && !bicho ? '|he|she' : ''}|body|carcass)`;   // ele/ela só quando o parágrafo fala do inimigo
     const re = new RegExp([`${quem} (?:\\w+ )?(?:topples|crumples|collapses|dies|drops dead|falls dead|goes (?:still|limp|slack)|stops (?:moving|breathing|twitching)|falls (?:still|silent)|hits the ground and)`,
-        `${quem} (?:does not|doesn't|never|will not|won't) (?:get (?:back )?up|rise|move|stir|breathe)(?: again)?`, `${quem} (?:is|lies) (?:\\w+ )?(?:dead|still(?=\\s*(?:[.,;!]|now|$))|motionless|lifeless|finished)`, `${quem} (?:crashes|falls|pitches|goes) (?:down )?(?:face-first|face first|forward) (?:in|on)to`,
+        `${quem} (?:does not|doesn't|never|will not|won't) (?:get (?:back )?up|rise|move|stir|breathe)(?: again)?(?! (?:toward|towards|to|away|from|closer|forward|back|at|against|for|past|aside|out|like|when|until)\\b)`, `${quem} (?:is|lies) (?:\\w+ )?(?:dead|still(?=\\s*(?:[.,;!]|now|$))|motionless|lifeless|finished)`, `${quem} (?:crashes|falls|pitches|goes) (?:down )?(?:face-first|face first|forward) (?:in|on)to`,
         `(?:dead|fallen|lifeless|slain) (?:${n}|creature|beast)`, `(?:${n}|creature|beast)(?:'s)? (?:corpse|carcass|dead body)`, `(?:${n}|creature|beast)'s remains`, `(?:then|and|finally) (?:goes|falls|lies|is) (?:still|limp|slack|silent)(?=\\s*(?:[.,;!]|$))`, `(?:last|final|dying) breath`, `life (?:leaves|drains|fades|goes out)`, `(?:check|checks|search|searches|over|beside) the (?:body|corpse|carcass)`, `(?:kill|finish)(?:s|ed)? (?:it|him|her|the ${n})\\b`].map(x => `\\b${x}`).join('|'), 'gi');
     for (const m of s.matchAll(re)) {
         const antes = s.slice(Math.max(0, m.index - 28), m.index);
@@ -424,7 +428,7 @@ export function lutou(prosa, msg) {
 /** "Mira puts a boot on its neck. The ogre doesn't move": morreu na narração, mesmo sem a linha do Sistema. */
 const MORREU_GENTE = /\b(?:m[ae]n|wom[ae]n|leader|attacker|brute|slaver|bandit|thug|guard|cultist|pirate|he|she)\b[^.!?]{0,60}\b(?:dies|is dead|(?:falls|drops|lies|slumps) dead|stops breathing|(?:does not|doesn't|will not|won't|never) (?:get up|rise|move|breathe) again)\b|\b(?:last|dying|final) breath\b|\b(?:life|light) (?:leaves|drains from|goes out of|fades from) (?:his|her) (?:eyes|face)\b/i;
 export function mortoNaProsa(prosa, luta, m) {
-    const fim = luta.id.toLowerCase().replace(/^the /, '').split(' ').at(-1); const nome = luta.gente ? `(?:${fim}|man|woman|leader|attacker|brute|guard)` : esc(fim); const mata1 = (p) => (luta.gente ? MORREU_GENTE.test(p) && !/\b(?:almost|nearly|not|as if|like) (?:\w+ ){0,2}(?:dead|dies)\b/i.test(p) : parMata(p, luta.id)); /* cair ou desmaiar não é morrer */ const n = `(?:the |its |this )?(?:\\w+ )?${nome}`;
+    const fim = luta.id.toLowerCase().replace(/^the /, '').split(' ').at(-1); const nome = luta.gente ? `(?:${fim}|man|woman|leader|attacker|brute|guard)` : esc(fim); const mata1 = (p) => (luta.gente ? MORREU_GENTE.test(p) && !/\b(?:almost|nearly|not|as if|like) (?:\w+ ){0,2}(?:dead|dies)\b/i.test(p) : parMata(p, luta.id, !!m?.B?.porNome.get(luta.id) && m.B.porNome.get(luta.id).corpo !== 'humano')); /* cair ou desmaiar não é morrer */ const n = `(?:the |its |this )?(?:\\w+ )?${nome}`;
     const pega = m?.B?.porNome.get(luta.id)?.corpo; const ele = pega && pega !== 'humano' ? 'it' : 'it|he|she';
     const VIVO = new RegExp(`\\b(?:(?:${n}|(?:the|its|this|that) (?:\\w+ )?(?:creature|beast|monster|thing|brute)) (?:\\w+ )?(?:rises|gets (?:back )?up|moves again|stirs|lunges|roars|charges|opens (?:its|his|her) eyes|twitches|turns|snaps|leaps|circles|snarls|growls|attacks|swings|crawls|keeps (?:coming|moving)|is (?:back|still) (?:up|alive|breathing|moving))|(?:${ele}) (?:rises|gets up|moves again|stirs|lunges|roars|charges|opens (?:its|his|her) eyes|is (?:back|still) (?:up|alive|breathing)))\\b`, 'i');
     const pars = prosa.replace(/["“][^"”\n]*["”]/g, '“…”').split(/\n+/); const mata = pars.findLastIndex(p => !/^\W*\[?System/i.test(p) && mata1(p));
@@ -453,6 +457,11 @@ export function corrigirDetectado(e, linhas, m) {
             const certo = alvo?.skills[nome] || velho?.s?.[nome] || RANKS[Math.min(teto, idx(r === 'SS' ? 'S+' : r))]; achadas[nome] = certo; return `${nome} (${certo})`;
         }));
     if (velho && !Object.keys(achadas).length) Object.assign(achadas, velho.s);
+    // "Dire Wolf | Skills: Strong Jaw (D), Pack Hunter (E)": ele está na lista, e as skills dele são as da lista (Keen Nose, Pack Tactics)
+    const minhas = Object.entries(alvo?.skills || {}); if (minhas.length && Object.keys(achadas).length && !Object.keys(achadas).some(n => alvo.skills[n])) {
+        const k = novas.findIndex(l => Object.keys(achadas).some(n => l.includes(`${n} (`))); const certas = minhas.map(([n, r]) => `${n} (${r})`).join(', '); const nomes = Object.keys(achadas).map(esc).join('|');
+        if (k >= 0) { novas[k] = novas[k].replace(new RegExp(`(?:${nomes}) \\([^)]*\\)(?:\\s*(?:,|and|&)\\s*(?:${nomes}) \\([^)]*\\))*`), certas); for (const n of Object.keys(achadas)) delete achadas[n]; Object.assign(achadas, alvo.skills); }
+    }
     if (alvo && !dito) novas[0] = novas[0].replace(/^(\W*(?:\[System\]\W*)?[^:\n]*:\s*)([^|(.,*\n]+?)(?=\s*(?:[|(.,*]|$))/, (_, x, n) => `${x}${n} (Lv ${luta.lv})`);   // sem nível na janela: o jogador precisa saber com quem lida
     if (Object.keys(achadas).length) luta.skills = achadas;   // o que a janela mostrou é o que ele pode levar
     const humano = !alvo && /\b(human|elf|dwarf|man|woman|merchant|villager|hunter|child|adventurer)\b/i.test(linhas[0]);
