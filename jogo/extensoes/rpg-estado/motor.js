@@ -436,13 +436,37 @@ const LIVROU = /\b(?:you(?:r body)? (?!watch|see|hear|tell|let|make|order|beg)(?
 const PRESO = /\b(?:drag|haul|pull|shove|throw|carr(?:y|ie)|pin|hold|tie|bind|chain|lock|catch|grab|seize|march|push)(?:s|es)? you\b|\byou(?:'re| are) (?:\w+ )?(?:dragged|hauled|pinned|tied|bound|chained|caught|held|surrounded|trapped|locked|a prisoner|recaptured)\b|\byour (?:wrists|hands|ankles|arms) (?:are|is) (?:\w+ )?(?:tied|bound|chained|cuffed)\b|\b(?:in|into|inside|behind|against|back to|back in) (?:the|your|a) (?:cell|cage|bars|chains|shackles|pit|hold|pens?|kennel)\b|\b(?:shackles|chains|manacles|ropes?|bonds|collar|bars|door|gate) (?:holds?|bites?|closes?|tightens?|snaps? shut|clicks?|slams?)\b/i;   // coleira no pescoço de quem fugiu não prende
 const SOLTO = /\b(?:you (?:are|'re) (?:free|loose|released)|(?:unlock|unchain|unshackle|untie|free|release)(?:s|d|es)? you|(?:chains?|shackles?|ropes?|collar|bonds|manacles?) (?:fall|falls|drop|drops|snap|snaps|give|gives|come|comes|part|parts) ?(?:away|loose|off|open|way|free|to|apart)?|(?:unlocks?|cuts?|breaks?|removes?|slips?|strikes?) (?:off )?(?:your|the) (?:chains?|shackles?|ropes?|collar|bonds|manacles?|bindings)|you (?:escape|slip (?:through|out|past|away)|run for|break free|get away|crawl out|climb out)|lets? you go|set free|escaped?)\b/i;
 const SAIU = /\b(?:leaves?|left|gone|walks? (?:away|off)|rides? (?:away|off)|disappears?|vanish\w*|parts? ways|stays? behind|heads? (?:home|back|off)|says? goodbye|dies?|dead|killed|slips? away|turns? back(?! (?:to|toward|around|and))|without)\b/i;
+// "his left hand", "the smile disappears": ninguém foi embora
+const NAO_SAIU = /\b(?:left|other) (?:hand|arm|side|eye|shoulder|leg|foot|knee|wrist|cheek|ear|boot|fist|temple|palm|hip)s?\b|\b(?:moment|smile|grin|smirk|look|expression|warmth|humou?r|\w+ness|\w+ity|anger|color|colour)\b[^.!?;]{0,30}\b(?:vanish\w*|disappears?|gone|dies|left)\b|\bnothing left\b|\bis left of\b/gi;
+const saiu = (f) => SAIU.test(f.replace(NAO_SAIU, ' '));
 /** O modelo escreveu "With: nobody", mas quem estava com ele ainda age ou fala no fim do texto: continua junto. */
 const DE_LONGE = /\b(?:sounds? like|voices? (?:calls?|carr(?:y|ies)|echo(?:es)?|drifts?|comes?)|in the distance|distant|far (?:off|away|behind|above|below)|you (?:think|thought) of|remember\w*|memory of|left behind)\b/i;
 export function aindaJunto(antes, agora, prosa) {
     const fim = prosa.slice(-Math.max(900, Math.round(prosa.length * 0.3))); const fr = fim.split(/(?<=[.!?…]["”]?)\s+/);
     // "A voice calls from downstream. It sounds like Tamarisk": ouvir ou lembrar de alguém não é estar com ele
-    const ficou = antes.filter(n => { if (agora.some(x => mesmaPessoa(x, n))) return false; if (primeiro(n).length < 3) return false; const suas = fr.filter(f => citado(n, f.replace(/["“][^"”]*["”]/g, ' ')) && !DE_LONGE.test(f)); return suas.length > 0 && !suas.some(f => SAIU.test(f)); });
+    const ficou = antes.filter(n => { if (agora.some(x => mesmaPessoa(x, n))) return false; if (primeiro(n).length < 3) return false; const suas = fr.filter(f => citado(n, f.replace(/["“][^"”]*["”]/g, ' ')) && !DE_LONGE.test(f)); return suas.length > 0 && !suas.some(f => saiu(f)); });
     return [...agora, ...ficou];
+}
+// quem fala ou se mexe como gente; "Rain drums" e "Smoke rises" não contam
+const FALA = 'says?|asks?|replies|answers?|mutters?|whispers?|calls?|shouts?|grunts?|snorts?|sighs?|laughs?|interrupts?|adds?|growls?|snaps?|murmurs?|chuckles?';
+const GESTO = `${FALA}|turns?|looks?|hands?|smiles?|nods?|leans?|shakes?|watches|takes?|pulls?|holds?|steps?|walks?|sits?|stands?|grins?|reaches|points?|shrugs?|wipes?|pours?|taps?|opens?|closes?|offers?|glances?|glares?|winks?|swallows?|drains?|frowns?|raises?|lifts?|stares?|slams?|pushes|tosses`;
+const NAO_E_NOME = /^(?:The|She|Her|His|You|Your|They|Their|It|Its|He|Him|This|That|These|Those|One|Two|Three|Nobody|Somebody|Someone|Something|Nothing|Everyone|Everybody|Everything|Another|Both|Neither|Each|Some|Few|Many|Most|All|None|Then|When|Now|There|Here|And|But|For|Not|What|Who|Father|Mother|Sister|Brother|Captain|Lord|Lady|Old|Master|Madam|Sergeant|Reeve|Baron|King|Queen|Prince|Princess|System|Day|Scene|Outside|Inside|Behind|Rain|Wind|Silence|Smoke|Light|Laughter|Thunder|Steam|Dust|Night|Death)$/;
+const FOI_PELA_PORTA = /\b(?:walks?|moves?|goes|heads?|strides?|stalks?|storms?|hurries|slips?|steps?|makes? (?:his|her|their) way)\b[^.!?]{0,30}\b(?:(?:to|toward|towards|for|through|out|up)\b[^.!?]{0,15}\b(?:door|stairs|exit)\b|out (?:into|of)\b|upstairs\b)|\bfollowing (?:him|her|them) out\b|\bdoor\b[^.!?]{0,60}\b(?:shuts?|closes|slams)\b[^.!?]{0,20}\b(?:behind|after) (?:him|her|them)\b/i;
+/** Com a linha "With: nobody", quem de fato conversou ou agiu e ainda está ali no fim: até três, dos mais presentes. Vale também para quem o modelo acabou de inventar. */
+export function quemFicou(prosa, conhecidos, e, jogador) {
+    const nar = prosa.replace(/["“][^"”]*["”]/g, ' "" '); const fr = nar.split(/(?<=[.!?…])\s+/); const ditos = new Map();
+    for (const m of nar.matchAll(/\b([A-Z][a-z]{2,})\b/g)) if (!NAO_E_NOME.test(m[1])) ditos.set(m[1], (ditos.get(m[1]) || 0) + 1);
+    const lugar = `${e.lugar || ''}`.split(/[^A-Za-z]+/); const achados = [];
+    for (const [p, n] of ditos) {
+        if (n < 2 || lugar.includes(p) || mesmaPessoa(p, jogador)) continue;
+        const inteiro = (conhecidos || []).filter(x => x.split(' ')[0] === p).sort((a, b) => b.length - a.length)[0]; const agiu = (v) => (nar.match(new RegExp(`\\b${p}\\b(?: [A-Z][a-z]+)?(?:, [^,.]{2,30},|,)? (?:[a-z]+ly )?(?:${v})\\b|(?:""|,) (?:${FALA}) ${p}\\b`, 'g')) || []).length;
+        if (inteiro ? agiu(GESTO) < 1 || n < 3 : agiu(GESTO) < 2) continue;   // nome que ninguém conhece precisa de mais prova
+        const ult = fr.findLastIndex(f => new RegExp(`\\b${p}\\b`).test(f)); const resto = []; for (let k = ult; k < fr.length && k < ult + 4; k++) { if (k > ult && [...ditos.keys()].some(o => o !== p && fr[k].includes(o))) break; resto.push(fr[k]); }
+        if (fr.slice(0, ult + 1).join(' ').length < nar.length * 0.4) continue;   // apareceu só no começo
+        if (fr.some((f, k) => k >= ult - 3 && new RegExp(`\\b${p}\\b`).test(f) && saiu(f)) || resto.some(f => saiu(f) || FOI_PELA_PORTA.test(f))) continue;
+        achados.push({ n: inteiro || p, v: n });
+    }
+    return achados.sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.n);
 }
 const QUANTOS = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, 'a couple of': 2, 'a few': 3, several: 4 };
 /** Teclado de celular escreve I’m e “aspas” curvas; as regras leem as retas. */
@@ -461,7 +485,7 @@ function lerCena(conteudo, e, textoTodo, jogador, pulo = 0, dormiu = false) {
         else if ((m = campo.match(/^With\s*:?\s*(.*)$/i))) { r.com = lerCom(m[1]).filter(n => !mesmaPessoa(n, jogador)); r.vagos = limpo(m[1]).split(/\s*(?:,|;|&| and )\s*/).map(n => n.replace(/\(.*?\)/g, '').trim()).filter(n => /^(?:an?|the|two|three|four|\d+)\s|^[a-z]/i.test(n) && !/^[A-Z][a-z]+(?: [A-Z]|$)/.test(n) && !/^(?:nobody|no one|none|alone|unknown|you|n\/a|everyone|others?)\b/i.test(n) && n.length < 41).map(n => n.toLowerCase()); }
         else if ((m = campo.match(/^HP\s*:?\s*(\d+)(?:\s*\/\s*(\d+))?/i))) { r.hp = +m[1]; if (m[2]) r.hpDe = +m[2]; }
         else if ((m = campo.match(/^MP\s*:?\s*(\d+)(?:\s*\/\s*(\d+))?/i))) { r.mp = +m[1]; if (m[2]) r.mpDe = +m[2]; }
-        else if (!r.lugar && campo && campo.length <= 90 && !/^(time|weather)\b/i.test(campo)) r.lugar = campo;
+        else if (!r.lugar && campo && campo.length <= 90 && !/^(time|weather)\b/i.test(campo)) r.lugar = campo.replace(/^([A-Z][\w' -]{2,30}?)\s*\/\s*(?=[A-Za-z])/, '$1, ');   // "Greywater/the Last Lantern"
         else if (!r.hora && lerHora(campo)) r.hora = lerHora(campo);
     }
     // o relógio só anda para a frente; saltos grandes precisam estar escritos na narração
@@ -747,6 +771,8 @@ export function processar(cru, anterior, op) {
         const p = String(id || '').match(/^(.*[ -])([A-Z][a-z]{4,})$/); if (!p) continue;
         cru = cru.replace(new RegExp(`${p[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${p[2].slice(0, 4)}[a-z]*`, 'g'), t => (new RegExp(`^${p[2]}(?:e?s)?$`).test(t.slice(p[1].length)) ? t : id));
     }
+    // recado do modelo sobre as contas, "(OOC: Note on HP - Orrin's drink...)": não é história, e o nome dentro dele não põe ninguém na cena
+    if (!(op.B && C.soPergunta(op.msgUsuario))) { const limpo = cru.replace(/(?:^|\n)[ \t*_]*\(\s*(?:OOC|Note|N\.B\.)\b[^()]*(?:\([^()]*\)[^()]*)*\)[ \t*_]*(?=\n|$)/gi, '\n'); if (limpo.trim().length > 200) cru = limpo; }
     distribuir(e, op.msgUsuario);
     let trocas = {};   // nome de gente do mundo que o modelo não tinha como conhecer: coincidência
     if (op.sabe && op.gente && op.N?.nomes) { const g = op.M?.porId?.[e.regiao]?.gente; const h = semHomonimos(cru, { gente: op.gente, sabe: op.sabe, trocas: op.trocas, usado: op.jaDito, f: g?.f?.length ? g.f : op.N.nomes.f, m: g?.m?.length ? g.m : op.N.nomes.m, sorte: (x) => C.sorteio(`${op.semente || ''}${x}`) }); cru = h.texto; trocas = h.trocas; }
@@ -1587,16 +1613,7 @@ export function processar(cru, anterior, op) {
         if (quase && /^(?:The )?[A-Z]/.test(novo) && /^(?:The )?[A-Z]/.test(velho) && !/\b(?:north|south|east|west|upper|lower|old|new|first|second|third|inner|outer|floor|level|street|road|gate|quarter|district)\b/i.test(`${novo} ${velho}`) && !prosa.toLowerCase().includes(n.join(' '))) c.lugar = e.lugar;
     }
     // "With: nobody", e a Juniper conversou com ele a cena inteira
-    if (c.com && !c.com.length && op.N?.conhecidos) {
-        const nar = prosa.replace(/["“][^"”]*["”]/g, ' '); const fimNar = nar.slice(-900); const vi = [];
-        for (const n of [...op.N.conhecidos].sort((a, b) => b.length - a.length)) {
-            const p = n.split(' ')[0]; if (!/^[A-Z][a-z]{2,}$/.test(p) || /^(?:Father|Mother|Sister|Brother|Captain|Lord|Lady|Old|The|Master|Madam|Sergeant|Reeve|Baron|King|Queen|Prince|Princess)$/.test(p) || vi.some(x => x.startsWith(p)) || n === e.lugar.split(',')[0]) continue;
-            const re = new RegExp(`\\b${p}\\b(?!['’]s\\b)`, 'g'); const fs = fimNar.split(/(?<=[.!?…])\s+/).filter(f => new RegExp(`\\b${p}\\b`).test(f));
-            if ((nar.match(re) || []).length >= 3 && fs.length && !fs.some(f => SAIU.test(f)) && new RegExp(`\\b${p}\\b(?:'s \\w+)? (?:\\w+ )?(?:says?|asks?|sighs?|laughs?|turns?|looks?|hands?|smiles?|nods?|leans?|shakes?|watches|takes?|pulls?|holds?|steps?|walks?|sits?|stands?|grins?|reaches|points?|shrugs?|wipes?|pours?|replies|whispers?|mutters?)\\b`).test(nar)) vi.push(op.N.conhecidos.find(x => x === p) ? n : n);
-            if (vi.length >= 2) break;
-        }
-        if (vi.length) c.com = vi;
-    }
+    if (c.com && !c.com.length) c.com = quemFicou(prosa, op.N?.conhecidos, e, jogador);
     if (c.com && m0) c.com = c.com.filter(n => { const x = C.achar(n, m0.B)[0]?.b; return !x || x.corpo === 'humano' || e.com.includes(n) || n.toLowerCase().replace(/^the /, '') !== x.nome.toLowerCase().replace(/^the /, '') && !x.chaves.some(k => k.toLowerCase() === n.toLowerCase()); });   // bicho não é companhia
     const ocultos = (e.semNome || []).filter(n => e.com.includes(n));   // "With: the archer": é a pessoa que ainda não disse o nome
     const vagos = c.vagos || [];
