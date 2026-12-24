@@ -1243,7 +1243,37 @@ PERS = {
        ("hood up, rain, wet face, looking back over her shoulder, forest, upper body", ["rain", "storm", "soaked"]),
        ("drinking ale at a tavern table, relaxed, small smile, warm light, upper body", ["ale", "tavern", "inn", "mug", "drinks"]),
        ("laughing, flour on her cheek and hands, kneading bread dough, small kitchen, morning, upper body", ["bread", "flour", "bakes", "dough"], "white shirt, rolled up sleeves, brown apron"),
-       ("angry, pointing, arguing, clenched fist, forest, upper body", ["argues", "snaps", "glares", "shouts"])]),
+       ("angry, pointing, arguing, clenched fist, forest, upper body", ["argues", "snaps", "glares", "shouts"]),
+       # em viagem, em perigo, em paz: lugares e momentos diferentes, para ela não repetir quando anda com você
+       ("laughing, eyes closed, campfire light, night, forest, upper body", ["laughs", "laughing", "laughed"]),
+       ("wounded, bandaged arm, gritting teeth, sitting against a rock, forest, cowboy shot", ["wounded", "injured", "bandage", "bleeding", "limps"]),
+       ("holding a roll of white bandages, kneeling, worried, looking at viewer, forest camp, cowboy shot", ["tends", "salve", "poultice", "cleans the wound", "your wound", "bandages"]),
+       ("mending a leather glove, needle and thread, sitting on a log, focused, campfire light, night, cowboy shot", ["mends", "sews", "needle", "stitches", "gloves"]),
+       ("holding a hawk feather up to the light, small smile, forest clearing, morning light, upper body", ["feather", "feathers"]),
+       ("holding a torch, dark stone corridor, alert, stone walls, shadows, cowboy shot", ["torch", "dungeon", "crypt", "tunnel", "ruins", "cave"]),
+       ("hiding behind a mossy tree trunk, crouching, finger to her lips, alert, dusk, forest, cowboy shot", ["hide", "hides", "hush", "ambush"]),
+       ("standing beside a dead giant beetle, wiping sweat from her forehead, tired smile, forest, cowboy shot", ["victory", "slain", "killed", "it's over"]),
+       ("messy hair, yawning, blanket around her shoulders, sitting by a dead campfire, dawn, mist, forest, cowboy shot", ["dawn", "yawns", "wakes", "woke up", "morning"]),
+       ("crouching by a stream, filling a waterskin, clear water, mossy rocks, morning mist, forest, full body", ["stream", "river", "waterskin", "creek"]),
+       ("winter cloak with fur hood, snow falling, visible breath, cold red cheeks, snowy forest, upper body", ["snow", "winter", "freezing", "frost"]),
+       ("climbing a rocky mountain path, wind, clouds below, looking back, reaching out her hand to viewer, cowboy shot", ["mountain", "climb", "climbs", "ridge", "mountains"]),
+       ("sitting on a cliff edge, looking at a vast green valley, sunset, wind, from behind, wide shot", ["cliff", "valley", "overlook", "sunset", "horizon"]),
+       ("walking through a foggy swamp, knee-deep dark water, dead trees, tense, cowboy shot", ["swamp", "marsh", "bog", "mire"]),
+       ("standing in tall golden grass, wind, hand shading her eyes, wide open plain, blue sky, cowboy shot", ["grass", "plains", "steppe", "meadow", "field"]),
+       ("riding a brown horse, forest road, wind in her cloak, morning light, cowboy shot", ["horse", "rides", "riding", "saddle"]),
+       ("studying a map spread on a wooden table, finger on the map, thoughtful, candlelight, night, upper body", ["map", "route"]),
+       ("walking through a busy market, medieval town, food stalls, daylight, wary look, crowd in background, cowboy shot", ["market", "merchant", "stall", "shop"]),
+       ("leaning on a wooden pier railing, sea, sailing ships, seagulls, wind, cloudy sky, upper body", ["sea", "harbor", "pier", "docks", "ship"]),
+       ("standing outside an old stone chapel, hood up, uneasy, evening light, upper body", ["chapel", "church", "temple", "shrine"]),
+       ("reading a letter, worried, inn room, candlelight, night, upper body", ["letter", "reads", "parchment"]),
+       ("sitting on a windowsill, one knee up, looking at the rain outside, inn room, candle, night, cowboy shot", ["inn room", "window", "upstairs"], "hair down, white linen shirt, brown pants"),
+       ("festival at night, paper lanterns, town square, shy smile, hands behind her back, looking at viewer, cowboy shot", ["festival", "dance", "dances", "dress", "music"], "hair down, dark green dress, long sleeves, embroidered belt"),
+       ("noble ballroom, chandeliers, holding a wine glass, awkward, looking aside, upper body", ["ballroom", "gown", "banquet", "nobles"], "hair bun, elegant dark green evening gown, long sleeves"),
+       ("crying silently, tears on her cheeks, sitting by a campfire, hugging her knees, night, forest, cowboy shot", ["cries", "crying", "tears", "sobs"]),
+       ("surprised, wide eyes, mouth open, stepping back, forest, upper body", ["surprised", "startled", "gasps", "shocked"]),
+       ("soft smile, looking at viewer, reaching out her hand to viewer, campfire light, night, upper body", ["your hand", "gently", "trust", "together", "thank you"]),
+       ("lying on the grass, looking up at the stars, peaceful smile, arms behind her head, night, from above, cowboy shot", ["stars", "night sky", "constellation"]),
+       ("looking up in awe, giant ancient trees, glowing mushrooms, violet light, elven forest, cowboy shot", ["glowing", "elven", "elves", "ancient trees", "awe"])]),
 "pip": dict(c="1girl, adult woman, slender, fox girl, fox ears, fox tail, orange red hair, medium hair, messy hair, green eyes, fang",
     a="1girl, adult woman, slender, fox girl, fox ears, fox tail, orange red hair, medium hair, messy hair, green eyes, fang, sly grin, dark hooded cloak, hood down, dark leather vest, black shirt, belt pouches",
     base="harbor alley, night, lanterns, upper body",
@@ -1548,6 +1578,12 @@ _n(NOVAS_PERTO,
  miudo("n_coruja", "Owl", ["owl", "owls"], "owl on a branch, big yellow eyes, night, moon, forest, looking at viewer", "an owl turns its head on a branch in the night", _ENORME),
  miudo("n_cervo", "Deer", ["deer", "doe", "fawn"], "deer drinking from a forest stream, ears up, mist, morning light", "a deer lifts its head from the stream", _ENORME + ["ghost", "carcass", "dead"]),
  miudo("n_caracol", "Snail", ["snail", "snails"], "snail on a wet green leaf, rain drops, close-up, macro, forest", "a snail crosses a wet leaf", _ENORME),
+ miudo("n_grilo", "Cricket", ["cricket", "crickets", "grasshopper", "grasshoppers", "cicada"], "(cricket insect:1.4), bug, brown cricket with long hind legs and long antennae on a blade of grass, dew, macro, close-up, night, moonlight", "a cricket sings on a blade of grass", _ENORME, neg="frog, cockroach, butterfly"),
+ miudo("n_ourico", "Hedgehog", ["hedgehog", "hedgehogs", "porcupine"], "(hedgehog:1.3), small brown hedgehog, sharp spines, pointed nose, dry leaves, forest floor, dusk, close-up", "a hedgehog noses through the dry leaves", _ENORME),
+ miudo("n_toupeira", "Mole", ["mole", "moles", "badger", "badgers"], "(mole \\(animal\\):1.4), small black mole coming out of a mound of fresh earth, big pink digging claws, pink nose, tiny eyes, grass, close-up", "a mole pushes up out of the fresh earth", _ENORME + ["cheek", "skin"], neg="mouse, rat, bear"),
+ miudo("n_esquilo", "Squirrel", ["squirrel", "squirrels", "chipmunk"], "red squirrel on a mossy branch, bushy tail, holding a nut, ears up, forest, morning light, close-up", "a squirrel stops on a branch with a nut in its paws", _ENORME),
+ miudo("n_pardal", "Small birds", ["sparrow", "sparrows", "finch", "thrush", "pigeon", "pigeons", "dove"], "three small brown sparrows on an old wooden fence, feathers fluffed, morning light, close-up, blurry background", "sparrows line up along an old fence", _ENORME + ["sorrow", "grey finch"]),
+ miudo("n_doninha", "Weasel", ["weasel", "weasels", "stoat", "ferret", "marten"], "(weasel:1.3), small long brown weasel with a white belly standing on its hind legs between roots, alert, black eyes, forest floor, close-up", "a weasel stands up between the roots and stares", _ENORME, neg="cat, fox, dog"),
 )
 
 # ---------------------------------------------------------------- Mais cenas gerais
@@ -1807,6 +1843,9 @@ _n(NOVAS_PERTO,
   "animal focus, caterpillar, bug, (big fat white caterpillar with many small legs and a round head:1.4), black eyes, crawling on a tree branch, white silk thread coming from its mouth, small cocoons hanging behind it, full body, from side, forest, soft light", "a fat white caterpillar spins shining thread from branch to branch", neg="human, person, monster girl, cute, chibi, clothes, ball, sphere, orb, egg, blob, jewelry, snail, shell, cloth, spiral, dress"),
  fera("b_calafrio", "Steps behind you", ["shiver moth", "shiver moths"],
   "animal focus, moth, bug, (five big grey moths with wide open wings flying toward viewer:1.4), fuzzy bodies, feathery antennae, eyespots on the wings, grey dust, one dead tree, night, fog, dark forest, full moon, eerie, horror \\(theme\\)", "grey moths turn around a dead tree and their dust falls like ash", neg="human, person, monster girl, cute, chibi, clothes, ball, sphere, orb, egg, blob, jewelry, butterfly, fairy"),
+ fera("b_rinoceronte", "The old horn", ["rhinoceros beetle", "rhino beetle", "old beetle"],
+      "bug, (giant black rhinoceros beetle:1.4), one long curved horn, thick glossy shell, six legs, scarred carapace, standing on a fallen log, ancient forest, dusk light, from below, looking at viewer",
+      "an old rhinoceros beetle, black and scarred, lowers its long horn", neg="monster girl, cute, chibi, human, stag beetle, mandibles"),
  fera("b_formiga", "The red carpet", ["fury ant", "fury ants"],
   "animal focus, ant, bug, (three giant red ants with six legs and big mandibles:1.4), red eyes, antennae, marching toward viewer, many ants behind them, forest floor, tree roots, dead leaves, from low angle, menacing", "a carpet of red ants pours over the roots toward you", neg="human, person, monster girl, cute, chibi, clothes, ball, sphere, orb, egg, blob, jewelry, spider, petals, gem"),
  fera("b_abelha", "Lullaby", ["lullaby bee", "lullaby bees"],
@@ -2141,7 +2180,7 @@ def _opc(item):
 _ids = {g[0]: n for n, g in enumerate(GALERIA)}
 # Negativo extra das cenas "sensitive" dos retratos (gerar_galeria.py junta ao NEGATIVO pelo campo "neg").
 NEG_ECCHI = ""
-EXTRAS_PERTO, EXTRAS_LONGE = [], []
+EXTRAS_PERTO, EXTRAS_LONGE, _EXTRAS_BASE = [], [], []
 for pid, p in PERS.items():
     opc = {"grupo": pid, "repetir": 15, **({"regiao": p["regiao"]} if "regiao" in p else {})}
     if pid in _ids:
@@ -2151,6 +2190,7 @@ for pid, p in PERS.items():
         titulo, chaves = p["t"], p["k"]
         GALERIA.append((pid, "npc", titulo, chaves, [], ajustar(p["a"], p["base"]), opc))
         (NOVAS_DEPOIS if pid in _PESSOAS_NOVAS else EXTRAS_LONGE if p.get("longe") else EXTRAS_PERTO).append(pid)  # retrato base de gente nova: cedo, se for de perto
+    _EXTRAS_BASE.append(pid)
     for n, (cena, req, *roupa) in enumerate(p["x"], 2):
         xid = f"{pid}{n}"
         quem = vestir(p['c'], roupa[0]) if roupa else p["a"]   # 3º campo: roupa só daquela cena
@@ -2268,6 +2308,7 @@ _AGORA = _JA + ["c_miracamp", "x_crawler"] + [i for _, l in SESSOES for i in l]
 
 # Diversificar: em vez de 9 retratos da mesma personagem seguidos, cada assunto (personagem, monstro, tipo
 # de cena) ganha poucas imagens por vez, em rodadas (veja os passos 1 a 7 abaixo). As que já existem contam na cota.
+# A ordem final está na PRIORIDADE, no fim do arquivo: perto, bichos ao alcance, longe, segundo olhar, quem anda com você, lendas, repetições.
 # Sua lista do topo (_SEU) fica como está, na frente. Mude COTA_PERTO / COTA_LONGE para ajustar.
 COTA_PERTO, COTA_LONGE = 3, 2
 def _diversificar(perto, longe):
@@ -2300,6 +2341,21 @@ try:   # o que é de outra região (o orfanato de Saltmere, a corte de Valecrest
     _perto, _longe = [i for i in _perto if i not in _fora], _longe + _fora
 except Exception as _e: print("   aviso: sem o mapa das regiões:", _e)
 _variado, _repeticoes = _diversificar(_perto, _longe)
+# Bicho que você já pode encontrar vem antes; chefe e lenda, que levam dezenas de níveis para aparecer, vêm depois de tudo que é novo.
+# E o segundo retrato de quem mora longe espera o primeiro de todo mundo.
+def _nivel():
+    import json
+    try: B = json.loads((Path(__file__).resolve().parent.parent / "jogo/extensoes/rpg-estado/bestiario.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError): return {}
+    aqui = {"mata", "campo", "cidade", "estrada", "pantano", "subsolo", "ruina"}   # os terrenos em volta de Greywater
+    de = {k.lower(): b["lv"][0] + (0 if aqui & set(b["onde"]) and (not b.get("r") or "greywater" in b["r"]) or b["lv"][0] >= 35 else 100) for b in B for k in b["chaves"]}
+    n = {}
+    for g in GALERIA:
+        l = [de[k.lower()] for k in g[3] if k.lower() in de]
+        if l: n[g[0]] = min(l)
+    return n
+from pathlib import Path
+_lv = _nivel(); ALCANCE, LENDA = 22, 35
 _k2 = [i for i in _variado if i.startswith("k_")]   # a segunda imagem de cada momento da ficha vem depois das suas linhas
 _variado = [i for i in _variado if i not in _k2]
 _SUAS_FIM = [g[0] for g in GALERIA if g[0].startswith(_SUAS) and g[0] not in _SEU + _SUAS_MEIO]   # 4) as suas que não estão em nenhuma lista
@@ -2307,5 +2363,15 @@ _SUAS_FIM = [g[0] for g in GALERIA if g[0].startswith(_SUAS) and g[0] not in _SE
 _tipo = {g[0]: g[1] for g in GALERIA}
 _filas = [[i for i in NOVAS_DEPOIS if _tipo[i] == t] for t in ("npc", "cena", "batalha")]
 _depois = [f[n] for n in range(max(map(len, _filas))) for f in _filas if n < len(f)]
-PRIORIDADE = list(dict.fromkeys(_AGORA + _SEU + _SUAS_MEIO + _variado + _SUAS_FIM + _k2 + _depois + _repeticoes))
+_primeiros = set(_EXTRAS_BASE)
+_segundos = [i for i in _variado if i in EXTRAS_LONGE and i not in _primeiros]
+_ja_da = sorted((i for i in _variado + _depois if _lv.get(i, 99) <= ALCANCE and _tipo[i] != "npc"), key=lambda i: _lv[i])
+_lendas = [i for i in _variado + _depois if LENDA <= _lv.get(i, 0) < 99]
+_guarda = set(_segundos + _ja_da + _lendas)
+_de_perto = [i for i in _variado if i in _perto and i not in _guarda]
+_de_longe = [i for i in _variado if i not in _perto and i not in _guarda]
+# quem anda com você: aparece em toda resposta, então as imagens novas dela vêm antes das repetições dos outros
+_GRUPO_DELE = [i for i in _repeticoes if re.fullmatch(r"(?:mira|sela|dupla_)\d+", i)]
+PRIORIDADE = list(dict.fromkeys(_AGORA + _SEU + _SUAS_MEIO + _de_perto + _ja_da + _de_longe + _SUAS_FIM + _k2 + [i for i in _depois if i not in _guarda]
+                                + _GRUPO_DELE + _lendas + _segundos + _repeticoes))
 
