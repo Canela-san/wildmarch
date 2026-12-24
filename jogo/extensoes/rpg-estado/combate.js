@@ -167,7 +167,8 @@ function corpoDe(luta, B) {
 export function vive(b, reg) { return (!b.r?.length || b.r.includes(reg)) && !(MUNDO?.porId[reg]?.sem || []).some(x => b.chaves.some(k => k.toLowerCase().includes(x))); }
 function moradores(e, terr, B, rnd) {
     const rouba = /thief|plunder|steal/i.test(`${e.unica} ${e.unicaTexto}`); const tem = new Set(e.skills.map(s => s.nome)); const teto = perigo(e.lugar, terr, e.regiao); const doLugar = (b) => (b.r?.length ? 0.35 : 0) + (rouba && Object.keys(b.skills).some(s => !tem.has(s)) ? 0.15 : 0);   // os que só vivem aqui saem um pouco mais, e para quem rouba skill, os que têm uma que falta
-    const daqui = B.bichos.filter(b => b.onde.includes(terr) && !['chefe', 'apice'].includes(b.porte) && vive(b, e.regiao));
+    const seco = ['subsolo', 'ruina'].includes(terr) && !/\b(?:water\w*|flood\w*|sea|river|pools?|lake|sewers?|shore|tidal|drowned|sunken|sunk|grotto|caves?|cistern|well|canal)\b/i.test(e.lugar || '');   // enguia num túmulo seco não
+    const daqui = B.bichos.filter(b => b.onde.includes(terr) && !['chefe', 'apice'].includes(b.porte) && vive(b, e.regiao) && !(seco && /\b(?:eels?|leech|crab|squid|jellyfish|shark|lurker|drowned|ray|kraken|siren|mermaid|fish)\b/i.test(b.nome)));
     let comuns = daqui.filter(b => b.lv[0] <= teto && b.lv[1] >= teto - 22);
     const serios = comuns.filter(b => b.lv[1] >= e.lv - 12);   // bicho fraco demais não rende cena para quem já é forte
     if (serios.length || e.lv > teto + 12) comuns = serios;
