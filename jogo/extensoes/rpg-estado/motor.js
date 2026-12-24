@@ -1427,11 +1427,14 @@ export function processar(cru, anterior, op) {
         // "I pay for a room and a meal", ele dormiu e comeu, e ninguém falou de moeda: sai o preço do mundo
         if (!total && /\b(?:pay|buy|rent|order|book)\b/i.test(op.msgUsuario || '') && !/\b(?:on the house|no charge|free of charge|keep your (?:coins?|money|silver|coppers?)|your money is no good|put it on (?:your|the) tab)\b/i.test(prosa)) {
             const nar = prosa.replace(/["“][^"”]*["”]/g, ' '); const quer = (re) => re.test(op.msgUsuario);
-            const dormiu = quer(/\b(?:room|bed|lodging|night)\b/i) && /\b(?:you (?:\w+ )?(?:sleep|slept|wake|lie down|climb (?:the|up the|to))|sleep (?:comes|takes|finds)|your room|the (?:mattress|bed) )/i.test(nar);
-            if (dormiu) total += quer(/\bcommon room\b|\bfloor\b|\bstables?\b/i) ? 10 : 30;
+            const dormiu = quer(/\b(?:room|bed|lodging|night)\b/i) && /\b(?:you (?:\w+ )?(?:sleep|slept|wake|lie down|climb (?:the|up the|to))|sleep (?:comes|takes|finds)|your room|the (?:mattress|bed) |you settle (?:in|down)|(?:exhaustion|weariness|sleep|tiredness) (?:\w+ )?(?:pulls|drags|carries) you)/i.test(nar);
+            if (dormiu) {   // "Three copper for the night": vale o preço dito
+                const dito = (prosa.match(/["“][^"”]*["”]/g) || []).filter(f => /\b(?:nights?|rooms?|beds?|loft|sleep|stay|key)\b/i.test(f)).flatMap(f => [...f.matchAll(new RegExp(`\\b(\\d+|${Object.keys(NUM).join('|')}) (copper|silver)s?\\b`, 'gi'))])[0];
+                total += dito ? (Number(dito[1]) || NUM[dito[1].toLowerCase()]) * (dito[2].toLowerCase() === 'silver' ? 100 : 1) : quer(/\bcommon room\b|\bfloor\b|\bstables?\b/i) ? 10 : 30;
+            }
             if (quer(/\b(?:meal|food|stew|supper|dinner|breakfast|bread|soup|eat)\b/i) && /\byou (?:\w+ )?(?:eat|ate|chew|finish|swallow|spoon)\b|\b(?:the|your) (?:stew|bowl|bread|meat|soup|plate)\b/i.test(nar)) total += 5;
             if (quer(/\b(?:ale|beer|wine|drink|mug|cider)\b/i) && /\byou (?:\w+ )?(?:drink|sip|drain|gulp)\b|\b(?:the|your) (?:ale|beer|mug|tankard|wine|cider)\b/i.test(nar)) total += 2;
-            if (total) onde = saida.findIndex(l => !/^\*\*\[System\]|^@/.test(l) && /\b(?:you (?:\w+ )?(?:eat|sleep|climb|drink|sip)|sleep (?:comes|takes|finds)|the (?:stew|bowl|ale|mattress|bed))\b/i.test(l.replace(/["“][^"”]*["”]/g, ' ')));
+            if (total) onde = saida.findIndex(l => !/^\*\*\[System\]|^@/.test(l) && /\b(?:you (?:\w+ )?(?:eat|sleep|climb|drink|sip|settle)|sleep (?:comes|takes|finds)|the (?:stew|bowl|ale|mattress|bed))\b/i.test(l.replace(/["“][^"”]*["”]/g, ' ')));
             if (onde < 0) onde = saida.length - 1;
         }
         if (total && total <= e.cobre) { e.cobre -= total; saida.splice(onde + 1, 0, sys(`-${dinheiro(total)}.`)); }
