@@ -253,7 +253,7 @@ export function genteHostil(pedido, cena, e, B, semente = '') {
     const hostis = fr.filter(f => GENTE_ARMADA.test(f) && ARMA_NA_MAO.test(f) && doOutro(f)); const ameaca = fr.some(f => GENTE_ARMADA.test(f) && AMEACA.test(f) && doOutro(f)); if (!hostis.length || !ameaca) return null;
     const t = fr.join(' '), terr = terreno(e.lugar, e.terr); const tem = (r) => r.test(t);
     const nome = tem(/\b(?:nets?|cages?|shackles|slave\w*|merchandise|the cargo|collars?)\b/i) ? 'Slaver' : tem(/\b(?:tabards?|badges?|city watch|town watch|halberds?|in the name of|under arrest|uniform\w*)\b/i) ? 'Town guard' : tem(/\b(?:robes?|chant\w*|ritual|masks?)\b/i) ? 'Cultist' : tem(/\b(?:cutlass\w*|deck|boarding)\b/i) ? 'Pirate' : BRAVO.has(terr) ? 'Bandit' : 'Cutthroat';
-    const b = B.porNome.get(nome); return b ? novaLuta(b, b.lv[0] + sorteio(`${semente}${nome}${e.dia}${e.lugar}`) % 4) : null;   // gente comum daquele ofício, e não o melhor deles
+    const b = B.porNome.get(nome); return b ? { ...novaLuta(b, b.lv[0] + sorteio(`${semente}${nome}${e.dia}${e.lugar}`) % 4), gente: true } : null;   // gente comum daquele ofício, e não o melhor deles
 }
 export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narração), semente, rnd, carta }
     const { pedido, ultima, tabela, B, N, semente, rnd, carta } = op;
@@ -295,9 +295,11 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
             const ap = EF.aplicar(luta.ef, d.res === 'ruim' ? [] : EF.usadas(e, so ? so.k.nome : pedido, tabela).filter(x => !(op.eu && x.t === op.eu.t && (x.s === op.eu.s || x.s === 'what is at hand'))), bicho, rk);
             d.ef = ap.lista; if (ap.texto) linhas.push(ap.texto);
         }
+        // quem vende gente não mata a mercadoria; os outros que prendem, na maioria das vezes
+        const cai = luta && d.dano >= e.hp; if (cai && bicho?.leva) d.leva = bicho.nome === 'Slaver' || sorteio(`${semente}leva${e.dia}${e.lugar}${pedido}`) % 10 < 7;
         let t = `The dice have fallen for what {{user}} is trying to do, and they are final: ${carta(`dado_${tipo}_${d.res}`, N.dado[tipo][d.res])}`;
         if (escolhas.sozinha) t += ` He named no weapon, so he fights with his own ${escolhas.sozinha}: show it at work.`;
-        if (d.dano) t += ` He loses ${d.dano} HP: write **[System] HP -${d.dano}.** right where the blow lands.${d.dano >= e.hp ? ' It is a killing blow. Do not save him: no rescue, no lucky escape.' : ''}`;
+        if (d.dano) t += ` He loses ${d.dano} HP: write **[System] HP -${d.dano}.** right where the blow lands.${d.dano >= e.hp ? d.leva ? ' It puts him on the ground for good, and they take him ALIVE: bound, searched, carried off. No rescue, no lucky escape.' : ' It is a killing blow. Do not save him: no rescue, no lucky escape.' : ''}`;
         if (luta && tipo === 'luta') {
             const pode = luta.r >= dura && d.res !== 'ruim';
             const corpo = corpoDe(luta, B);
@@ -311,7 +313,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         const vive = luta && tipo === 'luta' && !(luta.r >= dura && d.res !== 'ruim');
         if (vive) escolhas.vive = luta.id;   // o gerador fica sem as palavras de abate (diretor.proibidas)
         // o modelo obedece mais ao que lê por último: o resultado vai de novo, curto, no fim de tudo
-        escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. End the reply in the middle of the fight, in this same place, on its next move.` : ''}]`;
+        escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? d.leva ? ' and go down, and they take you alive: the reply ends with you bound and in their hands' : ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. End the reply in the middle of the fight, in this same place, on its next move.` : ''}]`;
         if (luta && tipo === 'luta') linhas.push(`The way to write this fight, different from the last ones: ${carta('angulo', N.angulos)}.`);
     } else if (trivial && tipo === 'luta') {
         if (luta.porte === 'enxame') linhas.push('They come many at a time and one blow or stomp can kill several. Count them on one line: **[System] NAME killed (xN).**');
@@ -372,14 +374,16 @@ export function lutou(prosa, msg) {
         || new RegExp(`\\bI\\b[^.!?\\n]*?(?:,|\\band|\\bthen) (?:\\w+ ){0,2}?(?:${GOLPE}|fight)\\w* (?:it|him|her|them|one|at|its|his|the)\\b`, 'i').test(m);   // "I hide, wait for it to come close and hit it with a stone"
 }
 /** "Mira puts a boot on its neck. The ogre doesn't move": morreu na narração, mesmo sem a linha do Sistema. */
+const MORREU_GENTE = /\b(?:m[ae]n|wom[ae]n|leader|attacker|brute|slaver|bandit|thug|guard|cultist|pirate|he|she)\b[^.!?]{0,60}\b(?:dies|is dead|(?:falls|drops|lies|slumps) dead|stops breathing|(?:does not|doesn't|will not|won't|never) (?:get up|rise|move|breathe) again)\b|\b(?:last|dying|final) breath\b|\b(?:life|light) (?:leaves|drains from|goes out of|fades from) (?:his|her) (?:eyes|face)\b/i;
 export function mortoNaProsa(prosa, luta, m) {
-    const nome = luta.id.toLowerCase().replace(/^the /, '').split(' ').at(-1); const n = `(?:the |its |this )?(?:\\w+ )?${esc(nome)}`;
+    const fim = luta.id.toLowerCase().replace(/^the /, '').split(' ').at(-1); const nome = luta.gente ? `(?:${fim}|man|woman|leader|attacker|brute|guard)` : esc(fim); const mata1 = (p) => (luta.gente ? MORREU_GENTE.test(p) && !/\b(?:almost|nearly|not|as if|like) (?:\w+ ){0,2}(?:dead|dies)\b/i.test(p) : parMata(p, luta.id)); /* cair ou desmaiar não é morrer */ const n = `(?:the |its |this )?(?:\\w+ )?${nome}`;
     const pega = m?.B?.porNome.get(luta.id)?.corpo; const ele = pega && pega !== 'humano' ? 'it' : 'it|he|she';
     const VIVO = new RegExp(`\\b(?:(?:${n}|(?:the|its|this|that) (?:\\w+ )?(?:creature|beast|monster|thing|brute)) (?:\\w+ )?(?:rises|gets (?:back )?up|moves again|stirs|lunges|roars|charges|opens (?:its|his|her) eyes|twitches|turns|snaps|leaps|circles|snarls|growls|attacks|swings|crawls|keeps (?:coming|moving)|is (?:back|still) (?:up|alive|breathing|moving))|(?:${ele}) (?:rises|gets up|moves again|stirs|lunges|roars|charges|opens (?:its|his|her) eyes|is (?:back|still) (?:up|alive|breathing)))\\b`, 'i');
-    const pars = prosa.replace(/["“][^"”\n]*["”]/g, '“…”').split(/\n+/); const mata = pars.findLastIndex(p => !/^\W*\[?System/i.test(p) && parMata(p, luta.id));
-    if (mata >= 0 && !/\b(?:not|never|isn't) (?:quite )?dead\b/i.test(pars[mata]) && !(() => { const fs = pars[mata].split(/(?<=[.!?…])\s+/); const k = fs.findIndex(f => parMata(f, luta.id)); return VIVO.test(fs.slice(Math.max(0, k)).join(' ')); })() && !new RegExp(`\\b(?:the others|the rest of them|more of them|(?:another|other|second|more) ${esc(nome)}s?)\\b`, 'i').test(pars.slice(mata).join('\n')) && !VIVO.test(pars.slice(mata + 1).join('\n'))) return true;
-    const t = prosa.slice(-2600); if (new RegExp(`\\b(?:the others|the rest of them|more of them|(?:another|other|second|more) ${esc(nome)}s?)\\b`, 'i').test(t.slice(-900))) return false;
-    const re = new RegExp([`${n}(?:'s)? (?:body|corpse|carcass|remains)`, `(?:dead|fallen|lifeless) ${esc(nome)}`, `${n} (?:does not|doesn't|no longer) (?:move|breathe|get up)`, `${n} (?:is|lies|falls|drops|goes) (?:dead|still(?=\\s*(?:[.,;!]|now|$))|limp|lifeless|silent)`,   // "the wolf is still out there" está vivo
+    const pars = prosa.replace(/["“][^"”\n]*["”]/g, '“…”').split(/\n+/); const mata = pars.findLastIndex(p => !/^\W*\[?System/i.test(p) && mata1(p));
+    if (mata >= 0 && !/\b(?:not|never|isn't) (?:quite )?dead\b/i.test(pars[mata]) && !(() => { const fs = pars[mata].split(/(?<=[.!?…])\s+/); const k = fs.findIndex(f => mata1(f)); return VIVO.test(fs.slice(Math.max(0, k)).join(' ')); })() && (luta.gente || !new RegExp(`\\b(?:the others|the rest of them|more of them|(?:another|other|second|more) ${nome}s?)\\b`, 'i').test(pars.slice(mata).join('\n')) && !VIVO.test(pars.slice(mata + 1).join('\n')))) return true;
+    if (luta.gente) return false;   // "the fallen man", no meio de vários: só vale a frase que mata, e não o jeito de falar do caído
+    const t = prosa.slice(-2600); if (new RegExp(`\\b(?:the others|the rest of them|more of them|(?:another|other|second|more) ${nome}s?)\\b`, 'i').test(t.slice(-900))) return false;
+    const re = new RegExp([`${n}(?:'s)? (?:body|corpse|carcass|remains)`, `(?:dead|fallen|lifeless) ${nome}`, `${n} (?:does not|doesn't|no longer) (?:move|breathe|get up)`, `${n} (?:is|lies|falls|drops|goes) (?:dead|still(?=\\s*(?:[.,;!]|now|$))|limp|lifeless|silent)`,   // "the wolf is still out there" está vivo
         `${n} dies\\b`, `(?:check|checks|search|searches|loots?|over|beside|by) the (?:body|corpse|carcass)`, `(?:it|he|she) (?:stops moving|does not get up|doesn't get up|dies|goes (?:still|limp))`, `life (?:leaves|drains from|fades from)`].map(x => `\\b${x}`).join('|'), 'gi');
     const ult = [...t.matchAll(re)].filter(x => !/\b(?:not|never|isn't|almost|nearly|as if|like|if|until|before)\b[^.!?]{0,18}$/i.test(t.slice(0, x.index))).at(-1); if (!ult) return false;
     // levantou de novo depois disso?
@@ -491,7 +495,8 @@ export function atualizarLuta(e, corpo, m, morreu) {
     const b = m.B.porNome.get(e.luta.id); const nome = e.luta.id.toLowerCase().split(' ').at(-1);
     // vale o fim da resposta: lembrar do bicho no começo ("the creature's eyes linger in your mind") não é continuar lutando
     const final = corpo.slice(-Math.max(1300, Math.round(corpo.length * 0.45)));
-    const cena = b ? achar(final, m.B).some(x => x.b === b) : final.toLowerCase().includes(nome);
+    // "the man with the club": a história não diz "slaver", e a luta é a mesma
+    const cena = (b ? achar(final, m.B).some(x => x.b === b) : final.toLowerCase().includes(nome)) || !!e.luta.gente && final.replace(/["“][^"”]*["”]/g, ' ').split(/(?<=[.!?…])\s+/).some(f => (GENTE_ARMADA.test(f) || /\b(?:the others|the rest of them|they)\b/i.test(f)) && (BRIGA.test(f) || AMEACA.test(f) || ARMA_NA_MAO.test(f)));
     if (!cena) { e.luta.some = (e.luta.some || 0) + 1; if (e.luta.some >= 1) e.luta = null; return; }
     e.luta.r++;
     if (e.luta.r > 8) e.luta = null;   // ninguém luta oito respostas: ficou para trás

@@ -784,6 +784,7 @@ export function processar(cru, anterior, op) {
         return { texto: `${fica}\n\n${linhaCena(e)}`, corpo: fica, estado: e, niveis: [], faltouCena: false };
     }
     const jaMorreu = !!e.morto;
+    if (jaMorreu && op.B) for (let i = blocos.length - 1; i >= 0; i--) if (blocos[i].tipo === 'sistema') blocos.splice(i, 1);   // morto não ganha EXP, nem passa o dele para ninguém
     const prosa = blocos.filter(b => b.tipo === 'prosa').map(b => b.linhas[0]).join('\n');
     const machucou = () => prosa.length < 1500 || feriu(prosa) || /\b(?:you (?:\w+ )?(?:fall|slip|trip|vomit|retch|faint|collapse|bruise)|poison\w*|venom|fever|starv\w*|frostbit\w*|whip\w*|lash\w*|beat(?:en|ing)s?|wounds?|(?:iron|blade|knife|brand|boot|fist|club|needle|hook|rope|teeth|claws?)\b[^.!?]{0,30}\byour)\b/i.test(prosa);
     const usouMagia = () => prosa.length < 1500 || (anterior.skills || []).some(k => new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(`${cru}\n${op.msgUsuario || ''}`)) || SINAL_MAGIA.test(`${op.msgUsuario || ''}\n${prosa}`);
@@ -1250,7 +1251,8 @@ export function processar(cru, anterior, op) {
         const condAlheia = cond && m0 && !doBicho ? donos.condicaoDeOutro(topo, ultimoPar(), cond[1]) : null; if (condAlheia && /^(?:New )?Condition/i.test(topo) && condAlheia.nome && !citado(condAlheia.nome, topo)) txt = `${condAlheia.nome}: ${txt}`;
         const hpDele = m0 && e.luta?.id && !/\b(?:you|your)\b/i.test(topo) && txt.match(/\bHP:? *(\d+) *\/ *(\d+)/i);
         if (hpDele && +hpDele[2] !== anterior.hpMax && +hpDele[2] !== e.hpMax && +hpDele[1] <= +hpDele[2]) { const max = C.vida(e.luta.lv, e.luta.porte); txt = txt.replace(hpDele[0], `HP ${+hpDele[1] ? Math.max(1, Math.round(hpDele[1] / hpDele[2] * max)) : 0}/${max}`); }
-        if (cond && !doBicho && !condAlheia) { const c = limpo(cond[1].replace(/\s*[([].*$/, '')); const sai = topo.replace(/\(.*$/, '');   // "(... until healed)" é a explicação, e não a cura
+        if (cond && !doBicho && !condAlheia) { const c = limpo(cond[1].replace(/\s*[([].*$/, '')); const sai = topo.replace(/\(.*$/, '');
+            if (m0 && /^(?:New )?Condition gained\s*:\s*[^.(]+\.?$/i.test(topo) && e.condicoes.includes(c) && saida.some(l => new RegExp(`Condition gained: ${esc(c)}\\b`, 'i').test(l))) return [];   // a mesma linha duas vezes   // "(... until healed)" é a explicação, e não a cura
             if (/removed|cured|healed/i.test(sai) && c === 'Captive' && !SOLTO.test(`${prosa.replace(/["“][^"”]*["”]/g, ' ')}\n${op.msgUsuario || ''}`) && !(TENTOU_FUGIR.test(op.msgUsuario || '') && !PRESO.test(prosa.replace(/["“][^"”]*["”]/g, ' ').slice(-700)))) return [];   // continua preso: ninguém o soltou
             if (/removed|cured|healed|cleared|ended|lifted|expired|gone\s*:/i.test(sai)) e.condicoes = e.condicoes.filter(z => chaveNome(z) !== chaveNome(c)); else if (c && !e.condicoes.includes(c)) { e.condicoes.push(c); if (m0 && c === 'Captive' && tomarTudo(e)) txt = 'Condition gained: Captive. What you carried is gone.'; 
                 if (m0 && c !== 'Captive' && !/^Wanted in /.test(c)) {   // o modelo esquece de tirar: susto passa no dia seguinte, osso em três, febre em cinco; mão perdida e maldição, nunca sozinhas
@@ -1407,9 +1409,10 @@ export function processar(cru, anterior, op) {
         // o texto mostra gente agarrando, amarrando ou negociando com ele: é captura, mesmo que o sorteio dissesse morte
         const fimCru = prosa.slice(-1800); const amarrou = /\b(?:binds?|ties?|shackles?|chains?|cuffs?) (?:you|your)\b|\b(?:ransom|sell you|take (?:him|you) alive|worth more alive|strip you|throw (?:him|you) (?:in|on|over))\b/i;   // de quem não está no bestiário só vale isto: "drags you down into the earth" é o monstro matando
         const vivo = (b ? b.corpo === 'humano' || b.leva : amarrou.test(fimCru))
-            && /\b(?:grabs?|seizes?|yanks?|hauls?|drags?|lifts?|pulls?) (?:you|your (?:collar|hair|arms?|throat|wrists?))\b|\b(?:binds?|ties?|shackles?|chains?|ropes?) (?:you|your)\b|\b(?:ransom|sell you|take (?:him|you) alive|strip you|throw (?:him|you) (?:in|on|over))\b/i.test(fimCru)
+            && /\b(?:grabs?|seizes?|yanks?|hauls?|drags?|lifts?|pulls?|holds?|pins?) (?:you|your (?:collar|hair|arms?|throat|wrists?))\b|\b(?:binds?|ties?|shackles?|chains?|ropes?) (?:you|your)\b|\b(?:loop|wrap|knot|tighten|wind)\w* (?:the |a )?(?:\w+ ){0,2}(?:rope|cord|chain|cuffs?|net)\b[^.!?]{0,40}\byour?\b|\b(?:buyer|captain|boss|master) wants (?:you|him|her|the \w+) (?:alive|intact|breathing|whole)\b|\b(?:ransom|sell you|take (?:him|you) alive|strip you|throw (?:him|you) (?:in|on|over))\b/i.test(fimCru)
             && !/\b(?:you die|your heart stops|last breath leaves|lifeless|everything goes (?:dark|black) (?:and|for good)|slits? your throat|corpse)\b/i.test(fimCru);
-        if (b?.leva !== false && (b?.leva || vivo) && !e.condicoes.includes('Captive') && (vivo || C.sorteio(`${m0.semente}${cru.length}`) % 10 < 7)) {
+        const matou = /\b(?:you die|your heart stops|last breath leaves|lifeless|slits? your throat|your corpse)\b/i.test(fimCru);
+        if (b?.leva !== false && (b?.leva || vivo) && !e.condicoes.includes('Captive') && (vivo || (op.dado?.leva ?? (C.sorteio(`${m0.semente}${cru.length}`) % 10 < 7)) && !matou)) {
             e.hp = Math.max(1, Math.round(e.hpMax * 0.1)); e.condicoes.push('Captive'); tomarTudo(e); e.luta = null;
             saida.push(`${sys(`HP 0. ${jogador} falls and does not get up.`)}\n${sys('Condition gained: Captive. Everything you carried is gone.')}`);
         } else { e.hp = 0; e.morto = true; saida.push(`${sys('HP 0. Vital signs lost.')}\n${sys(`${jogador}, Lv ${e.lv}. Died on Day ${e.dia}${e.lugar ? `, ${e.lugar}` : ''}.`)}`); }
@@ -1497,7 +1500,7 @@ export function processar(cru, anterior, op) {
     // o modelo matou o inimigo só na narração, sem a linha do Sistema: o abate vale do mesmo jeito
     const corpoVelho = e.luta && !e.luta.r && (e.abatidos?.ids || []).includes(e.luta.id) && !C.OUTRO.test(prosa);   // o cadáver da resposta passada citado de novo
     if (corpoVelho) e.luta = null;
-    if (m0 && e.luta && !morreu.length && C.mortoNaProsa(prosa, e.luta, m0)) {
+    if (m0 && e.luta && !morreu.length && !(e.luta.gente && op.dado?.dano >= anterior.hp) && C.mortoNaProsa(prosa, e.luta, m0)) {
         const x = Math.min(C.expAbate(e.luta.lv, e.lv, e.luta.porte), Math.round(precisa(e.lv) * (C.PORTE[e.luta.porte].exp >= 4 ? 2.5 : 1.05))); morreu.push(e.luta.id); m0.ultimo = { ...e.luta }; expTotal += x;
         logoDepois(sys(`${e.luta.id} killed. +${x} EXP.`), e.luta.id);
     }
@@ -1636,7 +1639,7 @@ export function processar(cru, anterior, op) {
     e.hp = Math.min(e.hpMax, Math.round(e.hp)); e.mp = Math.max(0, Math.min(e.mpMax, Math.round(e.mp)));
     
     // "Greywater docks" depois de "Greywater, docks": a cidade continua sendo a cidade
-    if (c.lugar && !c.lugar.includes(',')) { const a = e.lugar.split(',')[0].trim(); if (a.length > 3 && c.lugar.startsWith(`${a} `) && /^[a-z]|^(?:The|Old|North|South|East|West|Upper|Lower|Market|Docks?|Gate|Square|Harbou?r)\b/.test(c.lugar.slice(a.length + 1))) c.lugar = `${a}, ${c.lugar.slice(a.length + 1)}`; }
+    if (c.lugar && !c.lugar.includes(',')) { const a = e.lugar.split(',')[0].trim(); const w = c.lugar.split(' ')[0]; if (w !== a && a.length > 5 && !/\s/.test(a) && c.lugar.includes(' ') && w.slice(0, 5) === a.slice(0, 5) && Math.abs(w.length - a.length) < 4 && !prosa.includes(w)) c.lugar = a + c.lugar.slice(w.length); if (a.length > 3 && c.lugar.startsWith(`${a} `) && /^[a-z]|^(?:The|Old|North|South|East|West|Upper|Lower|Market|Docks?|Gate|Square|Harbou?r)\b/.test(c.lugar.slice(a.length + 1))) c.lugar = `${a}, ${c.lugar.slice(a.length + 1)}`; }
     if (c.lugar && e.lugar) {   // "North of the slaver camp, the Wildmarch", "The Wildmarch, north...": a cidade ou a mata vem primeiro e sem artigo
         const a = e.lugar.split(',')[0].trim(); const sem = (t) => t.replace(/^the /i, '').trim().toLowerCase(); const ps = c.lugar.split(/\s*,\s*/);
         if (a.length > 3 && ps[0] !== a) { const i = ps.findIndex(p => sem(p) === sem(a)); if (i >= 0) c.lugar = [a, ...ps.filter((_, k) => k !== i)].join(', '); }
