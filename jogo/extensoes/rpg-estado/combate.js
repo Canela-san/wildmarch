@@ -324,6 +324,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         if (preso && luta && d.res === 'ruim') t += " {{user}} is already bound: he is beaten for it and pays in what he is allowed (food, light, a hand kept tied). Then time passes: before this reply ends hours have gone by and they have moved him on to the next place of his captivity (the cart on the road, a pen, a hold, a cellar), where he sees one thing he can use.";
         linhas.push(t);
         const vive = luta && tipo === 'luta' && !(luta.r >= dura && d.res !== 'ruim');
+        d.vive = !!vive; d.mortal = !!luta && d.dano >= e.hp && !d.leva && !d.preso;
         if (vive) escolhas.vive = luta.id;   // o gerador fica sem as palavras de abate (diretor.proibidas)
         // o modelo obedece mais ao que lê por último: o resultado vai de novo, curto, no fim de tudo
         escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? d.leva ? ' and go down, and they take you alive: the reply ends with you bound and in their hands' : ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. ${preso ? 'End the reply hours later, still a prisoner, in a new place.' : 'End the reply in the middle of the fight, in this same place, on its next move.'}` : ''}]`;
@@ -445,7 +446,7 @@ export function mortoNaProsa(prosa, luta, m) {
 const COISA = /\b(?:flowers?|blossoms?|moonbells?|herbs?|moss|mushrooms?|fung(?:us|i)|berr(?:y|ies)|seeds?|fruits?|bush(?:es)?|stones?|rocks?|crystals?|ore|vein|doors?|gates?|chests?|traps?|tripwires?|snares?|statues?|altars?|tracks?|footprints?|trail|camp|village|town|building|cave|entrance|ruins?|barrow|artifacts?|relics?|weapon|blade|sword|dagger|books?|scrolls?|scents?|smells?|sounds?|mana|aura|curse|ward|seal|rune|poison|blood|corpses?|bod(?:y|ies)|bones|remains|fire|smoke|water|river|bridge|wagon|boat|ship)$/i;
 /** Janela "Detected: X (Lv 4) HP 50 | Skills: ...": nível, HP e ranks certos. Muda as linhas e abre a luta. */
 export function corrigirDetectado(e, linhas, m) {
-    const tudo = linhas.join('\n'); const alvo = achar(linhas[0], m.B)[0]?.b; const dito = Number(tudo.match(/\bLv\.?\s*(\d+)/i)?.[1]) || 0;
+    const tudo = linhas.join('\n'); const alvo = achar(linhas[0].split(/\||\bSkills?\s*:/i)[0], m.B)[0]?.b;   /* só o nome: "Bark-Gnasher | Skills: Slime Trail" não é um slime */ const dito = Number(tudo.match(/\bLv\.?\s*(\d+)/i)?.[1]) || 0;
     if (!alvo && COISA.test(limpoNome(linhas[0]))) return linhas.map(l => l.replace(/\s*\(Lv\.?\s*\d+(?:\s*[-–]\s*\d+)?\)/gi, ''));   // "Detected: Moonbell Flower (Lv 5)": flor, porta e pegada não brigam
     if (!alvo && !dito) return linhas;
     const luta = alvo ? novaLuta(alvo, dito || (m.visto?.(alvo) ?? nivelDe(alvo, e, m.semente))) : { id: limpoNome(linhas[0]), lv: Math.min(dito, 99), porte: 'normal', r: 0 };
@@ -486,7 +487,7 @@ export const quantos = (l) => limita(Number(l.match(/\bx\s*(\d+)/i)?.[1] || l.ma
 /** EXP certo para uma linha de [System]. abate: a linha fala de morte. */
 export function expCerta(l, x, e, m, abate) {
     const teto = precisa(e.lv);
-    if (!abate) return Math.min(x, Math.max(3, Math.round(teto * 0.2)));
+    if (!abate) return Math.min(x, Math.max(3, Math.round(teto * (/\bquest|mission|contract|bounty\b/i.test(l) ? 0.2 : 0.05))));   // reconhecer um mimic não vale um sexto do nível
     const luta = daLinha(l, e, m);
     if (!luta) return Math.min(x, expAbate(e.lv + 2, e.lv));
     if (quantos(l) >= 3 && PORTE[luta.porte].exp >= 4) return Math.min(expAbate(Math.min(luta.lv, e.lv + 1), e.lv, 'enxame') * quantos(l), Math.round(teto * 0.6));   // doze de uma vez não são doze chefes

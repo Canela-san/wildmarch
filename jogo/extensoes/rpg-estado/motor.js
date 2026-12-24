@@ -430,7 +430,7 @@ export function linhaCena(e) {
 }
 
 // tontura, susto e confusão passam em duas respostas; ferimento fica dias
-const PASSAGEIRA = /\b(?:confus\w*|dazed?|stun\w*|disorient\w*|dizz\w*|winded|nause\w*|startled|shaken|blinded|dazzled|frightened|afraid|terrified|off.?balance|prone|staggered|numb(?:ed)?|breathless|trapped|(?:en)?tangled|netted|restrained|pinned|grappled|rooted|immobili[sz]ed|slowed|chilled|silenced|charmed|disarmed|knocked down|itch\w*|sneez\w*|annoyed|embarrassed|nervous|uneasy|unsettled|on edge|wary|flustered|soaked|wet|muddy|filthy|sticky|smelly|tipsy|full|hungry|thirsty)\b/i;
+const PASSAGEIRA = /\b(?:unconscious|drowsy|asleep|faint(?:ed|ing)?|confus\w*|dazed?|stun\w*|disorient\w*|dizz\w*|winded|nause\w*|startled|shaken|blinded|dazzled|frightened|afraid|terrified|off.?balance|prone|staggered|numb(?:ed)?|breathless|trapped|(?:en)?tangled|netted|restrained|pinned|grappled|rooted|immobili[sz]ed|slowed|chilled|silenced|charmed|disarmed|knocked down|itch\w*|sneez\w*|annoyed|embarrassed|nervous|uneasy|unsettled|on edge|wary|flustered|soaked|wet|muddy|filthy|sticky|smelly|tipsy|full|hungry|thirsty)\b/i;
 // preso que tentou fugir e está longe: o modelo quase nunca escreve que a prisão acabou
 const TENTOU_FUGIR = /\b(?:escap\w*|free|loose|run|bolt|flee|sprint|roll|jump|leap|dive|slip|cut (?:the|my)|pick the lock|climb|wriggle|squeeze|crawl|swim|bite|get (?:out|away)|break (?:out|the|away)|fujo|escapo|pulo|corro)\b/i;
 const LIVROU = /\b(?:you(?:r body)? (?!watch|see|hear|tell|let|make|order|beg)(?:\w+ ){0,3}?|you (?!watch|see|hear|tell|let|make|order|beg)[^.!?\n]{4,120}(?:,|\band\b|\bthen\b) (?:and |then )?)(?:roll|tumble|dive|plunge|fall|leap|jump|drop|scramble|sprint|run|bolt|race|swim|crawl|slip|wriggle|twist|burst|crash|surface|emerge|stagger|climb|squeeze)(?:s|es)?\b[^.!?\n]{0,70}\b(?:free|away|outside|off (?:the|its)|into the (?:water|river|night|dark\w*|trees|forest|street|crowd|alley|fog|brush|sea|reeds|woods|snow|rain|undergrowth|mist|thickets?|ferns|bushes|bracken|marsh|ravine|tree ?line)|downstream|through the (?:window|door\w*|gate|hatch|trees|gap|crowd|fence)|over the (?:edge|rail\w*|wall|side|fence)|through the (?:last |final |first )?(?:line of )?(?:ferns|brush|reeds|bushes|tents|hedge)|past (?:him|her|them|the guards?|the sentr\w+))\b/i;
@@ -768,6 +768,28 @@ export function subirNiveis(e, auto) {
  * @param {object} anterior ficha antes desta resposta
  * @param {{jogador:string, tabela:object, msgUsuario?:string}} op
  */
+/** Prêmios que a história não deu, tirados antes de qualquer conta. Uma linha do Sistema de cada vez. */
+function semPremioFalso(cru, anterior, op) {
+    const luta = anterior.luta; const nomeDela = luta && String(luta.id).toLowerCase().split(' ').at(-1); const d = op.dado || {};
+    const MATA = /\b(?:kill(?:ed|s)?\b(?! (?:you|canela))|kill confirmed|slain|defeated|vanquished|destroyed)\b/i;
+    let derrubou = false;   // o golpe que mata já caiu: dali em diante ele não ganha nada
+    return cru.split('\n').map(l => {
+        if (!/^\W*\[?System\b/i.test(l)) return l; const t = l.replace(/^\W*\[?System\]?\W*/i, '').replace(/\*+\s*$/, '').trim();
+        if (/\bHP\s*[-−–]\s*\d+/i.test(t) && d.mortal) derrubou = true;
+        if (derrubou && /\b(?:EXP|XP|level up|skill|title|item|quest|kill\w*)\b/i.test(t) && !/\bHP\b/i.test(t)) return '';
+        // o dado disse que a fera está viva no fim desta resposta
+        if (d.vive && luta && MATA.test(t) && (t.toLowerCase().includes(nomeDela) || /\b(?:enemy|target|creature|beast|monster)\b/i.test(t))) return '';
+        // "Kill confirmed: Glitched Beast. +92 EXP." e "Thought louse killed (3N)"
+        l = l.replace(/\bKill confirmed\s*[:–-]\s*([A-Z][\w' -]+?)(?=\s*[.(*]|$)/i, '$1 killed').replace(/\((\d{1,2})\s*[Nn]\)/, '(x$1)');
+        // "Black Silk rank up! (E → D)" depois de um treino: quem sobe rank é a conta do código, que anuncia sozinha
+        const r = t.match(/^([A-Z][\w' -]+?) (?:rank(?:ed|s)?|level(?:ed|s)?)[ -]up\b/i); if (r && (anterior.skills || []).some(k => chaveNome(k.nome) === chaveNome(r[1]))) return '';
+        // susto, esforço e arranhão não são golpe
+        if (/^HP\s*[-−–]\s*\d{1,2}\b[^(]*\((?:[^)]*\b)?(?:exert\w*|startled?|stress|fear|adrenaline|fatigue|strain|scrape|effort|panic|surprise)\b[^)]*\)\W*$/i.test(t)) return '';
+        // estados que não são condição de ninguém
+        if (/^Conditions? (?:gained|added|updated|changed|removed)\s*[:–-]\s*(?:satiated|wary|unlucky|lucky|alert|focused|rested|calm|satisfied|determined|vigilant|cautious|refreshed|curious|hopeful|full)\W*$/i.test(t)) return '';
+        return l;
+    }).join('\n');
+}
 export function processar(cru, anterior, op) {
     const { jogador, tabela } = op;
     const e = structuredClone(anterior);
@@ -783,6 +805,7 @@ export function processar(cru, anterior, op) {
     distribuir(e, op.msgUsuario);
     let trocas = {};   // nome de gente do mundo que o modelo não tinha como conhecer: coincidência
     if (op.sabe && op.gente && op.N?.nomes) { const g = op.M?.porId?.[e.regiao]?.gente; const h = semHomonimos(cru, { gente: op.gente, sabe: op.sabe, trocas: op.trocas, usado: op.jaDito, f: g?.f?.length ? g.f : op.N.nomes.f, m: g?.m?.length ? g.m : op.N.nomes.m, sorte: (x) => C.sorteio(`${op.semente || ''}${x}`) }); cru = h.texto; trocas = h.trocas; }
+    if (op.B) cru = semPremioFalso(cru, anterior, op);
     cru = C.presa(cru, anterior, op.msgUsuario, op.B);
     cru = C.anunciar(cru, anterior, op.oferta, op.B);
     const blocos = emBlocos(cru);
@@ -826,6 +849,7 @@ export function processar(cru, anterior, op) {
     const RE_MINHA_MORTE = new RegExp(`^\\W*(?:\\[?System\\]?\\W*)?(?:the )?(?:you|player|host|user|reincarnator|${esc(jogador.split(' ')[0])})\\b(?: ${esc(jogador.split(' ').slice(1).join(' ') || '-')})?(?:,?\\s*\\(?Lv\\.?\\s*\\d+\\)?[.,]?)?\\s*(?:(?:have|has|had)\\s+)?(?:died|dies?\\b|perished|(?:been|was|were|are|is|got)\\s+(?:killed|slain|defeated|destroyed|eliminated|dead)\\b|(?:killed|slain|defeated|eliminated)\\s*(?:by\\b|[.!*]|$))`, 'i');
     let disseQueMorri = false; const mortosAgora = []; const foramEmbora = []; const entraram = []; const cura = { HP: 0, MP: 0 }; const pagas = []; const pegou = {}; let usouItem = ''; let expMissao = false;
     const matou = blocos.some(b => b.tipo === 'sistema' && b.linhas.some(l => RE_MORTE.test(l) && !RE_MINHA_MORTE.test(l) || expDaLinha(l) > 0));
+    const abateu = blocos.some(b => b.tipo === 'sistema' && b.linhas.some(l => RE_MORTE.test(l) && !RE_MINHA_MORTE.test(l)));   // "+12 EXP" sozinho não é abate
     const antesGanhas = anterior.ganhas || [];
     let nivelDito = 0;   // nível que o modelo anunciou; se a conta não confirmar, some também das falas
     const dadoEscrito = !!op.dado?.dano && new RegExp(`HP\\s*[-−–]\\s*${op.dado.dano}\\b|[-−–]\\s*${op.dado.dano}\\s*HP`, 'i').test(cru.replace(/^\s*\[Scene:.*$/gim, ''));   // na linha de cena não conta: "HP -281 (Critical)"
@@ -1061,6 +1085,11 @@ export function processar(cru, anterior, op) {
         // --- skills ganhas
         const deNpc = /^(?:Detected|Scan|Appraisal|Skills visible|Target|Enemy)/i.test(topo);
         const linhaSkill = !deNpc && (/\bskills?\b/i.test(topo) || !/^(?:new )?(?:items?|loot|equipment|conditions?|status|debuffs?|found|obtained|received|rewards?|materials?|quest)\b/i.test(topo)) && (/\bskills?\b/i.test(topo) || RE_GANHA.test(topo)) && ((RE_GANHA.test(topo) && !RE_OFERTA.test(topo)) || (op.pegarSempre && matou && RE_OFERTA.test(topo) && !/\bkill (?:these|them|it)\b|at least|\d+\/\d+/i.test(topo)) || /upgrad|evolv|rank(?:ed)? up/i.test(topo));
+        // "Skill stolen: Echo Call" sem nenhum abate nesta resposta nem na anterior: Thief só tira de quem morreu
+        const golpeou = /\b(?:you|your (?:\w+ )?(?:knife|blade|dagger|sword|spear|axe|arrow|stone|fist|horn))\b[^.!?]{0,40}\b(?:driv|stab|slash|cut|strik|sink|sank|thrust|plung|crush|slit|swing|hit|smash|stomp|kick|punch|bit|shoot|shot|impal|behead)\w*/i.test(prosa) && /\b(?:drops|falls|collapses|crumples|dies|dead|lifeless|goes (?:still|limp))\b/i.test(prosa);   // "You drive the knife into his neck and he drops."
+        if (linhaSkill && m0 && op.pegarSempre && op.msgUsuario && !abateu && !golpeou && !morreu.length && !anterior.abatidos && skillsDaLinha(topo).length
+            && !/\b(?:skill|system|learn|teach|train|practi[cs]|study|lesson|scroll|book|tome|fuse|fusion|merge|absorb|steal|kill|eat|drink|pray|pact|altar|touch|devour|bite)\w*/i.test(op.msgUsuario || '') && !/\b(?:taught|scroll|tome|reward|title|fusion|fused|blessing|pact|→|->)\b/i.test(topo) && !/\b(?:teach\w*|taught|lesson|scroll|tome|blessing|pact)\b/i.test(prosa)
+            && !(e.luta && C.mortoNaProsa(prosa, e.luta, m0)) && !(anterior.luta && C.mortoNaProsa(prosa, anterior.luta, m0))) return [];
         // viu alguém apanhar e "ganhou" Intimidate: skill vem de abate, fusão, treino ou pedido dele
         if (linhaSkill && m0 && op.pegarSempre && !matou && !e.luta && !anterior.luta && skillsDaLinha(topo).some(k => !e.skills.some(y => chaveNome(y.nome) === chaveNome(k.nome)))
             && !C.lutou(prosa, op.msgUsuario) && !/\b(?:skill|system|learn|teach|train|practi[cs]|study|lesson|scroll|book|tome|fuse|fusion|merge|absorb|steal|kill)\w*/i.test(op.msgUsuario || '') && !/\b(?:taught|scroll|tome|reward|title|fusion|fused)\b/i.test(topo)) return [];
@@ -1222,7 +1251,7 @@ export function processar(cru, anterior, op) {
         }
         // "+2 silver." no meio de uma conversa em que ninguém falou de moeda: o modelo gosta de fechar a cena com um prêmio
         // "+2 silver (stolen from the bleeding man's pouch)": só se a história mostra a mão dele na bolsa
-        if (m0 && /^\W*\+\s*\d+\s*(?:gold|silver|copper)\s*\([^)]*\b(?:stolen|found|looted|picked|taken|pickpocket\w*)\b[^)]*\)\W*$/i.test(topo) && !/\byou(?:r)?\b[^.!?]{0,80}\b(?:tak|grab|snatch|pocket|lift|scoop|cut|rifl|search|pull|slip|palm|pick|find|steal|loot|clos)\w*\b[^.!?]{0,80}\b(?:coins?|pouch|purse|silver|copper|gold|money)\b/i.test(prosa.replace(/["“][^"”]*["”]/g, ' '))) return [];
+        if (m0 && (/^\W*\+\s*\d+\s*(?:gold|silver|copper)\s*\([^)]*\b(?:stolen|found|looted|picked|taken|pickpocket\w*)\b[^)]*\)\W*$/i.test(topo) || /^\W*\+?\s*\d+\s*(?:gold|silver|copper)\b[^.:]{0,30}\b(?:found|obtained|discovered|looted|recovered) (?:in|under|from|on|inside|behind|near|among)\b/i.test(topo)) && !/\byou(?:r)?\b[^.!?]{0,80}\b(?:tak|grab|snatch|pocket|lift|scoop|cut|rifl|search|pull|slip|palm|pick|find|steal|loot|clos)\w*\b[^.!?]{0,80}\b(?:coins?|pouch|purse|silver|copper|gold|money)\b/i.test(prosa.replace(/["“][^"”]*["”]/g, ' '))) return [];
         if (m0 && /^\W*\+\s*\d+\s*(?:gold|silver|copper)\W*$/i.test(topo) && !/\b(?:coins?|silver|gold|copper|pouch|purse|pay(?:s|ment|ing)?|paid|rewards?|bounty|sells?|sold|loot\w*|pockets?|wages?|tips?|share|earn\w*|w[io]ns?|winnings|bet|wager|clinks?|money|debt|half|fee)\b/i.test([...saida.filter(l => l.trim() && !/^\*\*\[System\]|^@/.test(l)).slice(-2)].join(' ')) && prosa.length > 1500 && !/\[System\][^\n]*\b(?:Quest|Reward|Bounty|sold|Loot)\b/i.test(saida.join('\n'))) return [];
         // --- itens e dinheiro
         const it = topo.match(/^(?:New )?(?:Items?|Loot|Equipment)\s*(?:obtained|acquired|gained|received|found|looted|added)?\s*[:\-–]\s*(.+)$/i) || topo.match(/^(?:Obtained|Looted|Found|Received)\s*[:\-–]\s*(.+)$/i);
@@ -1523,7 +1552,7 @@ export function processar(cru, anterior, op) {
     const corpoVelho = e.luta && !e.luta.r && (e.abatidos?.ids || []).includes(e.luta.id) && !C.OUTRO.test(prosa);   // o cadáver da resposta passada citado de novo
     if (corpoVelho) e.luta = null;
     // recém-chegada, e ninguém bateu nela: não morreu, por mais parada que esteja
-    if (m0 && e.luta && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(op.dado?.tipo === 'luta' && op.dado.res === 'ruim') && !(e.luta.gente && op.dado?.dano >= anterior.hp) && C.mortoNaProsa(prosa, e.luta, m0)) {
+    if (m0 && e.luta && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(op.dado?.tipo === 'luta' && (op.dado.res === 'ruim' || op.dado.mortal)) && !(e.luta.gente && op.dado?.dano >= anterior.hp) && C.mortoNaProsa(prosa, e.luta, m0)) {
         const x = Math.min(C.expAbate(e.luta.lv, e.lv, e.luta.porte), Math.round(precisa(e.lv) * (C.PORTE[e.luta.porte].exp >= 4 ? 2.5 : 1.05))); morreu.push(e.luta.id); m0.ultimo = { ...e.luta }; expTotal += x;
         logoDepois(sys(`${e.luta.id} killed. +${x} EXP.`), e.luta.id);
     }
@@ -1553,7 +1582,8 @@ export function processar(cru, anterior, op) {
         e.exp += m0 ? expTotal : Math.min(expTotal, Math.round(precisa(e.lv) * 1.5) + 50);
     }
     const subiu = e.exp >= precisa(e.lv);
-    const niveis = subirNiveis(e, op.auto);
+    const caiu = m0 && (op.dado?.mortal || danoHp >= hpAntes && !cura.HP && !op.dado?.leva); if (caiu) e.exp = Math.min(e.exp, precisa(e.lv) - 1);
+    const niveis = caiu ? [] : subirNiveis(e, op.auto);   // o nível enchia o HP e desfazia a morte
     if (expTotal) {
         // escreve o total de EXP na última linha que falou de EXP e anuncia o nível logo abaixo
         for (let i = saida.length - 1; i >= 0; i--) {
@@ -1627,7 +1657,9 @@ export function processar(cru, anterior, op) {
         if (mpExato !== null) e.mp = mpExato; else if (mudouMp) e.mp = c.mp; else e.mp = mpAntes - gastoMp;
         const descansou = /\b(slept|you sleep|you wake|woke up|a good night|full night|next morning)\b/i.test(prosa);
         const calmo = !(op.eu || e.dose) && !danoHp && hpExato === null && !mudou && !/\b(attack|blood|wound|claw|strike|fight|slash)/i.test(prosa);
-        if (descansou && !mudou) { e.hp = e.hpMax; e.mp = e.mpMax; }
+        const cativo = (anterior.condicoes || []).includes('Captive') || e.condicoes.includes('Captive');
+        if (descansou && !mudou && cativo) { if (!danoHp) e.hp = Math.min(e.hpMax, Math.max(e.hp, hpAntes + Math.round(e.hpMax * 0.12))); e.mp = Math.min(e.mpMax, e.mp + Math.round(e.mpMax * 0.25)); }   // no chão da carroça ninguém acorda inteiro
+        else if (descansou && !mudou) { e.hp = e.hpMax; e.mp = e.mpMax; }
         else if (cura.HP || cura.MP) { e.hp += cura.HP; e.mp += cura.MP; }
         else if (calmo && !gastoMp && mpExato === null && !mudouMp) { e.hp += Math.ceil(e.hpMax * 0.05); e.mp += Math.ceil(e.mpMax * 0.1); }
     }
