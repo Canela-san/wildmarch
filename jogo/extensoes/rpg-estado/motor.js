@@ -14,6 +14,7 @@ import * as MT from './mente.js';
 export { mesmaPessoa } from './nomes.js';
 import { levar } from './diretor.js';
 import { criarDonos } from './donos.js';
+import { emVoce } from './pessoa.js';
 import { BEBEU, SAROU, bebeuPocao, contar, dura, guardarItem, tirarItem, tratado, traduzir } from './linhas.js';
 export { RANKS } from './regras.js';
 export const { precisa } = C;
@@ -1712,7 +1713,7 @@ export function processar(cru, anterior, op) {
     texto = texto.replace(/(\*\*\[System\][^\n]*\*\*)\n\n(?=\*\*\[System\])/g, '$1\n');
     texto = texto.replace(/\n{3,}/g, '\n\n').trim();
     texto = texto.replace(/(?<![\w*])\*{1,2}(["“][^"”*\n]+["”])\*{1,2}(?![\w*])/g, '$1');   // *"fala em itálico"* vira fala comum
-    texto = nomesCertos(semMoral(texto), [...(op.N?.conhecidos || []), ...e.com, ...Object.keys(e.npcs || {}), ...(op.M?.entradas || []).filter(x => x.r.includes(e.regiao)).flatMap(x => [...x.x.matchAll(TRATA)].map(m => m[1]))]);
+    texto = nomesCertos(emVoce(semMoral(texto), jogador), [...(op.N?.conhecidos || []), ...e.com, ...Object.keys(e.npcs || {}), ...(op.M?.entradas || []).filter(x => x.r.includes(e.regiao)).flatMap(x => [...x.x.matchAll(TRATA)].map(m => m[1]))]);
     // fugiu, e a resposta veio sem linha de cena: ele não está mais no acampamento
     if (!cena && (anterior.condicoes || []).includes('Captive') && !e.condicoes.includes('Captive') && e.lugar === anterior.lugar && TENTOU_FUGIR.test(op.msgUsuario || '')) e.lugar = e.lugar.split(/\s*,\s*/).filter(x => !/\b(?:camp|cells?|cage|pens?|hold|prison|dungeon|jail|cart|wagon|pit|kennel|cellar)\b/i.test(x)).join(', ') || e.lugar;
     if (!e.lugar && op.berco) e.lugar = op.berco;   // história nova e o modelo esqueceu a linha de cena
