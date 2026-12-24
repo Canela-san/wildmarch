@@ -45,11 +45,21 @@ export function fazer(e, pedido, tabela, sorte = 0) {
     const remedio = /\b(?:potions?|salves?|balms?|draughts?|tonics?|reagents?|ingredients?|powders?|drops|medicines?|remed(?:y|ies)|repellents?|sedatives?|po[çc]\S*|reagentes?|rem[ée]dios?|legal|honest|harmless|shops?|apothecary)\b/i.test(p) || pelo && BENS[pelo][1] && p.toLowerCase().includes(BENS[pelo][1].split(' of ').at(-1));
     return { nome: `${BENS[t][remedio ? 1 : 0]} (${r})`, q, mp: q * custo, skill: k.nome, ...(novo ? { novo: t } : {}) };
 }
+// quanto rende o que se tira de bicho ou se acha por aí, em cobre, vendido numa loja comum
+const GERAL = [[/\b(?:dire|giant|shadow|frost|winter|glow\w*)\b.*\b(?:pelt|hide|fur|skin)s?\b/i, 250], [/\b(?:bear|owlbear|drake|wyvern|lynx)\b.*\b(?:pelt|hide|fur|skin|scale)s?\b/i, 300], [/\b(?:hare|rabbit|rat|squirrel)\b.*\b(?:pelt|fur|skin|hide|tail)s?\b/i, 6], [/\b(?:pelts?|hides?|furs?)\b/i, 60],
+    [/\b(?:fangs?|claws?|teeth|tooth|tusks?|horns?|antlers?|stingers?|mandibles?)\b/i, 20], [/\bfeathers?\b/i, 4], [/\b(?:scales?|shells?|carapaces?|chitin)\b/i, 30], [/\b(?:cores?|mana stones?|crystals?)\b/i, 200], [/\b(?:gems?|gemstones?|ruby|rubies|sapphires?|emeralds?|pearls?|diamonds?)\b/i, 800], [/\b(?:herbs?|roots?|mushrooms?|moss|flowers?|berr(?:y|ies))\b/i, 8],
+    [/\b(?:rings?|necklaces?|bracelets?|brooch(?:es)?|pendants?|earrings?|amulets?)\b/i, 150], [/\bpotions?\b/i, 1500], [/\b(?:daggers?|knife|knives|short ?bow|spears?|clubs?|hatchets?)\b/i, 60], [/\b(?:swords?|axes?|maces?|long ?bows?|crossbows?|hammers?|shields?)\b/i, 300], [/\b(?:chain ?mail|breastplates?|plate armou?r)\b/i, 1200], [/\b(?:leather armou?r|boots|cloaks?|helmets?|gloves|jerkins?)\b/i, 80]];
+/** Preço por alto do que a tabela de frascos e sedas não conhece. null = não dá para saber. */
+export function porAlto(nome) {
+    const n = limpa(nome), g = GERAL.find(([r]) => r.test(n)); if (!g) return null; const r = contar(nome).n.match(/\((?:Rank )?(S\+|S|A|B|C|D|E|F)\)/)?.[1];
+    return Math.max(1, Math.round(g[1] * (r ? VALE[r] / VALE.F : 1) * (/\b(?:rusty|old|broken|torn|cracked|cheap|worn|crude|chipped|ragged)\b/i.test(n) ? 0.35 : 1) * (/\b(?:enchanted|rune\w*|magic\w*)\b/i.test(n) ? 8 : /\bgold(?:en)?\b/i.test(n) ? 6 : /\bsilver\b/i.test(n) ? 2 : 1)));
+}
+const cita = (n, p) => n.split(/\W+/).some(w => w.length > 3 && !/^(?:iron|rough|leather|silver|small|with|from)$/.test(w) && new RegExp(`\\b${w.replace(/(?:es|s)$/, '')}`, 'i').test(p));
 /** Ele quer vender: os preços justos do que tem na bolsa. null se não pediu ou não tem nada disso. */
 export function vender(e, pedido) {
     const p = String(pedido || '').replace(/["“][^"”]*["”]/g, ' '); if (e.luta || !/\b(?:sell(?:ing)?|trade|for sale|find a buyer|vend(?:o|er)|negoci\w+)\b/i.test(p)) return null;
-    const tem = e.itens.map(i => ({ i, n: limpa(i), q: contar(i).q, v: preco(i, e) })).filter(x => x.v !== null); if (!tem.length) return null;
-    const citou = tem.filter(x => x.n.split(/\W+/).some(w => w.length > 4 && new RegExp(`\\b${w.slice(0, -1)}`, 'i').test(p))); return (citou.length ? citou : tem).slice(0, 5);
+    const tudo = e.itens.map(i => ({ i, n: limpa(i), q: contar(i).q, v: preco(i, e) ?? porAlto(i), certo: preco(i, e) !== null })).filter(x => x.v !== null); const tem = tudo.filter(x => x.certo || cita(x.n, p)); if (!tem.length) return null;
+    const citou = tem.filter(x => cita(x.n, p)); return (citou.length ? citou : tem).slice(0, 5);
 }
 /** "Item sold: numbing salve (E) x2. +3 silver.": tira da bolsa, corrige o preço que fugiu da conta e devolve { linha, cobre }, ou null se não é coisa daqui. */
 export function fechar(e, linha, lerDinheiro, dinheiro) {
@@ -83,3 +93,33 @@ export function comprou(linha, jogador, lerDinheiro) {
 }
 /** Ele quer comprar: o modelo precisa saber quanto há na bolsa, senão vende uma poção de 30 pratas a quem tem 5. */
 export const querComprar = (pedido) => /\b(?:buy|purchase|order|rent|hire|pay (?:him|her|them|for|the)|spend|compr(?:o|ar|e)|alug(?:o|ar|ue)|pag(?:o|ar))\b/i.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' '));
+
+// ---------------------------------------------------------------- o negócio que o modelo contou e não anunciou
+const PALAVRA = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, 'twenty-five': 25, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const VALOR = new RegExp(`\\b(\\d+|${Object.keys(PALAVRA).sort((a, b) => b.length - a.length).join('|')})[\\s-]+(copper|silver|gold)s?\\b`, 'gi');
+const emCobre = (m) => (Number(m[1]) || PALAVRA[m[1].toLowerCase()]) * { copper: 1, silver: 100, gold: 10000 }[m[2].toLowerCase()];
+const PAGOU_A_ELE = /\b(?:drops?|counts?|presses|slides?|hands?|tosses|puts|pours|pushes|gives|passes|flicks|sets|lays|throws|shoves)\b[^.!?]{0,60}\b(?:coins?|coppers?|silvers?|gold|them|pouch|purse|payment)\b[^.!?]{0,50}\b(?:your|you)\b|\b(?:drops?|counts?|presses|slides?|tosses|pours|pushes)\b[^.!?]{0,20}\binto your (?:\w+ )?(?:palm|hand)\b[^.!?]{0,40}\b(?:coins?|coppers?|silvers?|gold)\b|\byou (?:\w+ )?(?:take|pocket|accept|collect|count|scoop up) (?:the |his |her |their )?(?:\w+ )?(?:coins?|coppers?|silvers?|money|payment|pouch)\b/i;
+const ELE_PAGOU = /\byou (?:\w+ )?(?:pay|hand|count out|count|drop|press|slide|give|toss|push|set|put|lay|pass)\b[^.!?]{0,40}\b(?:coins?|coppers?|silvers?|gold|money|payment|price)\b/i;
+const semAspas = (t) => t.replace(/["“][^"”]*["”]/g, ' '); const falas = (t) => (t.match(/["“][^"”]*["”]/g) || []);
+/** O último preço dito por alguém antes do pagamento; "each" multiplica. */
+function precoDito(pars, ate, q) {
+    for (let i = ate; i >= Math.max(0, ate - 5); i--) for (const f of falas(pars[i]).reverse()) { const m = [...f.matchAll(VALOR)][0]; if (m) return emCobre(m) * (/\b(?:each|apiece|a piece|per \w+|for one)\b/i.test(f) ? q : 1); }
+    return null;
+}
+const quantosPede = (pedido, n, tem) => { const w = n.split(/\W+/).pop().replace(/s$/, ''); const m = String(pedido).match(new RegExp(`\\b(\\d+|${Object.keys(PALAVRA).join('|')})\\s+(?:of (?:the|my) )?(?:[\\w-]+ ){0,2}${w}`, 'i')); return m && !/^an?$/i.test(m[1]) ? Math.min(tem, Number(m[1]) || PALAVRA[m[1].toLowerCase()]) : m || !new RegExp(`${w}(?:s|es)\\b|\\ball\\b`, 'i').test(pedido) ? 1 : tem; };
+/** Ele pediu para vender, e as moedas caíram na mão dele sem linha do Sistema: { item, q, cobre, onde } ou null. pars: os parágrafos da narração. */
+export function vendaNaProsa(e, pedido, pars) {
+    const v = vender(e, pedido); if (!v?.length) return null; const p = semAspas(String(pedido)); const x = v.find(x => cita(x.n, p)); if (!x) return null;
+    const onde = pars.findIndex(t => PAGOU_A_ELE.test(semAspas(t))); if (onde < 0) return null; const q = quantosPede(p, x.n, x.q); const dito = precoDito(pars, onde, q); const justo = x.v * q; return { item: contar(x.i).n, q, cobre: dito === null ? justo : Math.min(dito, justo * (x.certo ? 1.25 : 6)), onde };
+}
+/** O mesmo para a compra: { nome, cobre, onde } ou null. O nome é o que ele pediu. */
+export function compraNaProsa(e, pedido, pars) {
+    const p = semAspas(String(pedido || '')); const m = p.match(/\b(?:buy|purchase|compro)\s+((?:(?:an?|the|some|one|two|three|four|five|\d+)\s+)?[\w' -]{3,50}?)(?=\s+(?:from|for|and|at|with|before|then|to)\b|[.,;!?]|$)/i); if (!m || NAO_VAI_NA_BOLSA.test(m[1]) || /\b(?:it|him|her|them|this|that|something|anything|everything|information|time)$/i.test(m[1])) return null;
+    const c = contar(m[1]), w = c.n.split(/\W+/).pop().replace(/s$/, ''); const onde = pars.findIndex(t => ELE_PAGOU.test(semAspas(t))); if (onde < 0) return null; const perto = pars.slice(Math.max(0, onde - 1), onde + 3).map(semAspas).join(' ');
+    if (!new RegExp(`\\b(?:${w}\\w*|vial|bottle|flask|bundle|package|it)\\b[^.!?]{0,50}\\b(?:your|you)\\b|\\byou (?:\\w+ )?(?:take|pocket|tuck|slip|stow|hold|pick up)\\b[^.!?]{0,30}\\b(?:${w}|vial|bottle|flask|bundle|package|it)`, 'i').test(perto)) return null;
+    const cobre = precoDito(pars, onde, c.q); return cobre === null || cobre > e.cobre ? null : { nome: c.q > 1 ? `${c.n} x${c.q}` : c.n, cobre, onde };
+}
+
+// o preço mais baixo que o mundo cobra (mundo/lore.py): se ele não tem isso, o modelo fica sabendo antes de escrever a cena
+const LOJA = [[/\b(?:healing|health) (?:potion|draught)s?\b/i, 3000], [/\bmana (?:potion|draught)s?\b/i, 4000], [/\b(?:good |steel |new )?(?:long ?|broad ?)?swords?\b/i, 800], [/\bchain ?mail\b/i, 2500], [/\bplate armou?r\b/i, 20000], [/\bhorses?\b(?! (?:meat|hair|shoe))/i, 150000], [/\bskill ?books?\b/i, 200000], [/\b(?:house|manor)\b/i, 1000000]];
+export const caroDemais = (pedido, cobre) => { const p = semAspas(String(pedido || '')).match(/\b(?:buy|purchase|compr(?:o|ar))\b([^.!?]*)/i)?.[1] || ''; const x = LOJA.map(([r, v]) => ({ m: p.match(r), v })).find(x => x.m && x.v > cobre); return x ? { nome: x.m[0], preco: x.v } : null; };

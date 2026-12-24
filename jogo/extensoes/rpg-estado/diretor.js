@@ -200,7 +200,9 @@ export function notas(e, op) {
         const calado = FALOU.test(pedido) ? 'Your own words are never quoted: go straight to what the other person answers.' : 'You say nothing aloud in this reply: your words are for the player to write.';
         if (escolhas.fim) escolhas.fim = `[${calado}]\n${escolhas.fim}`; else aoFim(`Told to "you", in the present tense. ${calado}`);   // na luta, a ordem do dado continua sendo a última
     }
-    if (!luta.luta && OF.querComprar(pedido)) aoFim(`You carry exactly ${dinheiro(e.cobre || 0)}${/\b(?:sell|vend)/i.test(pedido) ? ' before this sale' : ''}. The seller names the price first; what costs more than that is refused or bargained over, and does not change hands. A closed deal gets one line: **[System] Item bought: NAME. -PRICE.**`);
+    const caro = !luta.luta && OF.caroDemais(pedido, (e.cobre || 0) + (/\b(?:sell|vend)/i.test(pedido) ? (OF.vender(e, pedido) || []).reduce((t, x) => t + x.v * x.q, 0) : 0));
+    if (caro) aoFim(`You carry only ${dinheiro(e.cobre || 0)}, and a ${caro.nome} costs ${dinheiro(caro.preco)} at the very least: you cannot buy it, you do not find more money, and it stays with the seller to the end of this reply.`);
+    else if (!luta.luta && OF.querComprar(pedido)) aoFim(`You carry exactly ${dinheiro(e.cobre || 0)}${/\b(?:sell|vend)/i.test(pedido) ? ' before this sale' : ''}. The seller names the price first; what costs more than that is refused or bargained over, and does not change hands. A closed deal gets one line: **[System] Item bought: NAME. -PRICE.**`);
     // a última resposta saiu em terceira pessoa ("Canela walks"): o modelo copia o que vem antes, então a ordem volta
     if (ultima && !/\b(?:you|your)\b/i.test(String(ultima).replace(/["“][^"”]*["”]/g, ' ').replace(/\[Scene:[^\]]*\]|\*\*\[System\][^\n]*/gi, ' ')) && !/told to "you"/i.test(escolhas.fim || '') && !/as "you"/.test(escolhas.fim || '')) aoFim('Told to "you", in the present tense.');
     if (mt.fim) aoFim(`Already decided, about the mind: ${mt.fim}`);

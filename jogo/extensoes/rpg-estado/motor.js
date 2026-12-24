@@ -1405,6 +1405,12 @@ export function processar(cru, anterior, op) {
         } else { e.hp = 0; e.morto = true; saida.push(`${sys('HP 0. Vital signs lost.')}\n${sys(`${jogador}, Lv ${e.lv}. Died on Day ${e.dia}${e.lugar ? `, ${e.lugar}` : ''}.`)}`); }
     }
 
+    // vendeu ou comprou, a cena mostra as moedas mudando de mão, e o modelo não escreveu a linha: o negócio vale do mesmo jeito
+    if (m0 && !mexeuDinheiro && op.msgUsuario && !/\[System\][^\n]*\b(?:sold|bought|Not enough money|Items? (?:obtained|lost|given|removed))\b/i.test(saida.join('\n'))) {
+        const quais = saida.map((l, i) => i).filter(i => saida[i].trim() && !/^\*\*\[System\]|^@/.test(saida[i])); const pars = quais.map(i => saida[i]); const v = OF.vendaNaProsa(e, op.msgUsuario, pars), k = v ? null : OF.compraNaProsa(e, op.msgUsuario, pars);
+        if (v) { e.itens = tirarItem(e.itens, `${v.item} x${v.q}`); e.cobre += v.cobre; pagas.push(v.cobre); mexeuDinheiro = true; saida.splice(quais[v.onde] + 1, 0, sys(`Item sold: ${v.item}${v.q > 1 ? ` x${v.q}` : ''}. +${dinheiro(v.cobre)}.`)); }
+        else if (k) { if (!e.itens.some(i => contar(i).n.toLowerCase() === contar(k.nome).n.toLowerCase() && !(anterior.itens || []).includes(i))) guardarItem(e.itens, k.nome); e.cobre -= k.cobre; mexeuDinheiro = true; saida.splice(quais[k.onde] + 1, 0, sys(`Item bought: ${k.nome}. -${dinheiro(k.cobre)}.`)); }
+    }
     // "You hand her two copper" sem linha do Sistema: o dinheiro sai do mesmo jeito
     if (m0 && !mexeuDinheiro && e.cobre > 0) {
         const PAGA = new RegExp(`\\byou (?:\\w+ ){0,2}?(?:pay|hand|toss|slide|drop|count out|give|set|put|press|flick|push|slap|lay)\\b[^.!?\\n]{0,34}?\\b(\\d+|${Object.keys(NUM).join('|')}) (copper|silver|gold)s?\\b`, 'gi'); let total = 0; let onde = -1;
