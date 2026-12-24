@@ -256,6 +256,8 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
   (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);
+- oferece ao modelo, a cada cena em lugar perigoso, três criaturas da lista que vivem ali e cabem no nível do lugar, com as skills e o primeiro
+  sinal de cada uma. Na cidade, às vezes, oferece gente (valentão de beco, duelista, assassino). Chefes só aparecem pelas tramas;
 - deixa o modelo inventar: em cerca de 1 a cada 3 explorações em lugar selvagem, se houver encontro, ele cria um bicho que não está na
   lista, no nível do lugar. O nível, o HP e o rank das skills são conferidos, e a criatura fica guardada e pode voltar;
 - joga os dados antes de cada ação arriscada e manda o resultado pronto para o modelo narrar;

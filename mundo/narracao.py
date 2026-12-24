@@ -107,8 +107,22 @@ NOITE = ["something was in the camp while he slept; it took one thing, and moved
 LEVADO = ["alive, hurt, and listening for him; the trail is still fresh", "alive and changed: beaten, starved, marked in a way that will show for life; the trail is cold and asking around costs money or blood",
           "almost past saving: whoever comes back will not be the same person, will flinch at his voice, and may never forgive the days it took", "gone: a body, a grave or a name on a bill of sale. It is over, and everybody who knew them asks {{user}} where he was"]
 
+# Criatura inventada na hora: sozinho, o modelo repete a mesma fórmula (três em três foram "alguma-coisa Skulker" de quatro patas finas).
+# Uma linha de cada lista sorteada dá um ponto de partida diferente; o resto é com ele. Escreva o que se vê, sem poesia: ele leva ao pé da letra.
+CRIATURA = {
+    "corpo": ["low and wide, like a door that crawls", "a bird taller than a man that cannot fly", "a long body with no legs and a mouth at both ends", "the size of a cat, and there are nine of them", "a shell as big as a cart, with something soft living inside", "three legs, one of them much stronger",
+              "a deer from behind, and not from the front", "thin as a rake and twice as tall as a man", "a swarm that keeps the shape of one animal", "fat, slow and hairless, with very small eyes", "a wolf's body with hands", "flat as a hide on the ground until somebody steps near", "a tree stump that opens", "a toad as large as a bull",
+              "a snake wrapped in river stones it has glued to itself", "a crab that wears a skull", "something like a horse, with plates instead of skin", "a bat that walks on its wings"],
+    "vida": ["it digs pits and waits under a lid of leaves", "it follows wounded animals for days", "it steals bright things and lines its nest with them", "it hunts only in rain", "it guards a tree that feeds it", "it drives prey toward its young", "it eats bones and leaves the meat", "it sleeps in rivers and hunts on land", "it copies the smell of whatever it last ate",
+             "it fights only when its road is crossed", "it keeps prey alive for later", "it is afraid of one common thing, and shows it", "it hunts in pairs: one is seen, one is not", "it tastes the air for blood", "it lives in the dead bodies of bigger beasts", "it marks its borders with teeth pushed into bark"],
+    "sinal": ["bark scraped off at the height of his chest", "a circle where nothing grows", "warm stones on a cold path", "bird nests, all empty, all on the ground", "a smell of vinegar", "small bones sorted by size", "the same track, going both ways", "wet marks on dry rock", "threads of hair tied to the branches", "a hum he feels in his teeth",
+              "flies that hang in one place", "a dead fox without a wound", "leaves turned over, pale side up", "fresh claw marks above old ones"],
+}
+
 # Expressões gastas de modelo de linguagem: o gerador fica proibido de escrevê-las (não ocupam memória)
 GASTAS = """Clue found
+Skulker
+skulker
 generator
 flashlight
 gasoline
