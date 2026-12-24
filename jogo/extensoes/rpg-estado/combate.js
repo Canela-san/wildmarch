@@ -400,6 +400,7 @@ export function lutou(prosa, msg) {
     const t = prosa.replace(/["“][^"”]*["”]/g, ' ');
     if (new RegExp(`\\byou (?:\\w+ ){0,3}?(?:${GOLPE})\\w*\\b|\\byour (?:\\w+ )?(?:blade|knife|dagger|sword|stone|rock|spear|arrow|axe|fist|skill|spell|flame|venom|web|horn|charge)\\w* (?:\\w+ ){0,2}(?:\\w+s|sinks?|bites?|finds?)\\b`, 'i').test(t)) return true;
     const m = String(msg || '').replace(/["“][^"”]*["”]/g, ' ');
+    if (/\bI\b[^.!?\n]{0,30}\b(?:hunt|trap|snare|catch|fish|stalk)\w*\b/i.test(m) && /\b(?:strike|blow|stone|rock|blade|dagger|knife|trap|snare|hook|spear|throw|noose)\b[^.!?]{0,60}\b(?:connect|land|sink|find|crush|hit|snap|clos|bit|pin|tak)\w*/i.test(t)) return true;   // "The strike is quick, the stone connecting with a dull thud"
     return new RegExp(`\\bI (?:\\w+ ){0,3}?(?:${GOLPE}|fight)\\w*\\b`, 'i').test(m)
         || new RegExp(`\\bI\\b[^.!?\\n]*?(?:,|\\band|\\bthen) (?:\\w+ ){0,2}?(?:${GOLPE}|fight)\\w* (?:it|him|her|them|one|at|its|his|the)\\b`, 'i').test(m);   // "I hide, wait for it to come close and hit it with a stone"
 }
