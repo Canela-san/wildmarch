@@ -242,6 +242,19 @@ export function skillSozinha(e, luta, pedido, ultima, tabela, B, semente) {
 const QUER = [[/\b(?:psychic\w*|minds?|mental\w*|telepath\w*|thoughts?|emotions?|illusions?|mente|ps[íi]quic\w*)\b/i, /^(?:Emotion Sense|Thought Reading|Intent Sense|Truth Sense|Mind (?:Sense|Link|Spike|Break)|Phantasm|Suggestion|Stir Emotion|Sense Twist|Lull|Hypnosis|Memory Touch|Mental Torment|Domination|Hex of Fear|Charm)$/],
     [/\b(?:venom\w*|poison\w*|toxic|toxins?|venenos\w*|veneno)\b/i, /venom|poison|toxi/i], [/\b(?:webs?|silk\w*|seda|teia)\b/i, /web|silk/i], [/\b(?:regenerat\w*|regrow\w*|heals? (?:itself|themselves)|regenera\w*)\b/i, /regenerat|hibernat|royal jelly/i], [/\b(?:sounds?|noises?|clicks?)\b/i, /clicker|echo|mimicry|shriek|roar/i], [/\b(?:acid\w*|corrosive)\b/i, /acid|rot venom/i], [/\b(?:frost|cold|ice)\b/i, /frost|ice/i]];
 const PROCURA = /\b(?:look(?:ing|s)?|search(?:ing|es)?|hunt(?:ing|s)?|seek(?:ing|s)?|find(?:ing)?|track(?:ing)?|want|need|procur\w*|ca[çc]\w*|quero|achar)\b/i;
+// "Four men step out from between the crates with nets and clubs": gente sem nome de bicho também é inimigo, e sem isto a luta saía sem dado
+const GENTE_ARMADA = /\b(?:m[ae]n|wom[ae]n|figures?|strangers?|attackers?|assailants?|toughs?|brutes?|gang|captors?|jailers?|handlers?|sentr(?:y|ies)|guards?|raiders?|riders?|soldiers?|lookouts?)\b/i;
+const ARMA_NA_MAO = /\b(?:nets?|clubs?|cudgels?|kni(?:fe|ves)|blades?|swords?|daggers?|cutlass(?:es)?|crossbows?|axes?|whips?|chains|saps?|hatchets?|spears?|maces?|bows?)\b/i;
+const AMEACA = /\b(?:steps? out|surround\w*|block\w*|clos(?:e|es|ing) in|draws?|drew|raises?|lunges?|charges?|circl\w*|corner\w*|rush\w*|swings?|advance\w*|attack\w*|leaps? at|come[s]? at|spread out|bars? the|fan out|behind you|trap\w*|ambush\w*|grabs?)\b/i;
+export function genteHostil(pedido, cena, e, B, semente = '') {
+    const p = String(pedido || ''); if (/\b(?:spar\w*|practi[cs]e|train\w*|dummy|target|arm.?wrestl\w*|playful\w*|joking\w*)\b/i.test(p)) return null;
+    if (!GENTE_ARMADA.test(p) && !/\b(?:him|her|them|leader|one|ones|both|all|nearest|closest|first|boss|captain)\b/i.test(p) && !/\b(?:fight|attack|charge)\b/i.test(p)) return null;
+    const fr = cena.split(/(?<=[.!?…])\s+/).slice(-14); const nomes = (e.com || []).map(n => n.split(' ')[0]); const doOutro = (f) => !nomes.some(n => f.includes(n)) && !/\b(?:friend|ally|allies|beside you)\b/i.test(f);
+    const hostis = fr.filter(f => GENTE_ARMADA.test(f) && ARMA_NA_MAO.test(f) && doOutro(f)); const ameaca = fr.some(f => GENTE_ARMADA.test(f) && AMEACA.test(f) && doOutro(f)); if (!hostis.length || !ameaca) return null;
+    const t = fr.join(' '), terr = terreno(e.lugar, e.terr); const tem = (r) => r.test(t);
+    const nome = tem(/\b(?:nets?|cages?|shackles|slave\w*|merchandise|the cargo|collars?)\b/i) ? 'Slaver' : tem(/\b(?:tabards?|badges?|city watch|town watch|halberds?|in the name of|under arrest|uniform\w*)\b/i) ? 'Town guard' : tem(/\b(?:robes?|chant\w*|ritual|masks?)\b/i) ? 'Cultist' : tem(/\b(?:cutlass\w*|deck|boarding)\b/i) ? 'Pirate' : BRAVO.has(terr) ? 'Bandit' : 'Cutthroat';
+    const b = B.porNome.get(nome); return b ? novaLuta(b, b.lv[0] + sorteio(`${semente}${nome}${e.dia}${e.lugar}`) % 4) : null;   // gente comum daquele ofício, e não o melhor deles
+}
 export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narração), semente, rnd, carta }
     const { pedido, ultima, tabela, B, N, semente, rnd, carta } = op;
     const linhas = []; const escolhas = {};
@@ -259,6 +272,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         const cena = String(ultima).replace(/["“][^"”]*["”]/g, ' ').replace(/\b(?:like|than|as if|of) (?:an?|the|some|two)\b[^,.;!?\n]{0,50}/gi, ' ').slice(-1500);
         const alvo = achar(pedido, B).find(x => !jaMorto(x.b)) || !pulou && !procura && achar(cena, B).find(x => !jaMorto(x.b));
         if (alvo) luta = novaLuta(alvo.b, nivelDito(alvo.b, `${ultima}\n${pedido}`) ?? op.visto?.(alvo.b) ?? nivelDe(alvo.b, e, semente));
+        else if (!pulou && !procura) luta = genteHostil(pedido, cena, e, B, semente);
     }
     const tipo = comMente && luta ? 'luta' : tipoDeAcao(pedido, !!luta);
     const trivial = luta && (luta.lv <= e.lv - 5 || (luta.porte === 'enxame' && luta.lv <= e.lv + 1));

@@ -787,7 +787,7 @@ export function processar(cru, anterior, op) {
     const prosa = blocos.filter(b => b.tipo === 'prosa').map(b => b.linhas[0]).join('\n');
     const machucou = () => prosa.length < 1500 || feriu(prosa) || /\b(?:you (?:\w+ )?(?:fall|slip|trip|vomit|retch|faint|collapse|bruise)|poison\w*|venom|fever|starv\w*|frostbit\w*|whip\w*|lash\w*|beat(?:en|ing)s?|wounds?|(?:iron|blade|knife|brand|boot|fist|club|needle|hook|rope|teeth|claws?)\b[^.!?]{0,30}\byour)\b/i.test(prosa);
     const usouMagia = () => prosa.length < 1500 || (anterior.skills || []).some(k => new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(`${cru}\n${op.msgUsuario || ''}`)) || SINAL_MAGIA.test(`${op.msgUsuario || ''}\n${prosa}`);
-    const saida = []; let mpNegado = false;
+    const saida = []; let mpNegado = false, mpDaTabela = false;
     const pedacos = [...cru.matchAll(/^\W*\[System\]\W*HP\s*[-−–]\s*(\d+)/gim)].map(x => +x[1]); let faltamPedacos = 0; { let t = 0; const k = pedacos.findIndex(n => (t += n) === op.dado?.dano); if (op.dado?.dano && k > 0) faltamPedacos = k + 1; }   // -175 e -106: o golpe de 281 contado em dois; o número que vier depois já é outra coisa
     const ganhas = []; const copias = {}, abates = {};   // cópias de cada skill e quantos de cada bicho nesta resposta
     const RE_MORTE = /\b(killed|defeated|slain|dies|died|destroyed|eliminated)\b/i;
@@ -1162,6 +1162,8 @@ export function processar(cru, anterior, op) {
                         continue;
                     }
                 }
+                // "Arrow hit. -12 HP." depois de a Sela atirar: o golpe é do lado dele, e quem perde é o outro
+                if (m0 && !doJogador && /^(?:[\w'-]+ ){0,3}(?:hits?|connects?|landed|lands|strikes?|struck|confirmed|successful)\b[^\d]*[-−–]\s*\d+\s*HP\b/i.test(topo) && !/\b(?:you|your|taken|received|suffered)\b/i.test(topo) && !/\b(?:you|your)\b/i.test(ultimoPar().replace(/["“][^"”]*["”]/g, ' '))) continue;
                 const emPedacos = faltamPedacos > 0 && !doJogador && /^\W*HP\b/.test(topo); if (emPedacos) faltamPedacos--;
                 // "HP -20." solto numa cena de taverna, sem golpe, queda nem veneno: sobra de exemplo
                 if (m0 && /^\W*HP\s*:?\s*[-−–]\s*\d+\W*$/.test(topo) && !op.dado?.dano && (!e.luta && !anterior.luta || !op.dado && !/\b(?:you|your)\b/i.test(ultimoPar().replace(/["“][^"”]*["”]/g, ' '))) && !machucou()) return [];   // com bicho à vista: só se o parágrafo de cima nem fala dele
@@ -1191,6 +1193,12 @@ export function processar(cru, anterior, op) {
             }
             if (m && m0 && donoMp && !donoMp.dele) continue;   // quem gastou foi a Mira, ou o bicho
             if (m && m0 && !donoMp) { const q = !new RegExp(`\\b(?:${e.skills.map(k => esc(k.nome)).join('|') || '-'})\\b`, 'i').test(op.msgUsuario || '') && donos.agente(ultimoPar()); if (q) { if (!q.nome) return []; txt = /^\W*(?:MP|[-−–]\s*\d)/.test(topo) ? `${q.nome} ${txt.replace(/^\W*(?=MP|[-−–]\s*\d)/, '')}` : txt; continue; } }
+            // "Horn Charge used. -10 MP." e a tabela diz 5: na tela e na ficha vale a tabela
+            if (m && m0 && !op.mente && !op.eu && !op.oficio) {
+                const ks = (anterior.skills || []).filter(k => topo.toLowerCase().includes(k.nome.toLowerCase())); const cu = ks.length === 1 && !EF.faz(ks[0], tabela) ? Math.max(0, ...[...efeito(ks[0], tabela).matchAll(/(\d+) MP/g)].map(x => +x[1])) : 0;
+                if (cu === +m[1]) mpDaTabela = true;
+                if (cu && cu !== +m[1] && +m[1] < 60) { txt = txt.replace(new RegExp(`([-−–]\\s*)${m[1]}(?=\\s*MP\\b)|(\\bMP\\s*:?\\s*[-−–]\\s*)${m[1]}\\b`), (_, a, b) => `${a || b}${cu}`); m = [m[0], String(cu)]; mpDaTabela = true; }
+            }
             if (m && !/cost|a minute|per/i.test(l)) gastoMp += +m[1];
         }
         // --- o que ele fabricou: quem conta é o código (oficio.js); a linha do modelo sobre o mesmo frasco sobra
@@ -1568,6 +1576,7 @@ export function processar(cru, anterior, op) {
                 c.mp = magia ? Math.max(c.mp, mpAntes - Math.ceil(e.mpMax * 0.1)) : mpAntes;
             }
         }
+        if (mpDaTabela && !cura.MP && mpExato === null && c.mp !== undefined && c.mp > mpAntes - gastoMp && c.mp <= mpAntes) c.mp = mpAntes - gastoMp;
         if (gastoMp && mpExato === null && c.mp !== undefined && c.mp < mpAntes - gastoMp) c.mp = mpAntes - gastoMp;   // o gasto anunciado é o que ele vê
         // a poção que ele bebeu cura e sai da bolsa, mesmo que o modelo esqueça a linha
         const gole = m0 && bebeuPocao(op.msgUsuario, prosa, anterior.itens || []);
@@ -1626,6 +1635,8 @@ export function processar(cru, anterior, op) {
     }
     e.hp = Math.min(e.hpMax, Math.round(e.hp)); e.mp = Math.max(0, Math.min(e.mpMax, Math.round(e.mp)));
     
+    // "Greywater docks" depois de "Greywater, docks": a cidade continua sendo a cidade
+    if (c.lugar && !c.lugar.includes(',')) { const a = e.lugar.split(',')[0].trim(); if (a.length > 3 && c.lugar.startsWith(`${a} `) && /^[a-z]|^(?:The|Old|North|South|East|West|Upper|Lower|Market|Docks?|Gate|Square|Harbou?r)\b/.test(c.lugar.slice(a.length + 1))) c.lugar = `${a}, ${c.lugar.slice(a.length + 1)}`; }
     if (c.lugar && e.lugar) {   // "North of the slaver camp, the Wildmarch", "The Wildmarch, north...": a cidade ou a mata vem primeiro e sem artigo
         const a = e.lugar.split(',')[0].trim(); const sem = (t) => t.replace(/^the /i, '').trim().toLowerCase(); const ps = c.lugar.split(/\s*,\s*/);
         if (a.length > 3 && ps[0] !== a) { const i = ps.findIndex(p => sem(p) === sem(a)); if (i >= 0) c.lugar = [a, ...ps.filter((_, k) => k !== i)].join(', '); }
