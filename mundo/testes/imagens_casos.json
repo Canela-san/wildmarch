@@ -727,7 +727,9 @@
   ],
   "hora": "evening",
   "regiao": "greywater",
-  "t": "Mira sits down on the other side and rubs her knee. She does not look at you when she talks. The wood pops, and for a while neither of you says a thing.\n\n\"You ask a lot of questions,\" she says."
+  "t": "Mira sits down on the other side and rubs her knee. She does not look at you when she talks. The wood pops, and for a while neither of you says a thing.\n\n\"You ask a lot of questions,\" she says.",
+  "folga": 1,
+  "proibe": "c_miracamp"
  },
  {
   "n": "perto do riacho não é chegar ao riacho",
@@ -751,5 +753,43 @@
   "hora": "noon",
   "regiao": "greywater",
   "t": "The ferns part ten paces ahead. A goblin steps out, skinny and grey-green, with a rusty knife in one hand and a rabbit in the other. It stares at you with yellow eyes and shows its teeth.\n\n**[System] Detected: Goblin (Lv 3) | Skills: Sneak (F)**\n\nThe goblin drops the rabbit. The knife stays where it is."
+ },
+ {
+  "n": "Mira e Sela lado a lado na estrada: a imagem das duas",
+  "quer": [
+   "dupla_1"
+  ],
+  "lugar": "Wildmarch, forest road",
+  "antes": "Wildmarch, forest road",
+  "hora": "morning",
+  "regiao": "greywater",
+  "com": [
+   "Mira Thornwood",
+   "Sela"
+  ],
+  "ja": [
+   "mira",
+   "sela"
+  ],
+  "folga": 2,
+  "t": "The road bends south between the oaks, and the morning comes through them in long bars. Mira and Sela walk side by side ahead of you, not quite talking, their steps falling into the same rhythm on the forest road.\n\n\"You walk loud,\" Sela says. \"You talk loud,\" Mira answers."
+ },
+ {
+  "n": "só a Mira na estrada: nunca a imagem das duas",
+  "quer": [],
+  "lugar": "Wildmarch, forest road",
+  "antes": "Wildmarch, forest road",
+  "hora": "morning",
+  "regiao": "greywater",
+  "com": [
+   "Mira Thornwood"
+  ],
+  "ja": [
+   "mira",
+   "sela"
+  ],
+  "folga": 2,
+  "proibe": "dupla_.*",
+  "t": "The road bends south between the oaks, and the morning comes through them in long bars. Mira walks a few steps ahead of you on the forest road, one hand on the strap of her quiver, and does not look back."
  }
 ]

@@ -1640,6 +1640,24 @@ _n(NOVAS_PERTO,
 )
 
 # ---------------------------------------------------------------- Mais lutas com o que mais aparece (o bicho vem para cima de você)
+# Mira e Sela juntas. Só saem certas com cada uma descrita no próprio parêntese, começando pela cor do cabelo: com "woman on the
+# left / on the right" as roupas trocam de dona. Aparecem quando as duas estão no mesmo trecho da história.
+DUPLA = []
+def juntas(gid, pedido, legenda):
+    return (gid, "cena", "Mira and Sela", ["Mira"], ["Sela"], "2girls, adult women, mature female, "
+            "(redhead woman with long dark red hair in a single braid, grey-green eyes, thin scar across eyebrow, worn brown leather armor, dark green short cloak:1.1), "
+            "(black-haired woman with short black hair, bob cut, grey eyes, small hoop earrings, white long sleeve shirt, brown leather corset vest, leather shoulder pauldron:1.1), " + pedido,
+            {"grupo": "dupla", "repetir": 20, "regiao": [], "legenda": legenda, "neg": "3girls, 1boy, twins, same hair color"})
+_n(DUPLA,
+ juntas("dupla_1", "walking side by side on a forest road, morning light, looking at each other, cowboy shot", "two women walk side by side on a forest road in the morning"),
+ juntas("dupla_2", "sitting side by side by a campfire, talking, small smiles, night, forest, cowboy shot", "two women talk beside a campfire at night"),
+ juntas("dupla_3", "back to back, holding weapons, determined, surrounded, forest, dusk, dynamic angle, cowboy shot", "two women fight back to back in the forest"),
+ juntas("dupla_4", "sitting at a tavern table, laughing, mugs of ale, warm light, upper body", "two women laugh over mugs of ale at a tavern table"),
+ juntas("dupla_5", "leaning over a map on a wooden table, planning, serious, candlelight, night, upper body", "two women plan a route over a map by candlelight"),
+ juntas("dupla_6", "facing each other, arguing, annoyed, arms crossed, forest camp, daylight, cowboy shot", "two women argue face to face in the camp"),
+ juntas("dupla_7", "sheltering together under a rock overhang, heavy rain, wet hair, tired, forest, evening, cowboy shot", "two women shelter from the rain under a rock"),
+)
+
 def fera(gid, titulo, chaves, pedido, legenda, neg="", regiao="", grupo=""):
     """Bicho sozinho, visto pelos seus olhos: sai melhor do que com o Canela na cena, porque nada dele passa para o monstro."""
     if "skinny goblin" in pedido or "small goblins" in pedido: neg = ", ".join(filter(None, [neg, "orc, giant, muscular goblin"]))   # goblin é baixo e magro
@@ -2371,7 +2389,7 @@ _guarda = set(_segundos + _ja_da + _lendas)
 _de_perto = [i for i in _variado if i in _perto and i not in _guarda]
 _de_longe = [i for i in _variado if i not in _perto and i not in _guarda]
 # quem anda com você: aparece em toda resposta, então as imagens novas dela vêm antes das repetições dos outros
-_GRUPO_DELE = [i for i in _repeticoes if re.fullmatch(r"(?:mira|sela|dupla_)\d+", i)]
+_GRUPO_DELE = DUPLA + [i for i in _repeticoes if re.fullmatch(r"(?:mira|sela)\d+", i)]
 PRIORIDADE = list(dict.fromkeys(_AGORA + _SEU + _SUAS_MEIO + _de_perto + _ja_da + _de_longe + _SUAS_FIM + _k2 + [i for i in _depois if i not in _guarda]
                                 + _GRUPO_DELE + _lendas + _segundos + _repeticoes))
 
