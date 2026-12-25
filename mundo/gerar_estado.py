@@ -54,6 +54,9 @@ for f in tramas.FIOS:
     for v in f["variantes"]:
         if nomes - set(v): erros.append(f"trama {f['id']}: falta {nomes - set(v)} em uma variante")
     if nomes and not f["variantes"]: erros.append(f"trama {f['id']}: usa {nomes} e não tem variantes")
+gente_da_historia = {b["nome"] for b in bestiario.BICHOS if b.get("p")}
+for onde, x in [("trama " + f["id"], f) for f in tramas.FIOS] + [("notícia '" + n["t"][:40] + "'", n) for n in regioes.NOTICIAS]:
+    if x.get("q") and x["q"] not in gente_da_historia: erros.append(f"{onde}: é sobre '{x['q']}', que não está no bestiário")
 for b in bestiario.BICHOS:
     for k in b["skills"]:
         if k not in skills.SKILLS: erros.append(f"{b['nome']}: a skill '{k}' não está em skills.py")
@@ -74,7 +77,7 @@ if erros:
 # ---------------------------------------------------------------- grava
 # gente que já tem personalidade no mundo: não ganha carta sorteada
 conhecidos = sorted({k for e in entradas if e["y"] in ("gente", "quem", "coracao", "faccao", "evento") or re.match(r"Faction|Reincarnator|Greywater:|Wildmarch:|Goblins:|Corruption|Moldehall|The Butcher|Place: The Salted Anchor", e["t"])
-                     for k in e["k"] if re.match(r"[A-Z][a-z]+", k)})
+                     for k in e["k"] if re.match(r"[A-Z][a-z]+", k)} | {b["nome"] for b in bestiario.BICHOS if b.get("p")})
 escreve = lambda nome, d: (EXT / nome).write_text(json.dumps(aplicar(d), ensure_ascii=False, indent=1))
 EXT.mkdir(exist_ok=True)
 js = lambda v: json.dumps(v, ensure_ascii=False)

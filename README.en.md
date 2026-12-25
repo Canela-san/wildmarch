@@ -28,7 +28,7 @@ the world does not wait for you: people keep secrets, some creatures are far bey
   do not change because the model got confused.
 - **Skills to steal, merge and raise.** There are more than 200 ready-made skills across eight ranks, and the model can invent more. You can steal one from each enemy,
   fuse two together, or build a master of poisons, minds or shadows that grows with everything it absorbs. Some exist only once in the world.
-- **A handwritten world.** Ardenfall has ten regions, about 300 entries for places and people, 255 creatures and dozens of plots. Only what belongs to your
+- **A handwritten world.** Ardenfall has ten regions, about 350 entries for places and people, 268 creatures and dozens of plots. Only what belongs to your
   current location enters the scene.
 - **Slow mysteries.** The model only knows the current step of each plot. It cannot spoil the ending, because it has not been told what it is.
 - **Consequences.** You can die, be captured, lose a companion or become wanted. You can also go back to any decision and try again.

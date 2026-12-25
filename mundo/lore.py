@@ -45,6 +45,12 @@ MUNDO = [
  "Wildmarch). Six are still unknown. When anyone achieves something no one has done before (first clear of a "
  "dungeon, first to Lv 50, killing a Demon General), the System makes a world announcement every reincarnator "
  "hears. A Unique Skill can only pass to another person through death; in its new owner it is no longer EX, but has the rank of the one who died, and can be raised.", 2),
+("GM secret: those who came before the Thirteen",
+ ["earlier list", "earlier lists", "closed list", "closed lists", "before the thirteen", "others from Earth", "somebody from Earth", "came from Earth", "another reincarnator", "older souls", "the Ferry", "the Tunnel"],
+ "[GM SECRET - slow clues only, never a list]\nThe Thirteen are not the first. The System has drawn souls before, each time from a single accident, each time with a list of its own, and "
+ "a list closes when the next one opens; the Ranking shows only the Thirteen. Of the oldest list, three hundred years ago, one is left; of a theatre fire, a hundred and sixty years ago, one; of a ferry in a winter sea, "
+ "forty-one years ago, four; of a tunnel, sixteen years ago, eight. They have had time to become somebody: some are saints to everyone, some rule, some hide, some have gone very wrong. "
+ "Only a slip gives them away: a song, a brand, a word that does not exist here. None of the lists was ever finished, and nobody knows what for.", 2),
 ("System: skills that exist only once",
  ["one of a kind", "one-of-a-kind", "singular skill", "singular skills", "nobody else has", "nothing else has"],
  "[The System - skills that exist only once]\nOnce in a great while a beast or an ordinary person is born with a skill that nothing else in the world has. It is stronger than its kind, behaves oddly, and rarely gets old: collectors, the Guild (10 gold for a true report) and the Church look for it. When its owner dies the skill is gone, unless somebody can take it.", 2),

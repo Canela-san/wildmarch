@@ -37,7 +37,7 @@ R.povoado("Astralis Academy", "Astralis|House Ash|House Sun|House Moon|House Iro
         "Ophelia Strand": "headmistress|director|principal",
         "Sunk Stacks": "library|books|archive|librarian",
         "the refectory": "food|breakfast|lunch|dinner|kitchen",
-        "the Leak": "dormitory|dorm|my room|my bed|common room",
+        "the Leak": "dormitory|dorm|my room|my bed|a bed|the beds?|common room",
         "Dueling Glass": "duel|duels|arena|training|practice",
         "Cadmus Weir": "professor|teacher|lesson|class|lecture",
         "Nurse Bettany": "nurse|infirmary|healer|bandage",

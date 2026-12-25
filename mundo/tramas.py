@@ -10,6 +10,7 @@
 #     a situação diz como o mundo se comporta; os FATOS ficam nas pistas, soltos um a um quando o jogador investiga
 #     o passo só avança depois de todas as pistas (ou do dobro das respostas, se o jogador ignorar a trama)
 #   variantes: {x} no texto vira o valor da variante sorteada no começo da partida
+#   quem: a trama é dessa pessoa, e acaba se ela morrer
 #   proibe: {passo: [palavras]}: antes desse passo (contando do 1) o gerador não consegue escrever essas palavras
 FIOS = []
 MODELOS = []
@@ -19,9 +20,9 @@ def est(texto, pistas=(), respostas=6, dias=0, onde=""):
     return {"t": " ".join(texto.split()), "p": [" ".join(p.split()) for p in pistas], "n": respostas, "d": dias, **({"o": onde} if onde else {})}
 
 
-def fio(id, titulo, chaves, estagios, variantes=(), rumor="", proibe=None, r=()):
+def fio(id, titulo, chaves, estagios, variantes=(), rumor="", proibe=None, r=(), quem=""):
     FIOS.append({"id": id, "titulo": titulo, "chaves": chaves, "estagios": estagios, "variantes": list(variantes), "rumor": rumor,
-                 "proibe": [{"ate": k, "w": v} for k, v in (proibe or {}).items()], "r": list(r)})
+                 "proibe": [{"ate": k, "w": v} for k, v in (proibe or {}).items()], "r": list(r), **({"q": quem} if quem else {})})
 
 
 # Quando não é hora de pista, o modelo recebe uma destas no lugar (senão ele inventa a solução)

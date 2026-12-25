@@ -59,7 +59,8 @@ cada coisa no arquivo certo: um padre escrito em `saltmere.py` nunca aparece em 
 | Um acontecimento do dia | `R.evento(…)` | sorteado quando nada mais está acontecendo |
 | Um motivo para viajar | `R.gancho("saltmere", texto)` | aparece no quadro da guilda, na taverna ou na conversa, sem insistir |
 | Uma estrada | `rota(…)` em `estradas.py` | dias de viagem, preço e as paradas do caminho |
-| Uma notícia do mundo | `noticia(dia, texto)` em `estradas.py` | chega às tavernas depois daquele dia |
+| Uma notícia do mundo | `noticia(dia, texto)` em `estradas.py` | chega às tavernas depois daquele dia. Ela conta como as coisas estão, e nunca um passo de trama: o que é longe espera pelo jogador |
+| Alguém poderoso de outra época, com trama e notícias próprias | `trama(…)`, `publico(…)` e `segredo(…)` em `antigos.py` (tem spoilers) | `fio(quem=)` e `noticia(quem=)` param quando a pessoa morre; `noticia(dias, …, quem=, morto=True)` só corre depois da morte |
 
 No começo de cada arquivo, `parece` são as palavras de quem descreve o lugar sem saber o nome ("a dwarf city under the mountain"): é assim
 que uma história nova começa na região certa.

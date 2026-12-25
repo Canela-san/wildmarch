@@ -434,6 +434,34 @@ renascido("Saint Elara", "Saint Elara", 31, {"Miracle": "C", "Heal": "C"},
 renascido("Cassius Vire", "Cassius Vire", 22, {"Binding Contract": "D", "Dirty Fighting": "D"},
   "does not fight; six men who have signed do, and he reads to them from a small book", "he keeps his own word, always, to the letter", "a clause read aloud twice", bando="six bodyguards")
 
+# ---- os que vieram antes dos treze (SPOILERS; regioes/antigos.py)
+renascido("Owain Hallard", "Owain Hallard, Owen Hallard, Hallard, Good Knight, Ser Owain", 57, {"Dinner Bell": "A", "Swordsmanship": "A", "Mounted Charge": "B"},
+  "fights like a man on a statue, sword high, back to the crowd; when it goes badly he rings, and the woods begin to move", "they are not tame, and he is made of meat like anybody", "every dog in the valley sitting up at once")
+renascido("Jonah Reck", "Jonah Reck, Jonah, Reck", 81, {"Headcount": "S", "Vital Point": "A", "Silent Step": "A", "Assassinate": "A"},
+  "walks up, says 'excuse me', and touches people once each; he does not hurry, and is not angry", "he likes to talk to anybody from Earth, and will put it off for a good conversation, a game or a bet", "two numbers in chalk on a door")
+renascido("Dagny Holm", "Dagny Holm, Dagny", 49, {"Threshold": "B", "Heal": "D"},
+  "nobody can be hurt under her roof, neither she nor he; she takes the weapon out of his hand and gives him a bowl", "she only has to be on the wrong side of her own door", "a lamp in a window, and nine names on the lintel")
+renascido("Conrad Haas", "Conrad Haas, Magistrate Haas, Haas", 66, {"Verdict": "S", "Truth Sense": "A", "Command": "B"},
+  "remains seated; he asks a question, and whoever has done it falls by himself", "it needs a sentence, spoken to the end, and he has to believe it; he listens to evidence, always", "a covered looking-glass", bando="a clerk with shaking hands")
+renascido("Julian Averill", "Julian Averill, Lord Averill, Barnaby Fitch", 61, {"Next of Kin": "S", "Mimicry": "A", "Swordsmanship": "B"},
+  "a stage duel, quite lethal, with remarks to the gallery; he has died eight times and does not mind it much", "he cannot resist an exit; and he goes to the nearest of his blood, wherever that is", "somebody buttering his bread on the wrong side")
+renascido("Benno Achterberg", "Benno Achterberg, Uncle Benno, Benno", 38, {"Homesick": "C", "Dirty Fighting": "D"},
+  "does not fight; he cries, and holds on to {{user}}'s sleeve until the others arrive", "he would rather be stopped", "a smell of home cooking where there cannot be one")
+renascido("Gil Pereira", "Gil Pereira, Gil the baker", 23, {"Good as New": "D"},
+  "does not fight; he takes off his gloves, holds out both hands and begs him to stay where he is", "everything", "a loaf still steaming after a week")
+renascido("Ursula Brandt", "Ursula Brandt, Sister Ursula, Sunday Sister", 44, {"Clean Cut": "B", "Vital Point": "B"},
+  "brisk, bare-armed, one stroke at a time; what she touches comes off, and does not hurt", "she is afraid of nothing, and so she does not duck", "a shelf on which something is laughing")
+renascido("Casper Rosander", "Casper Rosander, Casper, Rosander", 59, {"Encore": "A", "Resonance": "B"},
+  "plays; and each time {{user}} has nearly reached him, the evening begins again and he is at the door", "his fingers, and any honest word about the music", "wax a foot deep under new candles", bando="a hundred and twelve guests, who only want to dance")
+renascido("Amos Tillery", "Amos Tillery, Brother Amos, Amos", 53, {"Unburden": "A", "Lull": "A", "Emotion Sense": "A"},
+  "asks what the matter is, and the reason for the fight goes out of one's head", "whoever keeps a pebble in his shoe; and he is full to the brim", "six hundred people smiling in the rain", bando="anybody who has had tea with him")
+renascido("Teodora Lupu", "Teodora Lupu, Teodora, Standing Queen", 68, {"Fealty": "S", "Brute Force": "S", "Shield Wall": "A"},
+  "stands, and hits like eleven thousand; for each wound he gives her somebody sits down in Upright", "she knows their names, and will stop before he does", "a stone with two hollows worn into it")
+renascido("Rupert Stroud", "Rupert Stroud, Mr. Stroud, Stroud", 55, {"Fair Game": "A", "Archery": "A", "Tracking": "A"},
+  "gives an hour's start, and means it; then the whistle, the beaters and very good shooting", "he will not break his own rules, not even to save his life", "a green lawn", bando="six guests and their beaters")
+renascido("Ingrid Solheim", "Ingrid Solheim, Ingrid, Night Nurse, Solheim", 84, {"Last Wishes": "S", "Heal": "A", "Lull": "S", "Life Sense": "S"},
+  "does not raise her voice; she has four other people's gifts and uses each as gently as its owner did; at the end she sits down beside him", "she never takes a hand that is not given", "a small clock, stopped at ten past four")
+
 # ------------------------------------------------------------------ para os testes: python3 bestiario.py
 if __name__ == "__main__":
     import skills

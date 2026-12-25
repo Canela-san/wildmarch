@@ -398,7 +398,8 @@ export function lerHora(txt) {
     const h = todas.find(x => new RegExp(`\\b${x}\\b`).test(t));
     return h ? (SINONIMOS[h] || h) : null;
 }
-const lerCom = (txt) => limpo(txt).split(/\s*(?:,|;|&| and )\s*/).map(s => s.replace(/\(.*?\)/g, '').trim())
+const semNomeProprio = (t) => t.replace(/\b(?:Unnamed|Unknown|Nameless|Mysterious|Hooded|Masked) [A-Z]?[a-z]+\b/g, (x) => x.toLowerCase());   // "Unnamed Man" não é nome
+const lerCom = (txt) => semNomeProprio(limpo(txt)).split(/\s*(?:,|;|&| and )\s*/).map(s => s.replace(/\(.*?\)/g, '').trim())
     .filter(s => s && s.length < 40 && /^[A-Z]/.test(s) && !/^(nobody|no one|none|alone|unknown|you|N\/A)$/i.test(s)).slice(0, 6);
 
 const TURMA = /^(?:the )?(?:(?:whole|rest of the) )?(?:groups?|party|others|team|companions?|allies|everyone|rest|crew|company)$/i;
@@ -490,7 +491,7 @@ function lerCena(conteudo, e, textoTodo, jogador, pulo = 0, dormiu = false) {
     for (const campo of conteudo.split('|').map(s => limpo(s.replace(/\]$/, '')))) {
         let m;
         if ((m = campo.match(/^Day\s*(\d+)\s*,?\s*(.*)$/i))) { r.dia = +m[1]; r.hora = lerHora(m[2]); }
-        else if ((m = campo.match(/^With\s*:?\s*(.*)$/i))) { r.com = lerCom(m[1]).filter(n => !mesmaPessoa(n, jogador)); r.vagos = limpo(m[1]).split(/\s*(?:,|;|&| and )\s*/).map(n => n.replace(/\(.*?\)/g, '').trim()).filter(n => /^(?:an?|the|two|three|four|\d+)\s|^[a-z]/i.test(n) && !/^[A-Z][a-z]+(?: [A-Z]|$)/.test(n) && !/^(?:nobody|no one|none|alone|unknown|you|n\/a|everyone|others?)\b/i.test(n) && n.length < 41).map(n => n.toLowerCase()); }
+        else if ((m = campo.match(/^With\s*:?\s*(.*)$/i))) { r.com = lerCom(m[1]).filter(n => !mesmaPessoa(n, jogador)); r.vagos = semNomeProprio(limpo(m[1])).split(/\s*(?:,|;|&| and )\s*/).map(n => n.replace(/\(.*?\)/g, '').trim()).filter(n => /^(?:an?|the|two|three|four|\d+)\s|^[a-z]/i.test(n) && !/^[A-Z][a-z]+(?: [A-Z]|$)/.test(n) && !/^(?:nobody|no one|none|alone|unknown|you|n\/a|everyone|others?)\b/i.test(n) && n.length < 41).map(n => n.toLowerCase()).filter((n, i, l) => l.indexOf(n) === i); }
         else if ((m = campo.match(/^HP\s*:?\s*(\d+)(?:\s*\/\s*(\d+))?/i))) { r.hp = +m[1]; if (m[2]) r.hpDe = +m[2]; }
         else if ((m = campo.match(/^MP\s*:?\s*(\d+)(?:\s*\/\s*(\d+))?/i))) { r.mp = +m[1]; if (m[2]) r.mpDe = +m[2]; }
         else if (!r.lugar && campo && campo.length <= 90 && !/^(time|weather)\b/i.test(campo)) r.lugar = campo.replace(/^([A-Z][\w' -]{2,30}?)\s*\/\s*(?=[A-Za-z])/, '$1, ');   // "Greywater/the Last Lantern"
@@ -806,6 +807,8 @@ export function processar(cru, anterior, op) {
     const e = structuredClone(anterior);
     const hpAntes = e.hp, mpAntes = e.mp; C.estamosEm(op.B, anterior); explicacoes(cru, e.bichos, tabela);
     cru = String(cru).replace(/^\W*\[System\].*$/gim, l => l.replace(/(\d)\[\d{1,3}\]/g, '$1'));   // "HP -28[1].": número quebrado
+    // "Skills (F): Sneak (F), Dirty-Fighting (F)": o rank do título não é de ninguém, e a skill se escreve sem hífen
+    cru = cru.replace(/^\W*\[System\].*$/gim, l => l.replace(/\b(Skills?)\s*\((?:EX|S\+|SS|S|[A-F])\)\s*:/gi, '$1:').replace(/\b[A-Z][\w'’]+(?:-[A-Z][\w'’]+)+(?=\s*\()/g, n => { const x = n.replace(/-/g, ' '); return tabela && !tabela[n] && tabela[x] ? x : n; }));
     // o modelo evita repetir palavra e deforma o nome do bicho no meio da cena: "Silt-Skulky", "Silt-Skuller"
     for (const id of new Set([anterior.luta?.id, ...[...cru.matchAll(/\bDetected:\s*([A-Z][\w'’]+(?:[ -][A-Z][\w'’]+)+)/g)].map(x => x[1])])) {
         const p = String(id || '').match(/^(.*[ -])([A-Z][a-z]{4,})$/); if (!p) continue;
@@ -1234,7 +1237,7 @@ export function processar(cru, anterior, op) {
                     }
                     txt = txt.replace(/\bHP(?=\s*[-−–]\s*\d)/i, `${e.luta.id} HP`).replace(/([-−–]\s*\d+\s*)HP\b/i, `$1HP (${e.luta.id})`); continue;
                 }
-                if (m0 && !emPedacos) { const c = op.dado?.dano && !danoHp ? op.dado.dano : C.danoCerto(n, l, e, m0); if (c !== n) { txt = txt.replace(new RegExp(`(\\bHP\\s*:?\\s*[-−–]\\s*)${n}\\b|\\b${n}\\b(?=\\s*(?:HP|damage|points)|\\D{0,3}$)`), (_, a) => `${a || ''}${c}`); n = c; } }   // "HP -4. (A branch whips your face.)": o número da tela é o que saiu da conta
+                if (m0 && !emPedacos) { const c = op.dado?.dano && !danoHp ? op.dado.dano : C.danoCerto(n, l, e, m0, op.dado); if (c !== n) { txt = txt.replace(new RegExp(`(\\bHP\\s*:?\\s*[-−–]\\s*)${n}\\b|\\b${n}\\b(?=\\s*(?:HP|damage|points)|\\D{0,3}$)`), (_, a) => `${a || ''}${c}`); n = c; } }   // "HP -4. (A branch whips your face.)": o número da tela é o que saiu da conta
                 danoHp += n;
             }
             m = l.match(/(?:-|−|–)\s*(\d+)\s*MP\b/i) || l.match(/\bMP\s*(?:-|−|–)\s*(\d+)/i) || l.match(/\b(\d+)\s*MP (?:spent|used|consumed)/i);
@@ -1568,7 +1571,7 @@ export function processar(cru, anterior, op) {
     const corpoVelho = e.luta && !e.luta.r && (e.abatidos?.ids || []).includes(e.luta.id) && !C.OUTRO.test(prosa);   // o cadáver da resposta passada citado de novo
     if (corpoVelho) e.luta = null;
     // recém-chegada, e ninguém bateu nela: não morreu, por mais parada que esteja
-    if (m0 && e.luta && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(op.dado?.tipo === 'luta' && (op.dado.res === 'ruim' || op.dado.mortal)) && !(e.luta.gente && op.dado?.dano >= anterior.hp) && C.mortoNaProsa(prosa, e.luta, m0)) {
+    if (m0 && e.luta && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(op.dado?.tipo === 'luta' && (op.dado.res === 'ruim' || op.dado.mortal)) && !(e.luta.gente && op.dado?.dano >= anterior.hp) && !(op.dado?.vive && op.B.porNome.get(e.luta.id)?.p) && C.mortoNaProsa(prosa, e.luta, m0)) {
         const x = Math.min(C.expAbate(e.luta.lv, e.lv, e.luta.porte), Math.round(precisa(e.lv) * (C.PORTE[e.luta.porte].exp >= 4 ? 2.5 : 1.05))); morreu.push(e.luta.id); m0.ultimo = { ...e.luta }; expTotal += x;
         logoDepois(sys(`${e.luta.id} killed. +${x} EXP.`), e.luta.id);
     }

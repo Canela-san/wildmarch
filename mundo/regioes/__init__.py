@@ -144,10 +144,13 @@ def rota(id, nome, a, b, dias, texto, chaves="", preco="", barco=False, paradas=
                   "paradas": [{"d": d, "nome": n, "chaves": lista(k) or [n], "t": limpa(t)} for d, n, k, t in paradas]})
 
 
-def noticia(dia, texto, de=""):
-    """Notícia que corre o mundo a partir desse dia de jogo. de: região onde aconteceu (lá não é notícia de longe)."""
-    NOTICIAS.append({"d": dia, "t": limpa(texto), "de": de})
+def noticia(dia, texto, de="", quem="", morto=False):
+    """Notícia que corre o mundo a partir desse dia de jogo. de: região onde aconteceu (lá não é notícia de longe).
+    REGRA: conta como as coisas estão, nunca um passo da trama de lá. O que é longe espera pelo jogador: nada se resolve, piora ou muda de lugar sem ele.
+    quem: a notícia é sobre essa pessoa e para se ela morrer. morto=True: só corre `dia` dias depois que ela morreu."""
+    NOTICIAS.append({"d": dia, "t": limpa(texto), "de": de, **({"q": quem} if quem else {}), **({"m": True} if morto else {})})
 
 
 # a ordem é a do mapa; "estradas" é o que fica entre as regiões
 from . import greywater, saltmere, valecrest, lumenhold, greenveil, khar_durim, steppes, nocturne, reach, estradas  # noqa: E402,F401
+from . import antigos  # noqa: E402,F401   os reencarnados que vieram antes, espalhados pelas regiões

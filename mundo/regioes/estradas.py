@@ -1,6 +1,6 @@
 # O que fica entre as regiões: caminhos, paradas, gente que viaja e as notícias que correm o mundo.
 # rota(id, nome, de, para, dias, texto, palavras, preço, barco, paradas=[(dia, nome, palavras, texto)])
-# noticia(dia de jogo, texto, região onde aconteceu)
+# noticia(dia de jogo, texto, região onde aconteceu): a situação que espera por ele lá, nunca um passo da trama
 from . import Regiao, est, rota, noticia
 
 R = Regiao("estradas", "The roads of Ardenfall", "the road", perigo=0,
@@ -155,22 +155,22 @@ noticia(2, "Fort Harrow is taking on men before the snow. Free beer.", "steppes"
 noticia(3, "They burned a woman in Lumenhold who shouted in no known language to the end. A few people in the crowd went very white, and left separately.", "lumenhold")
 noticia(4, "Some mud town on the frontier, Greywater, is paying three gold for lost children. Last month it was one.", "greywater")
 noticia(5, "The Hero of Dawn killed an ogre near Dunmere, signed the bill for the damage, and fainted.", "estradas")
-noticia(7, "Astralis Academy will take commoners this spring if they survive the examination. It has always been so, but now they have printed it.", "valecrest")
+noticia(7, "Astralis Academy takes commoners at any time of the year, if they survive the examination. It has always been so, but now they have printed it.", "valecrest")
 noticia(8, "Someone is buying up all the black velvet in the capital.", "valecrest")
 noticia(10, "Morra Vane took three slavers in one night off the Teeth and left the crews in rowboats with a hot meal.", "saltmere")
-noticia(12, "Grand Inquisitor Malachai has left Lumenhold with twelve white coaches. Nobody says where he is going, and three towns have been repainted.", "lumenhold")
+noticia(12, "Grand Inquisitor Malachai keeps twelve white coaches ready in Lumenhold. Nobody says for what, and three towns have repainted themselves, to be on the safe side.", "lumenhold")
 noticia(14, "An expedition has come down from the Reach a second time. People who say so are asked what they mean, and get angry.", "reach")
-noticia(16, "The clans have moved their great camp two days nearer to the border.", "steppes")
-noticia(18, "In Emberwell the ground floor is now cheaper than the attic. It has become too warm to sleep in.", "reach")
-noticia(21, "The elves have closed the market at the Hem for a month. That has not happened in two hundred years.", "greenveil")
+noticia(16, "The great camp of the clans lies nearer to the border than anybody can remember.", "steppes")
+noticia(18, "In Emberwell the ground floor is cheaper than the attic. It is too warm to sleep in.", "reach")
+noticia(21, "The elves open and close the market at the Hem as they please this year. They used to be as regular as a clock.", "greenveil")
 noticia(24, "Cassius Vire has bought the debts of a whole city council, and forgiven one of them.", "saltmere")
-noticia(27, "One of the king's heirs has fallen down a flight of stairs. Which one, and how many stairs, depends on who is telling it.", "valecrest")
+noticia(27, "One of the king's heirs has slipped on the stairs, and is perfectly well. Which one, and who was standing behind, depends on who is telling it.", "valecrest")
 noticia(30, "Steel cannot be had for any money. Hinges are being stolen in broad daylight.", "khar_durim")
 noticia(34, "A village on the King's Road was found empty, tables laid, soup warm. Dunmere has put up a gate.", "estradas")
-noticia(38, "A ship with demon sails sat off the coast for two days, very straight, showing a white flag nobody dared to answer.", "saltmere")
-noticia(42, "The letters from Fort Harrow have stopped being punctual.", "steppes")
-noticia(48, "At night there is a red line in the north that is not the dawn.", "reach")
-noticia(55, "The Khan's fires can be counted from the walls of the border towns. People have stopped counting.", "steppes")
+noticia(38, "Some evenings a ship with demon sails lies off the coast, very straight, showing a white flag that nobody dares to answer.", "saltmere")
+noticia(42, "Nobody can remember having had a letter from Fort Harrow. The beer there is still free.", "steppes")
+noticia(48, "From high places one can see a red line in the north at night. It is not the dawn, and it does not move.", "reach")
+noticia(55, "On clear nights one can see the Khan's fires from the walls of the border towns. So far they only burn.", "steppes")
 
 R.nomes(f="Dorcas Whin|Prue Hasker|Maud Ferrow|Hester Lode|Avice Carter|Betony|Jessamy Cole|Tamar Reed-Ley|Nan Hobday|Lettice|Ede Marl|Sukey Trent",
         m="Ambry|Barnaby Sprout|Cinder Tom|Eli Cartwright|Jem Fallow|Osric Lode|Colin Hobday|Noll Trent|Perrin Cole|Humphrey Marl|Ned Tolliver|Gabe Ostler")

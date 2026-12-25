@@ -1,7 +1,7 @@
 // O mundo por região. Cada lugar tem a própria memória (mundo/regioes/*.py -> mundo.json) e só entra no pedido o que é de onde a
 // história está; o resto do mundo vira uma linha ("Valecrest: 8 days away"). Também cuida das viagens, dos ganchos para outros
 // lugares e das notícias. O modelo não decide nada disso: ele recebe pronto.
-import { primeiro, citado } from './nomes.js';
+import { primeiro, citado, mesmaPessoa } from './nomes.js';
 import { BRAVO, esc, sorteio, terreno, usarMundo } from './combate.js';
 
 const proprio = (k) => /^[A-Z]/.test(k) || /\s[A-Z]/.test(k);
@@ -64,7 +64,7 @@ export function povoadoDe(lugares, reg, M) {
     const r = M.porId[reg]; if (!r) return '';
     for (const l of lugares) {
         if (!l) continue; if (regiaoDe(l, reg, M) !== reg) return '';
-        const v = r.povoados.map(p => ({ p, i: Math.min(...p.res.map(re => re.exec(l)?.index ?? 999)) })).filter(x => x.i < 999).sort((a, b) => a.i - b.i)[0];
+        const v = r.povoados.map(p => ({ p, i: Math.min(...p.res.map(re => re.exec(l)?.index ?? 999)) })).filter(x => x.i < 999).sort((a, b) => (a.p.nome === r.capital) - (b.p.nome === r.capital) || a.i - b.i)[0];   // "Valecrest, Astralis Academy": é na escola, e não na cidade
         if (v) return v.p.nome;
         if (BRAVO.has(terreno(l))) return '';
     }
@@ -174,7 +174,7 @@ export function notaViagem(v, e, M, carta) {
     if (v.dias >= 2 && eventos.length) linhas.push(`The days pass in two or three paragraphs: weather, food, sore feet, who shared the fire. One moment of the road is told as a scene: ${carta(v.barco ? 'mar_estrada' : 'evento_estrada', eventos)}`);
     if (v.fim) linhas.push(`The reply ends at ${v.fim.nome}, not at the destination: ${v.fim.t} ${v.porto ? 'From here on he needs a captain willing to make the crossing, and one has to be found, paid and trusted.' : 'Something begins there that asks {{user}} for a choice. The rest of the road waits.'}`);
     else if (v.parada) linhas.push(`He arrives at ${v.parada}.`);
-    else if (cid) linhas.push(e.visitou?.[cid.nome] ? `He arrives in ${cid.nome}, where he was last on Day ${e.visitou[cid.nome]}. What has changed since is small and can be seen.` : `Then he arrives, for the first time. First sight of ${cid.nome}: ${cid.chegada}`);
+    else if (cid) linhas.push(e.visitou?.[cid.nome] ? `He arrives in ${cid.nome}, where he was last on Day ${e.visitou[cid.nome]}. What has changed since is small and can be seen; every trouble he left open is still open.` : `Then he arrives, for the first time. First sight of ${cid.nome}: ${cid.chegada} Whatever is wrong in this town is still going on: nothing here was solved, ended or decided before he came.`);
     const onde = v.fim?.nome || v.parada || v.povoado || r?.curto;
     return { linhas, fim: `This whole reply is the journey, told to "you" in the present tense: it opens on the road and ends ${v.fim ? `at ${v.fim.nome}` : `just after arriving in ${onde}`}. The [Scene] line says Day ${v.dia0 + v.dias} and names ${String(onde).replace(/^the /, '')}.` };
 }
@@ -263,7 +263,10 @@ export function contexto(e, { pedido = '', ultima = '', lugares = [], M, rnd = M
     if (viagem) return { agora, viagem, reg: f ? f.reg : viagem.para, povoado: f ? (f.cidade ? f.nome : '') : viagem.povoado || '' };
     // "I walk to Millbrook": outra cidade da mesma região
     const indo = M.porId[agora]?.povoados.find(p => new RegExp(`\\b(?:to|in|into|at|reach)\\s+(?:the\\s+)?${esc(p.nome.replace(/^The /, ''))}\\b`).test(semFala(pedido)));
-    return { agora, viagem: null, reg: agora, povoado: indo?.nome || povoadoDe([e.lugar, ...lugares], agora, M) };
+    // "I go to the dormitory of House Ash": o lugar é da escola, mesmo que ele ainda esteja na arena da cidade
+    const ida = semFala(pedido).match(/\b(?:go|walk|head|run|return|climb|enter|sneak|ride|hurry|move|step|cross|get back|come back)\b(?:(?!\b(?:ask|about|talk|think|tell|from)\b)[^.;!?])*/i)?.[0] || '';
+    const la = ida && M.porId[agora]?.povoados.filter(p => p.res.some(re => re.test(ida))).sort((a, b) => (a.nome === M.porId[agora].capital) - (b.nome === M.porId[agora].capital))[0];
+    return { agora, viagem: null, reg: agora, povoado: indo?.nome || la?.nome || povoadoDe([e.lugar, ...lugares], agora, M) };
 }
 
 // ------------------------------------------------------------------ a memória do lugar
@@ -350,12 +353,17 @@ export function gancho(e, reg, naEstrada, M, rnd) {
     const novos = l.filter(g => !foi.has(M.porId[g.para]?.capital)); const saco = novos.length ? novos : l;
     return saco.length ? saco[Math.floor(rnd() * saco.length)] : null;
 }
+/** A pessoa de uma trama ou notícia já morreu nesta história? Vale o nome inteiro, o primeiro ou só o sobrenome. */
+const morto = (e, nome) => (e.mortos || []).find(x => { const n = String(x.n || x); return mesmaPessoa(n, nome) || new RegExp(`\\b${esc(nome.split(' ').at(-1))}\\b`, 'i').test(n); });
+export const morreu = (e, nome) => !!nome && !!morto(e, nome);
 export const PEDE_NOVIDADE = /\b(?:rumou?rs?|gossip|news|what'?s new|heard anything|word (?:is|on the|around)|talk of the town|what (?:are )?people (?:are )?(?:saying|talking)|novidades?|fofocas?|boatos?|not[íi]cias?)\b/i;
 /** Ele perguntou o que se diz por aí: um boato daqui, duas notícias do mundo e um motivo para viajar. */
 export function novidades(e, reg, M, dados, rnd) {
     const ja = new Set(e.ouviu || []); const linhas = []; const ids = [];
-    const boatos = dados.fios.filter(f => f.rumor && f.r?.includes(reg) && !ja.has(`f:${f.id}`)); if (boatos.length) { const f = boatos[Math.floor(rnd() * boatos.length)]; linhas.push(`"${f.rumor}"`); ids.push(`f:${f.id}`); }
-    for (const x of M.noticias.map((x, i) => ({ ...x, id: `n:${i}` })).filter(x => x.d <= e.dia && x.de !== reg && !ja.has(x.id)).slice(-6).sort(() => rnd() - 0.5).slice(0, 2)) { linhas.push(x.t); ids.push(x.id); }
+    const boatos = dados.fios.filter(f => f.rumor && f.r?.includes(reg) && !morreu(e, f.q) && !ja.has(`f:${f.id}`)); if (boatos.length) { const f = boatos[Math.floor(rnd() * boatos.length)]; linhas.push(`"${f.rumor}"`); ids.push(`f:${f.id}`); }
+    // notícia de alguém: enquanto vive, a fama; depois que morreu, só a da morte, que leva x.d dias para chegar e passa na frente das outras
+    const novas = M.noticias.map(x => ({ ...x, id: `n:${sorteio(x.t)}` })).filter(x => { const m = x.q && morto(e, x.q); return x.de !== reg && !ja.has(x.id) && (x.m ? m && e.dia >= (m.d ?? 0) + x.d : !m && x.d <= e.dia); });
+    for (const x of [...novas.filter(x => x.m).slice(0, 1), ...novas.filter(x => !x.m).slice(-10).sort(() => rnd() - 0.5)].slice(0, 2)) { linhas.push(x.t); ids.push(x.id); }
     const g = gancho(e, reg, reg === 'estradas', M, rnd); if (g) { linhas.push(g.t); ids.push(g.id); }
     return { linhas, ids };
 }

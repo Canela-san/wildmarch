@@ -216,9 +216,23 @@ const CONVERSA = /\b(convince|persuade|lie to|bluff\w*|threaten\w*|negotiate|bar
 const ARRISCADO = /\b(climb\w*|jump\w*|leap|swim|break (?:in|down|out|open|(?:the|my|his|her|a) (?:\w+ )?(?:doors?|locks?|windows?|chains?|seals?|walls?|gates?|bars?|ropes?|shackles?|cage|collar|glass))|pick the lock|escape|flee|run away|dig|jump over|cross the)\b/i;
 const PLANO = /\b(traps?|ambush|flash|blind|lure|bait|from behind|high ground|rope|fire|net|wait until|distract\w*|flank|weak (?:point|spot)|together|cover|dodge|aim|first|then|when (?:it|he|she|they)|(?:throw|toss|lob|flick|kick)\w* (?:a|the|some|my)(?: \w+)? ?(?:stones?|rocks?|pebbles?|sticks?|bottles?|helmet|branch|bones?|gravel) (?:to one side|to the (?:left|right|side)|far|away|past|over|behind|into the))\b/gi;
 
+const GOLPEAR = 'attack|kill|hit|shoot|shot|cut|stab|slash|strike|struck|punch|crush|fight|fought|hunt|ambush|bite|bit|charge|smash|kick';
+/** O pedido sem os ataques que não são dele: o de que se pergunta, o assunto da conversa, o substantivo e o dos outros.
+    "ask what attacked the village", "the evening of the attack", "who killed him", "I talk to the hunter", "I finish my ale". */
+export function soDele(pedido) {
+    return String(pedido || '')
+        .replace(/["“]([^"”]*)["”]/g, (q, f) => new RegExp(`(?:^|[.!,;…]\\s*|\\b(?:let's|let us|now|go|then|and|please|quick(?:ly)?)\\s+)(?:${GOLPEAR}|finish|throw)\\b(?! (?:of|on|in|at)\\b)`, 'i').test(f) && !/\?\s*$/.test(f) && !/\b(?:tomorrow|later|tonight|someday|next (?:day|time|week)|in the morning|yesterday)\b/i.test(f) ? q : ' “…” ')
+        // perguntar, contar, ouvir, querer saber: até o fim daquele trecho. "ask Mira to shoot it" e "tell her when to shoot" são ordens
+        .replace(new RegExp(`\\b(?:ask\\w*|wonder\\w*|know|learn|find out|figure out|understand|hear|remember|recall|talk\\w*|chat\\w*|speak\\w*|discuss\\w*|listen\\w*|inquire\\w*|tell (?:me|us)|told|explain\\w*|describe\\w*)\\b(?:(?!\\b(?:and|then) (?:I |then )?(?:${GOLPEAR}|throw|finish)\\b)[^,.;!?\\n])*?\\b(?:about|what|who|whom|whose|why|how|where|when|which|whether|if|of)\\b(?:(?!\\b(?:and|then|while|before) (?:I |then )?(?:${GOLPEAR}|throw|finish|run|jump|grab|draw)\\b)[^,.;!?\\n])*`, 'gi'), ' ')
+        .replace(new RegExp(`\\b(?:what|who|whoever|whatever|which|that|how many \\w+|how much \\w+) (?:(?:has|have|had|just|did|do|does|is|are|was|were|been|\\w+ly) )*(?:attacked|attacks|killed|kills|hits?|shot|cuts?|stabbed|struck|fights|fought|hunts|hunted|ambushed|bit|bites|kicked|smashed|crushed|slashed)\\b`, 'gi'), ' ')
+        .replace(new RegExp(`\\b(?:was|were|been|being|got|get|gets) (?:\\w+ly )?(?:attacked|killed|hit|shot|cut|stabbed|struck|crushed|ambushed|hunted|slashed|kicked)\\b`, 'gi'), ' ')
+        .replace(/\b(?:about|of|after|before|during|since|from|for|on|over|until|regarding|survived?|witness(?:ed)?) (?:(?:the|this|that|his|her|their|its|your|my|our|last|first|second|recent|yesterday's|all|these|those|any|another) )+(?:(?!I )[\w'’-]+ ){0,2}?(?:attacks?|fights?|hunts?|killings?|kills?|shots?|cuts?|strikes?|ambush(?:es)?)\b/gi, ' ')
+        .replace(/\b(?:hunters?|huntress(?:es)?|fighters?|killers?|attackers?|shooters?|fighting (?:pits?|rings?|styles?|stances?)|hunting (?:knife|knives|lodge|party|parties|dogs?|trips?|bows?|gear|grounds?|trails?|horns?)|shooting (?:range|stars?)|cutting boards?)\b/gi, ' ')
+        .replace(/\bfinish\w* (?:up |off )?(?:my|our|\w+ing|the (?:\w+ )?(?:meal|food|drink|ale|beer|wine|tea|soup|stew|bread|plate|bowl|cup|mug|work|chores?|quest|story|tale|conversation|talk|book|page|letter|lesson|class|training|exam|test|dinner|breakfast|lunch|supper|prayer|song|bath|shift|preparations?|repairs?|potion|contract))\b/gi, ' ');
+}
 export function tipoDeAcao(pedido, temLuta) {
     const p = String(pedido || '').replace(/OOC.*/is, '');
-    if (ATACA.test(p) && !/\b(don't|do not|won't|avoid|without)\b[^.]{0,20}\b(attack|fight|kill)/i.test(p)) return 'luta';
+    if (ATACA.test(soDele(p)) && !/\b(don't|do not|won't|avoid|without)\b[^.]{0,20}\b(attack|fight|kill)/i.test(p)) return 'luta';
     if (FURTIVO.test(p)) return 'furtivo'; if (ARRISCADO.test(p)) return 'arriscado'; if (CONVERSA.test(p)) return 'conversa';
     return temLuta ? 'luta' : null;
 }
@@ -263,7 +277,7 @@ export function naoTem(pedido, e, tabela) {
 // pague, que pegue neste inimigo, e de preferência não a da resposta passada. O modelo só recebe o nome dela; quem disse a arma manda.
 const COM_QUE = /\b(?:with|using|uses?|by|through|aim\w*|only|just|without|bare|fists?|punch\w*|kick\w*|knife|dagger|blade|sword|stone|rock|axe|spear|bow|arrows?|club|torch|throat|neck|eyes?|legs?|head|trap|careful\w*|slow\w*|distract\w*|com|usando|uso|faca|adaga|espada|pedra|soco|chute)\b/i;
 export function skillSozinha(e, luta, pedido, ultima, tabela, B, semente) {
-    const p = String(pedido || '').replace(/\(?\s*OOC\b[\s\S]*/i, '').replace(/["“][^"”]*["”]/g, ' ').trim(); if (!p || !ATACA.test(p) || p.split(/\s+/).length > 14 || COM_QUE.test(p) || EF.usadas(e, p, tabela).length) return null;
+    const p = String(pedido || '').replace(/\(?\s*OOC\b[\s\S]*/i, '').replace(/["“][^"”]*["”]/g, ' ').trim(); if (!p || !ATACA.test(soDele(p)) || p.split(/\s+/).length > 14 || COM_QUE.test(p) || EF.usadas(e, p, tabela).length) return null;
     if (e.skills.some(k => p.toLowerCase().includes(k.nome.toLowerCase()) || k.nome.split(' ').some(w => w.length > 3 && !/^(?:hard|shot|call|step|strike|body|touch)$/i.test(w) && new RegExp(`\\b${esc(w)}`, 'i').test(p)))) return null;
     const dado = sorteio(`${semente}sozinha${e.dia}${e.hora}${String(ultima).length}${p}`); if (dado % 100 >= 65) return null;
     const bicho = B.porNome.get(luta.id), rk = rankDoNivel(luta.lv); const saco = [];
@@ -301,7 +315,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     const pulou = /\(\s*OOC\b[^)]*\b(?:skip|later|ahead|pass(?:es|ed)?|days?|weeks?|months?)\b/i.test(pedido || '');
     let luta = e.luta && !pulou ? { ...e.luta } : null;
     // "I fuse Poison Bite and ..." não é ataque, e o corpo do que acabou de morrer não volta a lutar
-    const falaDeMatar = ATACA.test(FUNDE.test(pedido || '') ? Object.keys(tabela).reduce((t, n) => t.replace(new RegExp(esc(n), 'gi'), ' '), pedido) : pedido || '');
+    const falaDeMatar = ATACA.test(soDele(FUNDE.test(pedido || '') ? Object.keys(tabela).reduce((t, n) => t.replace(new RegExp(esc(n), 'gi'), ' '), pedido) : pedido || ''));
     const sombra = SB.pagas(e, SB.usadas(e, pedido, tabela)).pode; const pedidas = SB.artesPedidas(pedido); const calado = sombra.some(SB.fere) || pedidas.includes('strike') || pedidas.includes('kill');   // "I backstab the guard"
     const cacaSombra = SB.PROCURA.test(pedido || '') && QUER[0][0].test(pedido);
     const comMente = MT.ataca(e, pedido, tabela);   // "I send a psychic pulse at the wolf" não tem palavra de golpe
@@ -319,7 +333,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     // "I fuse all my stealth skills": juntar não é usar. O trecho da fusão sai da conta; o que ele fizer depois ainda vale
     const semSkills = String(pedido || '').replace(/\b(?:fus(?:e|es|ing)|merg(?:e|ing)|combin(?:e|ing)|fundo|junto)\b.*?(?=[,;]?\s+(?:and )?then\b|[.;!?]|\band I\b|$)/gi, (t) => (/\b(?:skills?|powers?|arts?|call(?:ed)?)\b/i.test(t) || Object.keys(tabela).some(n => t.toLowerCase().includes(n.toLowerCase())) ? ' ' : t));
     let tipo = (comMente || calado) && luta ? 'luta' : tipoDeAcao(semSkills, !!luta);
-    if (luta && e.luta && !calado && !comMente && SB.FOGE.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) && (tipo !== 'luta' || !ATACA.test(pedido) || sombra.some(SB.some))) tipo = 'fuga';
+    if (luta && e.luta && !calado && !comMente && SB.FOGE.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) && (tipo !== 'luta' || !ATACA.test(soDele(pedido)) || sombra.some(SB.some))) tipo = 'fuga';
     if (!luta && tipo !== 'luta') {   // apagar rastro e mudar a janela não têm contra quem dar errado; sumir para passar por alguém tem
         if (cacaSombra || sombra.length && sombra.every(x => ['trail', 'mask'].includes(x.a))) tipo = tipo === 'furtivo' ? null : tipo;
         else if (sombra.some(x => x.a === 'slip')) tipo = 'arriscado';
@@ -386,7 +400,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     if (!luta && BRAVO.has(terr) && !op.paz) {
         const m = moradores(e, terr, B, rnd);
         // "I look for venomous things": o que ele procura existe aqui, e ele acha
-        const quer = PROCURA.test(pedido || '') && QUER.find(([re, q]) => re.test(pedido) && (q !== 'sombra' || cacaSombra)); const achou = quer ? B.bichos.filter(b => b.onde.includes(terr) && vive(b, e.regiao) && !['chefe', 'apice'].includes(b.porte) && b.lv[0] <= e.lv + 6 && Object.keys(b.skills).some(s => (quer[1] === 'sombra' ? SB.artesDe({ nome: s }, tabela).length > 0 : quer[1].test(s)))) : [];
+        const quer = PROCURA.test(pedido || '') && QUER.find(([re, q]) => re.test(pedido) && (q !== 'sombra' || cacaSombra)); const soBicho = /\b(?:animals?|critters?|bugs?|insects?|birds?|rodents?|prey|vermin|animais|bichinhos?|insetos?)\b/i.test(pedido || ''); const achou = quer ? B.bichos.filter(b => b.onde.includes(terr) && !(soBicho && (!['inseto', 'fera', 'escamoso'].includes(b.corpo) || /kobold/i.test(b.nome))) && vive(b, e.regiao) && !['chefe', 'apice'].includes(b.porte) && b.lv[0] <= e.lv + 6 && Object.keys(b.skills).some(s => (quer[1] === 'sombra' ? SB.artesDe({ nome: s }, tabela).length > 0 : quer[1].test(s)))) : [];
         if (achou.length) {   // quem quer pisar em bichinho acha bichinho; quem só procura acha no máximo um que dê trabalho
             const tipos = [...EF.tiposPedidos(pedido), ...MT.artesPedidas(pedido), ...SB.artesPedidas(pedido)]; const serve = (b) => tipos.length && Object.keys(b.skills).some(n => EF.tiposDaSkill({ nome: n }, tabela).some(t => tipos.includes(t)));   // "something whose venom brings sleep"
             const sorte = (l) => l.map(b => ({ b, x: rnd() + ((e.vistos || []).includes(b.nome) ? 0.6 : 0) - (serve(b) ? 2 : 0) })).sort((p, q) => p.x - q.x).map(x => x.b); const fracos = sorte(achou.filter(b => b.lv[0] <= Math.max(3, e.lv - 2))), duros = sorte(achou.filter(b => !fracos.includes(b)));
@@ -479,7 +493,15 @@ export function lutou(prosa, msg) {
 }
 /** "Mira puts a boot on its neck. The ogre doesn't move": morreu na narração, mesmo sem a linha do Sistema. */
 const MORREU_GENTE = /\b(?:m[ae]n|wom[ae]n|leader|attacker|brute|slaver|bandit|thug|guard|cultist|pirate|he|she)\b[^.!?]{0,60}\b(?:dies|is dead|(?:falls|drops|lies|slumps) dead|stops breathing|(?:does not|doesn't|will not|won't|never) (?:get up|rise|move|breathe) again)\b|\b(?:last|dying|final) breath\b|\b(?:life|light) (?:leaves|drains from|goes out of|fades from) (?:his|her) (?:eyes|face)\b/i;
+const ACABOU = "(?:\\w+ly )?(?:dies(?! (?:laughing|of (?:laughter|shame|boredom)))|is dead|(?:falls|drops|lies|slumps) (?:dead|lifeless)|stops (?:breathing|moving)|(?:does not|doesn't|will not|won't|never) (?:get up|rise|move|breathe) again|(?:takes|draws|breathes|lets out) (?:his|her|its|a) (?:last|final) breath)";
+/** Gente com nome só morre quando a frase diz que foi ela: "the beast dies" ao lado dela não é a morte dela. */
+function morreuGente(prosa, b) {
+    const q = `(?:${b.chaves.map(esc).join('|')})`; const fs = prosa.replace(/["“][^"”\n]*["”]/g, '“…”').split(/(?<=[.!?…])\s+|\n+/).filter(f => f.trim() && !/^\W*\[?System/i.test(f));
+    const nome = new RegExp(`\\b${q}\\b`, 'i'), dela = new RegExp(`\\b${q} ${ACABOU}\\b|\\b(?:life|light) (?:leaves|drains from|goes out of|fades from) (?:the )?${q}|\\b${q}['’]s (?:last|final) breath\\b`, 'i'), ele = new RegExp(`^\\W*(?:(?:and|then|but),? )*(?:he|she|it) ${ACABOU}\\b|\\b(?:life|light) (?:leaves|drains from|goes out of|fades from) (?:his|her|its) (?:eyes|face)\\b`, 'i');
+    return fs.some((f, i) => !/\b(?:almost|nearly|as if|if|until|before|not) (?:\w+ ){0,3}(?:dead|dies)\b/i.test(f) && (dela.test(f) || ele.test(f) && nome.test(`${fs[i - 1] || ''} ${f}`)));
+}
 export function mortoNaProsa(prosa, luta, m) {
+    const pessoa = m?.B?.porNome.get(luta.id); if (pessoa?.p) return morreuGente(prosa, pessoa);
     const fim = luta.id.toLowerCase().replace(/^the /, '').split(' ').at(-1); const nome = luta.gente ? `(?:${fim}|man|woman|leader|attacker|brute|guard)` : esc(fim); const mata1 = (p) => (luta.gente ? MORREU_GENTE.test(p) && !/\b(?:almost|nearly|not|as if|like) (?:\w+ ){0,2}(?:dead|dies)\b/i.test(p) : parMata(p, luta.id, !!m?.B?.porNome.get(luta.id) && m.B.porNome.get(luta.id).corpo !== 'humano')); /* cair ou desmaiar não é morrer */ const n = `(?:the |its |this )?(?:\\w+ )?${nome}`;
     const pega = m?.B?.porNome.get(luta.id)?.corpo; const ele = pega && pega !== 'humano' ? 'it' : 'it|he|she';
     const VIVO = new RegExp(`\\b(?:(?:${n}|(?:the|its|this|that) (?:\\w+ )?(?:creature|beast|monster|thing|brute)) (?:\\w+ )?(?:rises|gets (?:back )?up|moves again|stirs|lunges|roars|charges|opens (?:its|his|her) eyes|twitches|turns|snaps|leaps|circles|snarls|growls|attacks|swings|crawls|keeps (?:coming|moving)|is (?:back|still) (?:up|alive|breathing|moving))|(?:${ele}) (?:rises|gets up|moves again|stirs|lunges|roars|charges|opens (?:its|his|her) eyes|is (?:back|still) (?:up|alive|breathing)))\\b`, 'i');
@@ -557,7 +579,9 @@ export function rankDoRoubo(nome, rank, l, e, m) {
     return RANKS[Math.min(idx(rank), teto, RANKS.length - 1)];
 }
 /** Dano dito pelo modelo, trazido para a faixa que esse inimigo pode causar. */
-export function danoCerto(n, l, e, m) {
+export function danoCerto(n, l, e, m, dado = null) {
+    // o dado disse que deu certo e sem custo: o espinho ou o tropeço que o modelo inventou é um arranhão
+    if (!e.luta && dado && dado.tipo !== 'luta' && !dado.dano && ['otimo', 'bom'].includes(dado.res) && !/\b(?:fall|fell|poison\w*|venom\w*|burn\w*|fever|bleed\w*|hunger|cold|drown\w*|cost|price)\b/i.test(l)) return Math.min(n, Math.max(2, Math.round(e.hpMax * 0.02)));
     if (!e.luta || /\b(fall|fell|poison|venom|burn|hunger|cold|drown|cost|price|thorns?|branch(?:es)?|brambles?|splinters?|roots?|gravel|scrapes?|stumbles?|trip(?:s|ped)?|nail|broken glass|exhaustion)\b/i.test(l)) return Math.min(n, Math.max(5, Math.round(e.hpMax * 0.4)));
     const [a, b] = golpeNoJogador(e, m.tabela, e.luta);
     return limita(n, Math.max(1, Math.round(a * 0.4)), Math.round(b * 1.9));

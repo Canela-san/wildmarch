@@ -59,7 +59,7 @@ function moldes(e, dados, semente) {
 export const daqui = (f, reg) => !reg || !f.r?.length || f.r.includes(reg);
 /** Todas as tramas que podem estar em cena nesta região, no mesmo formato: { id, titulo, estagios, v, conta(texto) }. */
 function tramasDe(e, dados, reg) {
-    const fixas = dados.fios.filter(f => daqui(f, reg)).map(f => ({ id: f.id, titulo: f.titulo, estagios: f.estagios, variantes: f.variantes, conta: (t) => vezes(f.re, t) }));
+    const fixas = dados.fios.filter(f => daqui(f, reg) && !W.morreu(e, f.q)).map(f => ({ id: f.id, titulo: f.titulo, estagios: f.estagios, variantes: f.variantes, conta: (t) => vezes(f.re, t) }));
     const soltas = Object.entries(e.fios).filter(([, s]) => s.m).map(([id, s]) => {
         const m = dados.modelos.find(x => x.id === s.m); const nome = id.slice(2); const w = palavras(nome); if (!m || !w.length) return null;
         const r = w.map(x => new RegExp(`\\b${esc(x)}`, 'i'));
@@ -290,7 +290,7 @@ export function notas(e, op) {
             const lugar = { neve: 'frio', montanha: 'frio', pantano: 'mata', campo: 'mata', ruina: 'subsolo' }[terr] || terr;
             const livres = (l) => l.filter(x => !usadas.includes(x.i) && (!x.em || x.em === op.povoado) && (x.o === 'qualquer' || x.o === terr || x.o === lugar || (x.o === 'noite' && noite)));
             const proprias = livres((M?.porId[reg]?.acontece || []).map((x, i) => ({ ...x, i: `r:${reg}:${i}` })));
-            const rumores = dados.fios.map((f, i) => ({ i: 1000 + i, t: `Someone mentions in passing, without knowing it matters: "${f.rumor}"`, ok: f.rumor && f.r?.includes(reg) && !e.fios[f.id] && !(e.ouviu || []).includes(`f:${f.id}`) })).filter(x => x.ok && !usadas.includes(x.i));
+            const rumores = dados.fios.map((f, i) => ({ i: 1000 + i, t: `Someone mentions in passing, without knowing it matters: "${f.rumor}"`, ok: f.rumor && f.r?.includes(reg) && !W.morreu(e, f.q) && !e.fios[f.id] && !(e.ouviu || []).includes(`f:${f.id}`) })).filter(x => x.ok && !usadas.includes(x.i));
             const sorte = rnd(); const saco = rumores.length && (povoado || e.com.length) && sorte < 0.2 ? rumores : proprias.length && sorte < 0.75 ? proprias : livres(dados.surpresas.map((x, i) => ({ ...x, i })));
             if (saco.length) { const x = saco[Math.floor(rnd() * saco.length)]; escolhas.surpresa = x.i; linhas.push(`Something unexpected to weave into this reply, in your own way: ${x.t}`); }
         }
@@ -362,5 +362,8 @@ export function proibidas(e, respostas, pedido, dados, N, escolhas = null, jogad
         const s = e.fios[f.id]; if (!s || !daqui(f, e.regiao)) continue;
         for (const x of f.proibe || []) if (s.p + 1 < x.ate) spoiler.push(...x.w.filter(w => !pedido.toLowerCase().includes(w.trim().replace(/\W+$/, '').toLowerCase())));
     }
-    return [...new Set([...N.gastas, ...repetidas(respostas), ...spoiler, ...(escolhas?.vive ? ABATE : []), ...(escolhas?.frases || [])])].filter(x => x.length > 3 && !(/^[A-Z][a-z]+$/.test(x) && (dito.includes(x.toLowerCase()) || jogador.toLowerCase().includes(x.toLowerCase()))) && !(N.gastas.includes(x) && dito.includes(`"${x}`)));
+    // "Elara" é o nome que todo modelo dá à primeira que aparece: o de uma companheira que mora longe e ele não conheceu fica guardado para ela
+    const conhece = [...(e.com || []), ...Object.keys(e.npcs || {})].join(' ').toLowerCase();
+    const longe = (dados.arcos || []).filter(a => a.casa && a.casa !== e.regiao && !a.chaves.some(k => `${dito} ${conhece}`.includes(k.toLowerCase()))).map(a => a.quem).filter(n => /^[A-Z][a-z]{4,}$/.test(n) && !/^(?:Kestrel|Linnet|Juniper)$/.test(n));   // pássaro e planta são palavras comuns
+    return [...new Set([...N.gastas, ...longe, ...repetidas(respostas), ...spoiler, ...(escolhas?.vive ? ABATE : []), ...(escolhas?.frases || [])])].filter(x => x.length > 3 && !(/^[A-Z][a-z]+$/.test(x) && (dito.includes(x.toLowerCase()) || jogador.toLowerCase().includes(x.toLowerCase()))) && !(N.gastas.includes(x) && dito.includes(`"${x}`)));
 }

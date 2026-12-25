@@ -251,8 +251,8 @@ progresso até o próximo rank, itens, dinheiro, missões e quem está com você
 O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta e:
 
 - soma o EXP e sobe o nível quando a conta fecha; os atributos só sobem com o nível;
-- confere cada inimigo com o bestiário (quase 200 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
-- dá o efeito de cada skill pela régua de ranks (169 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
+- confere cada inimigo com o bestiário (268 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
+- dá o efeito de cada skill pela régua de ranks (231 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
   (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);
