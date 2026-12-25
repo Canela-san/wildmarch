@@ -44,7 +44,10 @@ MUNDO = [
  "Lucas Moreau (Princess Seraphine's knight), Dorian Ash (with the Demon Lord), Tobias Grell (the Butcher of the "
  "Wildmarch). Six are still unknown. When anyone achieves something no one has done before (first clear of a "
  "dungeon, first to Lv 50, killing a Demon General), the System makes a world announcement every reincarnator "
- "hears. A Unique Skill can only pass to another person through death.", 2),
+ "hears. A Unique Skill can only pass to another person through death; in its new owner it is no longer EX, but has the rank of the one who died, and can be raised.", 2),
+("System: skills that exist only once",
+ ["one of a kind", "one-of-a-kind", "singular skill", "singular skills", "nobody else has", "nothing else has"],
+ "[The System - skills that exist only once]\nOnce in a great while a beast or an ordinary person is born with a skill that nothing else in the world has. It is stronger than its kind, behaves oddly, and rarely gets old: collectors, the Guild (10 gold for a true report) and the Church look for it. When its owner dies the skill is gone, unless somebody can take it.", 2),
 ("Skill: Thief (the player's own skill)",
   ['Skill Thief', 'Thief skill', 'Unique Skill: Thief', 'Thief interface', 'steal a skill', 'steal the skill', 'stolen skill', 'skill hoarder'],
   '[Unique Skill - Thief | EX] Exactly as the player defined it, with no other limits or drawbacks:\n'

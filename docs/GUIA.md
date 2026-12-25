@@ -400,6 +400,42 @@ venom"), e o código guarda o efeito no inimigo por algumas respostas:
 - **Mind Sovereign:** funda duas ou mais (`I fuse all my mind skills, call it Mind Sovereign`). Cresce como a Poison Maker: nasce no F, tipo novo rende muito, repetir rende pouco. No F faz uma arte por vez; no S, cinco
   de uma vez. Arte que você nunca roubou sai pela metade, e na terceira vez ela aprende.
 
+**Furtividade: não ser visto, ferir sem ser visto, sumir.** Uma terceira família, que serve para espionar, assassinar e fugir. Dá para começar cedo, com bichos pequenos da floresta.
+
+| Skill | O que faz | De quem se rouba |
+|---|---|---|
+| Hide Tracks | apaga rastro, cheiro e, com rank, deixa um rastro falso | Trackless stoat, Poacher, Snow walker |
+| Camouflage | toma a cor do que está atrás | Leaf-tail, Stick stalker, Hangman bug |
+| Faint Presence | passiva: os olhos escorregam por você; o que caça passa perto e não vê | Overlooked dog, Grey guest, Snow walker |
+| Shadow Meld | entra na sombra como quem entra na água | Shade cat, Night knife |
+| Muffle | tira o som: passos, portas, um grito | Hush owl, Unseen stalker |
+| Invisibility | no F, uma mão por um instante; no C, um minuto; no S, até você querer ser visto | Pane moth, Unseen stalker |
+| Sneak Attack | golpe em quem não está olhando, com dano multiplicado e armadura valendo menos | Poacher, Night knife, Shadow panther |
+| Vital Point | passiva: vê onde o corpo abre | Needle shrike, Anatomist |
+| Assassinate | mata de um golpe quem não notou você, até o rank da skill | Hangman bug, Faceless assassin |
+| Vanish, Afterimage | some no meio da luta; deixa uma imagem sua no lugar | Ink newt, Flicker jay, Cutpurse, Twin lynx, Assassin |
+| Shadow Step | entra numa sombra e sai em outra | Shadow panther |
+| Slip Free | sai de cordas, garras, redes, algemas | Slip weasel, lagartixas, Cell ghost |
+| Status Veil | muda o que os outros leem na sua janela; do B em diante esconde até a Unique Skill | Liar cuckoo, Faceless assassin |
+
+- **Como usar:** pelo nome (`I use Shadow Meld`) ou com as suas palavras (`I hide in the shadows`, `I turn invisible and walk past the guards`, `I backstab him`, `I hide my tracks`).
+- **Escondido:** quando dá certo, a barra mostra **escondido**. O próximo golpe pega de surpresa (acerta mais e você quase não apanha), e fugir fica mais fácil. Acaba quando você ataca, é visto ou o tempo passa. Num golpe
+  perfeito com rank D ou mais, você continua escondido dos outros.
+- **Sneak Attack e Assassinate precisam de uma vítima distraída:** alguém que não viu você, que dorme, que está de costas. No meio da luta, some antes (`I vanish`), ou use Shadow Step, Afterimage ou Invisibility na mesma frase, do
+  rank D em diante.
+- **Fugir agora tem resultado.** `I run away`, `I break away` ou `I vanish` jogam um dado próprio, em que a força do inimigo pesa menos. Se dá certo, a luta acaba ali. Se falha, você apanha de costas.
+- **Cada sentido pede uma resposta:** quem caça pelo cheiro acha quem só se esconde na sombra (use Hide Tracks); quem caça pelo som, só o silêncio engana (Muffle); quem sente mentes, Faint Presence.
+- **Eles também se escondem de você.** Um inimigo furtivo ataca primeiro, a não ser que uma skill de sentido sua o entregue (Keen Nose, Echo Sight, Life Sense).
+- **Nightwalker:** funda duas ou mais (`I fuse all my stealth skills, call it Nightwalker`). Cresce como a Poison Maker e aprende sozinha, na terceira tentativa, uma arte que você nunca roubou.
+- Para achar esses bichos: `I look for a creature that hides in the shadows`.
+
+**Skills que só existem uma vez.** De vez em quando, mais ou menos um em cada quarenta, um bicho ou uma pessoa comum nasce com uma skill que mais ninguém no mundo tem. Ele é três níveis mais forte que os outros da
+espécie, e a barra da luta mostra uma estrela ao lado do nível. Se você o matar, a skill é sua, e ela nunca mais aparece em outro. Se ele fugir, pode aparecer de novo naquele dia. Como não há cópias, ela cresce quando você vence alguém
+do nível dela, uma vez por dia.
+
+**Os outros renascidos.** Você não foi o único naquela noite. Cada um dos outros doze tem uma Unique Skill, e ela só passa para outra pessoa pela morte: deixa de ser EX e fica com o rank de quem morreu. Eles têm do nível 22 ao 70, e
+estão espalhados pelo mundo. Atacar um deles cedo demais é quase sempre a sua última ideia. Os arquivos `mundo/singulares.py` e `mundo/bestiario.py` dizem quem são: não abra se quiser descobrir jogando.
+
 **Ataque simples.** Se você só escrever `I attack the wolf`, em cerca de duas a cada três vezes o jogo escolhe uma skill sua que caiba (de ataque ou controle, que o MP pague e que pegue naquele inimigo).
 Se você disser a arma, o golpe ou a skill, vale o que você escreveu.
 
@@ -439,8 +475,11 @@ O livro na barra azul abre o **Diário**, que é montado pelo código e não gas
 
 Outras ajudas:
 
-- **Lâmpada**, ao lado da caixa de mensagem: ideias do que fazer, montadas com as suas skills, itens, lugar e inimigo. Tocar só escreve;
-  quem envia é você. As ideias de luta são planos, e plano dá mais chance no dado do que `I attack`.
+- **Lâmpada**, ao lado da caixa de mensagem: ideias do que fazer agora. Quando a resposta termina, o modelo relê a cena enquanto você lê e pensa
+  em ações para aquele momento, com as skills, os itens e as pessoas que estão ali. Ela pisca enquanto ele pensa e acende quando as ideias estão
+  prontas. O jogo confere cada uma e joga fora o que cita skill que você não tem ou gente que não está na cena. Tocar só escreve; quem envia é
+  você. "Outras ideias" pede mais, sem repetir. Se você mandar a mensagem antes, a história passa na frente. Para desligar: Ajustes do RPG,
+  "Botão de ideias".
 - **Inimigo na barra:** nome, nível, rank, o risco e quanto um golpe dele tira de você.
 - **Dado:** embaixo da resposta, a chance que você tinha e o que deu.
 - **Mochila e skills:** toque num item ou em *Usar* e a frase vai para a caixa.
@@ -522,8 +561,8 @@ mudar no meio da sessão.
 | Ajuste | Padrão | O que faz |
 |---|---|---|
 | Trocas recentes que entram inteiras | 8 | 1 troca = sua mensagem + a resposta. Essas nunca são resumidas. |
-| Compactar a cada | 6 trocas novas | Quando passa disso, o modelo resume as mensagens que vão sair e as esconde. |
-| Tamanho máximo do resumo | 650 palavras | Passou muito disso, a metade mais antiga é condensada. |
+| Compactar a cada | 4 trocas novas | Quando passa disso, o modelo resume as mensagens que vão sair e as esconde. |
+| Tamanho máximo do resumo | 1500 palavras | Passou muito disso, a metade mais antiga é condensada. Se as suas respostas forem muito longas, cabe menos: o painel avisa quanto. |
 | Tamanho máximo da resposta | 1700 tokens | ≈ 1.200 palavras. Uma resposta leva uns 10 minutos no Cydonia e pouco mais de 1 no rápido. |
 | Contexto | 24576 tokens | Limite de tudo que o modelo lê de uma vez. |
 | Criatividade (temperatura) | 0.9 | 0.7 = mais coerente; 1.1 = mais solto. |
@@ -536,8 +575,10 @@ escondidas**, e o **resumo atual**, que você pode editar.
 
 - O resumo é uma crônica que só cresce: a cada compactação entram alguns tópicos novos com o que aconteceu nas mensagens
   que vão sair, e o que já estava escrito não muda. Antes o modelo reescrevia tudo e perdia detalhes.
-- Quando juntam 8 + 6 = 14 trocas inteiras, isso acontece sozinho no PC, logo depois da resposta (uns 3 minutos no Cydonia, 15 segundos no rápido).
+- Ficam sempre de 8 a 12 trocas inteiras. Quando juntam 12, as quatro mais antigas viram tópicos no resumo, sozinho, no PC, logo depois da resposta.
   Dá para continuar lendo, escrever ou sair da página.
+- Os três números andam juntos: 12 trocas e um resumo de 1.500 palavras quase enchem os 24.576 tokens. Para guardar mais trocas inteiras, diminua o
+  resumo, e o contrário também vale.
 - A data e o lugar quem escreve é o código. Cada tópico do modelo é conferido: se citar um nome ou um número que não
   está nas cenas, é jogado fora. Se sobrar pouco, ele tenta de novo; se não der, a crônica fica como estava.
 - As mensagens escondidas continuam na tela e no arquivo do chat. Só não vão mais para o modelo.

@@ -38,9 +38,9 @@ respostas certas, e o mundo não espera por você: tem gente com segredos, criat
 
 - **Uma história que lembra.** O modelo narra e um programa cuida do resto: HP, EXP, skills, dinheiro, dias, ferimentos, quem está com você e quem
   morreu. Os números não mudam porque o modelo se confundiu.
-- **Skills para roubar, juntar e evoluir.** São 169 prontas, em oito ranks, e o modelo pode inventar outras. Dá para roubar uma skill de cada inimigo,
-  fundir duas e criar uma mestra dos venenos ou da mente, que cresce com tudo que absorve.
-- **Um mundo escrito à mão.** Ardenfall tem dez regiões, umas 300 fichas de lugares e pessoas, 216 criaturas e dezenas de tramas. Só entra em cena o
+- **Skills para roubar, juntar e evoluir.** São mais de 200 prontas, em oito ranks, e o modelo pode inventar outras. Dá para roubar uma skill de cada inimigo,
+  fundir duas e criar uma mestra dos venenos, da mente ou das sombras, que cresce com tudo que absorve. Algumas só existem uma vez no mundo.
+- **Um mundo escrito à mão.** Ardenfall tem dez regiões, umas 300 fichas de lugares e pessoas, 255 criaturas e dezenas de tramas. Só entra em cena o
   que pertence ao lugar onde você está.
 - **Mistérios que demoram.** O modelo só conhece o passo atual de cada trama. Ele não tem como entregar o final, porque não sabe qual é.
 - **Consequências.** Dá para morrer, ser capturado, perder um companheiro ou virar procurado. Também dá para voltar a qualquer decisão e tentar de novo.

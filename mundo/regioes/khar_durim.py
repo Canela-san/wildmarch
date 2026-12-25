@@ -112,6 +112,22 @@ R.fio("divida", "The lowest line", "Ledger Wall|the lowest line|oldest line|olde
     rumor="My grandfather said there's one debt on that wall they'll never carve a date on. He took his hat off when he said it.",
     proibe={3: ["holding the door"]})
 
+# ---- um dos treze (SPOILER)
+R.segredo("The knocking, as far as anybody knows", """Dull, even knocks in deep rock, in small numbers with pauses between them. The miners call whatever makes it Old Patience, and mean it kindly. Nobody has seen it, and nobody has a theory that he would bet a beer on: water, a trapped gang, the mountain's heart. Down there one notices only
+    how large the silence is, and that something shifts its weight in it with great care.""", "Old Patience|the knocking|knocking in the rock|the knocker")
+R.segredo("Old Patience", """Henrik Dahl, 61 when he died on Earth, a prison teacher who taught chess (Lv 62, Unique Skill Nine Moves EX), secret until somebody answers him. He was not reborn as a man. He hatched, in the dark, among four hundred, and ate his way out: blind, pale, eight-legged, by now as large as a chapel. The miners
+    call it Old Patience. He sees nine moves ahead in everything. He cannot speak; he knocks. No one has said a word to him in eleven years. He is courteous, dry, a bad loser, and has begun to forget which of his memories had hands in them.""",
+    "Old Patience|Henrik|Henrik Dahl|the knocking", depois=("batidas", 1))
+R.fio("batidas", "Somebody is knocking below", "knocking|knocks|the Long Lift|Weeping Mines|Old Patience|chess|the knocker", [
+    est("""Miners at the lowest open gallery hear knocking in the rock: some, a pause, some more, never above eight. The dwarves knock back once, for politeness, and move to another vein. Those who have dug toward it have come home unhurt and will not dig there again.""",
+        ["Someone has written the numbers down for a year. They come in pairs.", "Where the knocking was, the tunnel is always sound. Where it stops, the roof comes down the next day.", "On a ledge down there somebody has set out thirty-two stones, sixteen of them white."], 7, 0),
+    est("""It is a game, from Earth, and it is his move. Whoever answers with the right number of knocks gets an answer, at once, with something like joy in it. Nobody down here could have known the opening. {{user}} does.""",
+        ["It plays very well, and lets him take one move back.", "It asks, in knocks, letter by letter, what year it is.", "Between moves something very large shifts its weight, carefully, so as not to disturb the board."], 9, 1),
+    est("""{verdade}. It would like to finish this game. It has seen how it ends, and has not told him.""", ["One of the white stones has been carved, with great trouble, into a small bus."], 9, 2)],
+    [{"verdade": "He wants to be told that he is still a man, by somebody who knows what he looks like. He has worked out nine ways in which that conversation can go, and in eight of them he has to eat whoever comes"},
+     {"verdade": "He has been playing the deep for the halls, one hall a piece, for eleven years, and it is learning the game from him. He has four left. He needs somebody with hands to turn the board over"}],
+    rumor="You knock back once. Once! My cousin knocked twice. He's all right. He just plays with stones now.")
+
 R.fio("cerveja", "The kidnapping of Grandmother", "Grandmother|the yeast|Last Barrel|Vigga|brewers", [
     est("""Grandmother has been stolen: nine hundred years old, two buckets, a voting member of the council. Without her there will be no stout in a week, and the Deepwatch has let it be known that it will then not be responsible for anything. Play it
         entirely straight.""",

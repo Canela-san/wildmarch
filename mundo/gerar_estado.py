@@ -11,7 +11,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from trocas import aplicar
-import bestiario, lore, narracao, poder, regioes, skills, tramas
+import bestiario, lore, narracao, poder, regioes, skills, singulares, tramas
 EXT = AQUI.parent / "jogo/extensoes/rpg-estado"
 REG = regioes.REGIOES
 erros = []
@@ -26,7 +26,7 @@ for r in REG.values():
     for e in r.entradas:
         todos = "*" in e.get("tambem", [])
         entradas.append({"t": e["titulo"], "k": e["chaves"], "x": e["texto"], "y": e["tipo"], "r": ["*"] if todos else [r.id, *e.get("tambem", [])],
-                         **{a: e[b] for a, b in (("em", "em"), ("g", "g"), ("s", "sec")) if e.get(b)}})
+                         **{a: e[b] for a, b in (("em", "em"), ("g", "g"), ("s", "sec"), ("d", "depois")) if e.get(b)}})
         if e["em"] and e["em"] not in r.povoados: erros.append(f"{r.id}: '{e['titulo']}' está em '{e['em']}', que não é um povoado da região")
 
 mundo = {
@@ -57,6 +57,8 @@ for f in tramas.FIOS:
 for b in bestiario.BICHOS:
     for k in b["skills"]:
         if k not in skills.SKILLS: erros.append(f"{b['nome']}: a skill '{k}' não está em skills.py")
+for e in entradas:
+    if e.get("d") and not any(f["id"] == e["d"][0] and len(f["estagios"]) > e["d"][1] for f in tramas.FIOS): erros.append(f"{e['t']}: espera um passo que não existe na trama '{e['d'][0]}'")
 for ids, onde in (([f["id"] for f in tramas.FIOS], "trama"), ([b["nome"] for b in bestiario.BICHOS], "bicho"), ([e["t"] for e in entradas], "entrada")):
     for i in {i for i in ids if ids.count(i) > 1}: erros.append(f"{onde} repetida: {i}")
 donos = defaultdict(set)

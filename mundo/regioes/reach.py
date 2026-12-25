@@ -101,6 +101,22 @@ R.fio("tremor", "The mountain turns over", "tremor|tremors|Tremor Bell|Vyrmathra
     rumor="Thunder! ...You have to shout it back, friend. It's a thing we do.",
     proibe={3: ["Ashen Covenant", "Seven Cinders", "cultist"]})
 
+# ---- uma dos treze (SPOILER)
+R.segredo("Lady Seven, as far as anybody knows", """The luckiest woman in Emberwell: 36, black gloves, a dry voice, one drink an evening, small stakes. She came two winters ago, with one bag. She is good company, tips the porters absurdly well, and does not look at them while she does it. Nobody knows another name of hers; people rub her sleeve for luck.""",
+    "Lady Seven")
+R.segredo("Lady Seven", """Vivian Cho, 36, reincarnator (Lv 47, Unique Skill Borrowed Luck EX), secret; Emberwell knows her as Lady Seven, the luckiest woman alive. An actuary on Earth, who wrote down what people's accidents would cost. Black gloves that she takes off to shake hands, a dry voice, one drink an evening. She moves luck from one
+    person to another by touching them. She remembers every sum. She is good company, tips the porters absurdly well, and cannot look at them.""",
+    "Vivian|Vivian Cho|Lady Seven", depois=("sorte", 1))
+R.fio("sorte", "The luckiest woman in Emberwell", "Lady Seven|Vivian|the porters|accidents|Loaded Dragon|bad luck|good luck|Big Ansel", [
+    est("""Everybody at Lady Seven's table goes home with money. She plays for small stakes, loses politely, and shakes hands with each newcomer, bare-handed, looking elsewhere. In the same month nine porters have broken nine different bones on stairs that they have climbed for years.""",
+        ["Big Ansel has a list of the accidents. Somebody has already added up the columns, in another hand, correctly.", "A coin that she drops lands on its edge. She puts her foot on it before anyone sees.", "She sends flowers to the hospital the day before."], 7, 0),
+    est("""She has shaken {{user}}'s hand. Since then things go very well for him. A knife slips, a rope holds, a stranger pays. She watches it from across the room like somebody reading a thermometer, and asks what he would do with a really good week. Her first name is Vivian. She does not tell people that.""",
+        ["The man who sat next to him has lost his house.", "Her notebook has two columns, and his name stands alone at the top of a page.", "She will not, for any money, go near a random thing: a stray dog, a spinning top, the weather."], 8, 1),
+    est("""{verdade}. She tells him so herself, in the end, over the one drink. She thinks he ought to have the figures.""", ["It is the seventh. All over town, at the same moment, people have dropped a glass."], 9, 2)],
+    [{"verdade": "None of it is hers. She lost her own death at a table here, to something that does not like to wait, and pays the interest every month with other people's accidents"},
+     {"verdade": "It is running out. What she spends has to come from somewhere, and for a year it has been coming out of the town's future; she has worked out the day. One large death would balance the books: somebody from that bus, whom luck has been fed on purpose. She had not planned to like him"}],
+    rumor="Lucky? She touched my hand once and I found a gold ring in a fish. My brother fell off the roof. Same day. Funny old world.")
+
 R.fio("meias", "The sock thief", "sock|socks|the thief of the baths|stolen towel|Nine Baths", [
     est("""Somebody steals from the Nine Baths: one sock from each pair, always the left, always wool. A duke has walked home in one. Ottilie has offered free baths for life, two ladies are no longer on speaking terms, and the constable has made a drawing of the suspect that is
         mostly a question mark. Pure silliness, with wet floors.""",

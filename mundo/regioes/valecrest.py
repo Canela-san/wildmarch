@@ -196,6 +196,23 @@ R.fio("labirinto", "Number Nineteen", "Crimson Labyrinth|the Labyrinth|Number Ni
      {"verdade": "He was innocent once and has made sure not to be since. A woman lives below, in a room the beasts do not enter, and cannot leave. Each time they threaten to pardon him he confesses to something new"}],
     rumor="They were going to pardon him, you know. He hit the judge with the pardon.")
 
+# ---- uma dos treze (SPOILER)
+R.segredo("The woman with the tray, as far as anybody knows", """A small, tidy woman of about 34, grey dress, a tray, an accent from no country here. Nobody else ever mentions her. People who are asked about her answer in good faith that there was no such person, or describe the whole room and leave a gap where she stood; nobody
+    has a name for her, has hired her, or can repeat one word she said. {{user}} remembers her perfectly well the next day, and is the only one.""", "the maid with the tray|the woman with the tray|maid with the tray|woman with the tray|servant with the tray|grey maid")
+R.segredo("Nobody", """Noemi Quintero, 34, reincarnator (Lv 58, Unique Skill Overlooked EX), secret until she says it herself. On Earth she cleaned hotel rooms by an airport, at night. Whoever is not looking straight at her forgets that she is there. Small, tidy, grey dress, a tray. She has
+    killed eleven people at full tables, apologizes to furniture, and keeps her wages in a jar, because nobody ever remembers having paid her and she will not take it twice. The one thing that frightens her is that {{user}} does remember her, from one day to the next, and she has begun to look forward to it.""",
+    "Noemi|Noemi Quintero", depois=("bandeja", 1))
+R.fio("bandeja", "One cup too many", "extra cup|one cup more|the maid with the tray|court dinner|court dinners|died at table|the Hall of Benches|White Citadel", [
+    est("""Three people of the court have died at dinner since autumn, in company, between one toast and the next. The guests all tell the same evening. At the end there is always one cup more on the table than there were people, and the kitchens blame each other.""",
+        ["Asked how many were in the room, everyone says the right number, and then looks at a chair.", "The guards swear that nobody went in. One of them holds a tray while he says it, and does not know why.", "The dead had been told to stay at home that evening. They all told somebody so, laughing, and could not say who had told them."], 8, 1),
+    est("""There is a woman. {{user}} has seen her on four occasions and each time took it for the first. She has a tray, a grey dress and an accent from no country here, and she is astonished when he says good evening. On the third evening, if he asks, she says that her name is Noemi, and waits to see whether he will still have it tomorrow.""",
+        ["She asks what day it was when he last saw her. It matters to her very much.", "She hums the jingle of an airport lift.", "Her name is in no wage book. There is a line in each, every month, that adds up wrong by one."], 9, 3),
+    est("""{verdade}. There is one name left on her list, and {{user}} has eaten at that person's table.""", ["Tonight a place has been laid for him that nobody ordered."], 9, 2)],
+    [{"verdade": "Nobody hired her. The dead are those who know how souls are called to this world and what it costs, and she means to see to it that it is never done to anybody again"},
+     {"verdade": "She was hired, once, by a man who then forgot her, and has gone on receiving his orders, because every evening he writes them down and wonders who they are for. She warns each of them a day before. They forget the warning. She would like somebody to stop her who will still know, the next morning, that he did"}],
+    rumor="I served at that dinner. Fourteen guests. I washed fifteen cups. You tell me.",
+    proibe={2: ["invisible", "assassin among"]})
+
 R.fio("bolos", "The Pastry War", "cream bun|cream buns|Pastry War|Fournel|Crumb|Candle Bridge|bakery", [
     est("""Two bakeries face each other across Candle Bridge, Madame Fournel's and Old Crumb's, and each claims to have invented the cream bun. This week: a stolen recipe, a duel with rolling pins, two noble houses taking sides and the
         price of cream tripled. Keep it light; everybody involved is completely serious.""",

@@ -299,6 +299,7 @@ function monta(e, op, limite, antes = null) {
     for (const x of M.entradas) {
         if (antes?.ids.includes(x.t)) continue;
         const junto = !!x.g && gente.has(x.g); if (!daqui(x) && !junto) continue;
+        if (x.d && !((e.fios?.[x.d[0]]?.p ?? -1) >= x.d[1])) continue;   // a trama ainda não chegou lá: o modelo não sabe, e ninguém na cena conta
         let s = pontos(x);
         if (x.y === 'coracao') { if (!amor || !(junto || s >= 6)) continue; s = 4; }
         if (junto && (x.y === 'quem' || x.y === 'gente')) s += 30;

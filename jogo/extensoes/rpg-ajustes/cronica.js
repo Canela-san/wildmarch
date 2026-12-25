@@ -26,6 +26,14 @@ export function pedido(msgs, nome, pron) {
     return { prompt, max: 90 + n * 46, cenas, n };
 }
 
+/**
+ * Quantas palavras de resumo cabem no pedido. O que sobra do contexto depois da resposta, do que é fixo (regras, mundo, ficha e notas: medido, uns 5300 tokens no pior caso)
+ * e das trocas inteiras. Sem esta conta o SillyTavern cortaria as cenas mais antigas em silêncio, sem resumir. trocas: o máximo que chega a ir inteiro (a última do ciclo já dispara o resumo); porTroca: tokens de cada uma.
+ */
+export function cabem({ contexto = 24576, resposta = 1700, trocas = 11, porTroca = 1250, fixo = 5400 } = {}) {
+    return Math.max(300, Math.floor((contexto - resposta - fixo - trocas * porTroca) / 1.38 / 10) * 10);
+}
+
 const COMUNS = new Set('The A An He She They It His Her Their Its In On At By To From With After Before When While Then There This That These Those Both Each Every Some One Two Three Four Five Six Seven Eight Nine Ten No Not And But Or As If So For Of Day System Lv'.split(' '));
 const RADICAL = (p) => p.toLowerCase().replace(/(?:'s|’s|es|s)$/, '');
 
@@ -35,7 +43,7 @@ export function conferir(texto, fonte, nome) {
     const linhas = `- ${texto.trim().replace(/^[-•*]\s*/, '')}`.split('\n').filter(l => l.replace(/[-•*\s]/g, ''));
     const pontuam = linhas.slice(0, -1).filter(l => /[.!?"”)]\s*$/.test(l)).length > linhas.length / 2;
     for (const [i, l] of linhas.entries()) {
-        let t = l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').replace(/[*_]/g, '').trim(); if (!t) continue;
+        let t = l.replace(/^\s*(?:[-•*]\s*)?(?:\d+[.)]\s+)?/, '').replace(/[*_]/g, '').trim(); if (!t) continue;
         const palavras = t.split(/\s+/);
         const estranhas = [...t.matchAll(/(?<=[a-z,;:()]\s+|["“(])([A-Z][A-Za-zÀ-ÿ'’-]{2,})|(\d+)/g)].map(x => x[1] || x[2]).filter(p => !COMUNS.has(p) && !tem.has(RADICAL(p)));
         // o começo da frase é maiúsculo sempre; só interessa se a segunda palavra também é (nome composto)

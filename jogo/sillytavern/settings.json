@@ -598,8 +598,8 @@
         "rpgAjustes": {
             "ativo": true,
             "trocasInteiras": 8,
-            "compactarACada": 6,
-            "palavrasResumo": 650,
+            "compactarACada": 4,
+            "palavrasResumo": 1500,
             "ideias": true,
             "dados": true,
             "recap": true,

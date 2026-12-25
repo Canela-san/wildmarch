@@ -138,7 +138,7 @@ async function retomar() {
 // Antes de escrever, o modelo relê o contexto (30 a 60 s parado). Aqui ele faz isso enquanto você ainda está lendo: assim que
 // a resposta termina, a página monta o próximo pedido com uma mensagem de mentira no lugar da sua e o PC já vai lendo até ali.
 
-const MARCA = '\u2063RPGAQUI\u2063'; let relogio = null; let falsa = null; let ensaiado = null;
+const MARCA = '\u2063RPGAQUI\u2063'; let relogio = null; let falsa = null; let ensaiado = null; let base = null;   // base: o último pedido lido antes, e de qual história
 // Você pode mandar a mensagem no mesmo instante em que a leitura antecipada começa. As duas nunca podem montar o pedido ao
 // mesmo tempo, senão a sua sai com a preparação da outra (sem a viagem, o dado e as notas do diretor): se a sua começou,
 // a leitura desiste; se a leitura já está montando, a sua espera ela acabar (menos de um segundo).
@@ -164,11 +164,26 @@ async function lerAntes() {
     montando = Promise.resolve(c.generate('normal', { automatic_trigger: true }, true)).finally(() => { tirarFalsa(); montando = null; });
     await montando; if (respondendo()) return;   // você já mandou a sua: não há o que adiantar
     const corte = String(ensaiado?.prompt || '').indexOf(MARCA); if (corte < 400) return;
-    await mandar('/aquecer', { corpo: { ...ensaiado, prompt: ensaiado.prompt.slice(0, corte), stream: true } });
+    base = { id, fim, corpo: { ...ensaiado, prompt: ensaiado.prompt.slice(0, corte), stream: true } };
+    await mandar('/aquecer', { corpo: base.corpo, pensar: paraPensar() }); document.dispatchEvent(new Event('rpg-lido'));
+}
+/** O pedido das ideias (rpg-diario): entra no lugar da mensagem dele, em cima do que o modelo acabou de ler. */
+function paraPensar(op) {
+    const x = window.rpgDiario?.pedidoDeIdeias?.(op); if (!x || !/\[INST\]\s*$/.test(base?.corpo.prompt || '')) return null;
+    return { chave: x.chave, max: 380, texto: `${x.texto}[/INST]`, ajustes: { temperature: 0.8, dry_multiplier: 0, xtc_probability: 0, ignore_eos_token: false } };
 }
 
 window.rpgFila = {
     aquecer,
+    /** Pede ideias agora (outras, ou as que não vieram). Devolve false se o modelo ainda não leu esta cena: a leitura começa e as ideias vêm junto. */
+    async pensar(op) {
+        const c = ctx(); if (respondendo()) return false; if (!base || base.id !== c.getCurrentChatId?.() || base.fim !== c.chat.at(-1)) { aquecer(100); return false; }
+        const r = await mandar('/aquecer', { corpo: base.corpo, pensar: paraPensar(op) }); return r.ok && (await r.json()).estado !== 'ocupado';
+    },
+    /** O estado das ideias de uma cena: { estado, texto }. Com `antes`, espera mudar. */
+    async ideias(chave, antes) {
+        try { const r = await original(`${API}/ideias?chave=${encodeURIComponent(chave)}&de=${antes?.texto?.length || 0}&estado=${antes?.estado || ''}`, { cache: 'no-store' }); return r.ok ? await r.json() : { estado: 'nada', texto: '' }; } catch { return { estado: 'nada', texto: '' }; }
+    },
     /** Pede um texto ao modelo pelo PC (usado pelo resumo). Devolve só o texto escrito. */
     async pedir(corpo, dados = {}) {
         const r = await mandar('/gerar', { corpo, chat: ctx().getCurrentChatId?.() || '', tipo: 'resumo', ...dados });

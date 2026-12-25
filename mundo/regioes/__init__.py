@@ -73,7 +73,9 @@ class Regiao:
         self._entrada("coracao", f"Heart: {nome}", lista(chaves), f"[Romance - {nome}]\n{limpa(texto)}", g=primeiro(nome).lower(), sec=AMOR, sticky=0)
         if tambem: self.entradas[-1]["tambem"] = list(tambem)
 
-    def segredo(self, nome, texto, chaves): self._entrada("segredo", f"Secret: {nome}", lista(chaves), f"[Secret - {nome}]\n{limpa(texto)}")
+    def segredo(self, nome, texto, chaves, depois=None):
+        """depois=("id da trama", passo): o modelo só fica sabendo quando a trama chega lá (0 é o primeiro passo). Antes disso ninguém tem como contar."""
+        self._entrada("segredo", f"Secret: {nome}", lista(chaves), f"[Secret - {nome}]\n{limpa(texto)}"); self.entradas[-1]["depois"] = list(depois) if depois else None
     def faccao(self, nome, texto, chaves): self._entrada("faccao", f"Faction: {nome}", lista(chaves), f"[Faction - {nome}]\n{limpa(texto)}")
     def evento(self, nome, texto, chaves, em=None): self._entrada("evento", f"Event: {nome}", lista(chaves), f"[Event - {nome}]\n{limpa(texto)}", em, sticky=0)
 

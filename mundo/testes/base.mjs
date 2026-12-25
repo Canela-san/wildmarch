@@ -4,7 +4,7 @@ export const E = process.env.EXT || new URL('../../jogo/extensoes/rpg-estado/', 
 export const M = await import(E + 'motor.js'); export const W = await import(E + 'mundo.js'); export const D = await import(E + 'diretor.js'); export const C = await import(E + 'combate.js'); export const EF = await import(E + 'efeitos.js');
 const ler = (f) => JSON.parse(fs.readFileSync(E + f));
 export const tabela = ler('skills.json'); export const N = ler('narracao.json'); export const B = C.preparar(ler('bestiario.json')); export const dados = D.preparar(ler('tramas.json')); export const mundo = W.preparar(ler('mundo.json'));
-export const semente = 'teste';
+C.usarSkills(tabela); export const semente = 'teste';
 /** Acaso repetível. */
 export function acaso(n) { let a = n; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export const op = (x = {}) => ({ jogador: 'Canela', tabela, msgUsuario: 'I attack it', pegarSempre: true, B, N, semente, ...x });

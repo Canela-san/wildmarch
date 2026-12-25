@@ -78,19 +78,39 @@ const cabecalho = (cab) => ({ 'Content-Type': 'application/json', Cookie: cab.co
 /** Para a leitura antecipada. O que já foi lido fica na memória e serve para o pedido de verdade. */
 async function esfriar() { const q = quente; if (!q) return; q.controle.abort(); await q.fim; }
 
-function aquecer(corpo, cab, porta) {
+// ---- ideias (a lâmpada): com o próximo pedido já lido, o modelo pensa em ações em cima dele, e no fim volta para o ponto de narrar.
+// Só acontece com a fila vazia. A mensagem do jogador passa na frente: ela interrompe a leitura e as ideias (esfriar).
+let ideias = null; const olhando = new Set();   // ideias: { chave, estado: 'lendo' | 'pensando' | 'pronta' | 'erro', texto }
+const mudou = () => { for (const f of olhando) f(); olhando.clear(); };
+
+function aquecer(corpo, cab, porta, pensar = null) {
     if (ocupado()) return 'ocupado';
-    if (lido.startsWith(corpo.prompt)) return 'pronto';
-    const antes = quente; const controle = new AbortController(); const q = { controle }; antes?.controle.abort(); const t0 = Date.now();
-    const pedido = { ...corpo, stream: true, max_tokens: 1, max_new_tokens: 1, n_predict: 1, num_predict: 1 };
+    const falta = !!pensar?.texto && !(ideias?.chave === pensar.chave && ideias.estado === 'pronta');
+    if (quente && quente.prompt === corpo.prompt && (!falta || quente.chave === pensar.chave)) return 'lendo';   // já está nisso
+    if (lido.startsWith(corpo.prompt) && !falta) return 'pronto';
+    const antes = quente; const controle = new AbortController(); const q = { controle, prompt: corpo.prompt, chave: falta ? pensar.chave : '' }; antes?.controle.abort();
+    if (falta) { ideias = { chave: pensar.chave, estado: 'lendo', texto: '' }; mudou(); } const minhas = falta ? ideias : null;
+    const manda = async (dados) => fetch(`http://127.0.0.1:${porta}${ROTA}`, { method: 'POST', signal: controle.signal, body: JSON.stringify(await adaptar({ ...dados, stream: true })), headers: cabecalho(cab) });
+    const um = { max_tokens: 1, max_new_tokens: 1, n_predict: 1, num_predict: 1 };
+    const ler = async () => {
+        if (lido.startsWith(corpo.prompt)) return true; const t0 = Date.now();
+        const comum = iguais(lido, corpo.prompt); const quanto = 100 - Math.round(comum / corpo.prompt.length * 100); lido = lido.slice(0, comum);   // se for interrompida, só isto é certo
+        const r = await manda({ ...corpo, ...um }); await r.text(); if (!r.ok) return false;
+        lido = corpo.prompt; console.info('[rpg-fila] leitura antecipada:', `${quanto}% do contexto em ${Math.round((Date.now() - t0) / 1000)} s`); return true;
+    };
     q.fim = (async () => {
         try {
-            await antes?.fim; if (controle.signal.aborted) return;
-            const comum = iguais(lido, corpo.prompt); const falta = 100 - Math.round(comum / corpo.prompt.length * 100); lido = lido.slice(0, comum);   // se for interrompida, só isto é certo
-            const r = await fetch(`http://127.0.0.1:${porta}${ROTA}`, { method: 'POST', signal: controle.signal, body: JSON.stringify(await adaptar(pedido)), headers: cabecalho(cab) });
-            await r.text(); if (!r.ok) return;
-            lido = corpo.prompt; console.info('[rpg-fila] leitura antecipada:', `${falta}% do contexto em ${Math.round((Date.now() - t0) / 1000)} s`);
-        } catch { if (controle.signal.aborted) await new Promise(ok => setTimeout(ok, Math.min(PAUSA, 1200))); } finally { if (quente === q) quente = null; }
+            await antes?.fim; if (controle.signal.aborted || !await ler() || !minhas) return;
+            minhas.estado = 'pensando'; mudou(); const t0 = Date.now(); const max = pensar.max || 380;
+            const r = await manda({ ...corpo, ...pensar.ajustes, banned_tokens: undefined, banned_strings: undefined, max_tokens: max, max_new_tokens: max, n_predict: max, num_predict: max, prompt: `${corpo.prompt}${pensar.texto}` });
+            const dec = new TextDecoder(); let resto = '';
+            for await (const p of r.body) { resto += dec.decode(p, { stream: true }); const c = resto.lastIndexOf('\n\n'); if (c < 0) continue; const x = lerTexto(resto.slice(0, c + 2)); resto = resto.slice(c + 2); if (x) { minhas.texto += x; mudou(); } }
+            minhas.texto += lerTexto(resto); minhas.estado = r.ok && minhas.texto.trim() ? 'pronta' : 'erro'; mudou(); const t1 = Date.now();
+            lido = lido.slice(0, -1); await ler();   // volta para o ponto de narrar: a memória do modelo fica sem as ideias
+            console.info('[rpg-fila] ideias:', `${Math.round((t1 - t0) / 1000)} s para pensar, ${Math.round((Date.now() - t1) / 1000)} s para voltar`);
+        } catch { if (controle.signal.aborted) await new Promise(ok => setTimeout(ok, Math.min(PAUSA, 1200))); } finally {
+            if (minhas && minhas.estado !== 'pronta') { if (controle.signal.aborted && ideias === minhas) ideias = null; else minhas.estado = 'erro'; } mudou(); if (quente === q) quente = null;
+        }
     })();
     quente = q; return 'lendo';
 }
@@ -259,8 +279,15 @@ async function init(router) {
     });
     router.get('/ocupado', (_req, res) => res.set('Cache-Control', 'no-store').json({ ocupado: ocupado() }));
     router.post('/aquecer', (req, res) => {
-        const { corpo } = req.body || {}; if (!corpo?.prompt) return res.status(400).json({ erro: 'sem prompt' });
-        res.json({ estado: aquecer(corpo, { cookie: req.headers.cookie, csrf: req.headers['x-csrf-token'] }, req.socket.localPort) });
+        const { corpo, pensar } = req.body || {}; if (!corpo?.prompt) return res.status(400).json({ erro: 'sem prompt' });
+        res.json({ estado: aquecer(corpo, { cookie: req.headers.cookie, csrf: req.headers['x-csrf-token'] }, req.socket.localPort, pensar) });
+    });
+    // o que o modelo já escreveu das ideias desta cena; sem nada novo, espera até 20 s
+    router.get('/ideias', async (req, res) => {
+        const minhas = () => (ideias?.chave === req.query.chave ? ideias : null); const de = Number(req.query.de) || 0; const antes = minhas()?.estado;
+        if (['lendo', 'pensando'].includes(antes) && (minhas().texto.length <= de) && antes === (req.query.estado || antes)) await new Promise(ok => { const f = () => { clearTimeout(h); olhando.delete(f); ok(); }; const h = setTimeout(f, 20000); olhando.add(f); res.on('close', f); });
+        if (res.writableEnded || res.destroyed) return; const i = minhas();
+        res.set('Cache-Control', 'no-store').json({ estado: i?.estado || (ocupado() ? 'ocupado' : 'nada'), texto: i?.texto || '' });
     });
     router.post('/parar/:id', (req, res) => { const t = tarefas.get(req.params.id); if (t) { console.info('[rpg-fila] parada pedida pela página:', t.tipo, t.estado, `${t.texto.length} letras`); parar(t); } res.json({ ok: !!t }); });
     router.post('/entregue/:id', (req, res) => { const t = tarefas.get(req.params.id); if (t) t.entregue = true; res.json({ ok: !!t }); });

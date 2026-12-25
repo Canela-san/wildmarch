@@ -112,6 +112,22 @@ R.fio("carnaval", "The show that knows your town", "Moonlit Carnival|the carniva
      {"verdade": "They sell a night in which the worst thing never happened. In the unlit tent one can sit at the old table, with everybody there. The price is that in the morning one has to know again, and most people would sooner stay and sweep up"}],
     rumor="The carnival's in the next valley. Lovely show. Take your children. Then take them somewhere else.")
 
+# ---- um dos treze (SPOILER)
+R.segredo("The man with the nosebleed, as far as anybody knows", """Thin, unshaven, about 31, a coat with many pockets, quick hands, dried blood under the nose. Polite, funny, short of sleep. He answers before he is asked and does not explain it. He gives innkeepers a different name each time, and they all remember a different one.""",
+    "the man with the nosebleed|man with the nosebleed|nosebleed")
+R.segredo("The man who was here before", """Davi Moura, 31, reincarnator (Lv 60, Unique Skill Ten Seconds EX), secret until he says it himself. A motorcycle courier from Sao Paulo. Thin, unshaven, dried blood under the nose, a coat with many pockets, very quick hands. He can go back ten seconds, alone, as often as he can stand it, and is the only one who
+    remembers. He answers before he is asked and laughs at jokes a little early. He has seen a great many people die, some of them several times in one minute. He is funny, short of sleep, and tells the truth in a tone that makes it sound like a joke.""",
+    "Davi|Davi Moura", depois=("dezsegundos", 1))
+R.fio("dezsegundos", "The man who answers first", "nosebleed|Davi|Davi Moura|the stranger at the inn|inn|campfire|caravan", [
+    est("""A stranger shares {{user}}'s fire, or his table. He catches a cup before it falls. He says 'no, thank you, I've eaten' to a girl who has not opened her mouth yet. His nose is bleeding a little. He looks at {{user}} like someone at the end of a long shift who has found one more parcel.""",
+        ["He steps to one side, and then the shelf comes down.", "'Not that road,' he says, and gives no reason, and is embarrassed.", "He knows how {{user}} takes his drink."], 8, 1),
+    est("""He turns up again, a hundred miles further on, just before something goes wrong, and it goes wrong a little less than it should have. Afterwards he is grey in the face and has to sit down. He speaks a word or two of something that nobody on this road has ever heard, and {{user}} has, and says that he is called Davi, for once.""",
+        ["He has a scratch on his cheek. A moment later, as {{user}} looks, he never had it.", "He keeps a tally on the lining of his coat. It has {{user}}'s name over it, and a great many strokes."], 9, 4),
+    est("""{verdade}. He has never told anybody this. He waits ten seconds after each sentence, to see whether he will want to take it back.""", ["This time he has not."], 9, 3)],
+    [{"verdade": "The strokes are the times that {{user}} has died in front of him, since that first fire. Ten seconds, and again, and again, until it came out right. He does not know why he bothers. He would like to be told"},
+     {"verdade": "Ten seconds are not enough. The road, the rain and the truck are further back than that. He has found out that what one of the thirteen can do passes to whoever kills him, and has begun to put together what he needs. He has looked at {{user}} a great many times and has always, so far, gone back and put the knife away"}],
+    rumor="Fellow caught my hat before the wind took it. BEFORE. Then he said 'don't mention it', and I hadn't.")
+
 R.fio("pombo", "The goose of appeal", "goose|the boy with the goose|complain to the king|Percy", [
     est("""A boy of nine called Percy is walking to the capital with a goose named Margaret, to lodge a complaint with the king: the tax man counted her as three geese. He has packed for this. He accepts escorts but not advice. Light, stubborn, funny; the road is nicer to him than to anybody
         else, and Margaret bites.""",

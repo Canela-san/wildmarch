@@ -250,6 +250,8 @@ fio("ranking", "The other twelve",
     [
         {"quem": "a cheerful merchant whose contracts are never broken twice", "lembranca": "that the bus was already empty"},
         {"quem": "a quiet woman who fights with weapons that are not there a second later", "lembranca": "{{user}} standing up before the impact, as if warned"},
+        {"quem": "a thin man with a nosebleed who always steps aside a moment too early", "lembranca": "the last ten seconds, many times, and not once the same"},
+        {"quem": "someone who has been in the room every evening this week, and whom only {{user}} has greeted", "lembranca": "a driver who was crying before the truck came"},
     ])
 
 fio("afogadas", "The drowned shrine",

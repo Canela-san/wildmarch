@@ -1,9 +1,10 @@
 // Lutas: rank e nível do inimigo, HP, dano, EXP, e o dado que decide se a ação do jogador dá certo.
 // O modelo só narra. Os inimigos vêm do bestiário (mundo/bestiario.py) e só o que está em cena vai para o prompt.
 // Um inimigo que não está no bestiário também funciona: vale o nível que o modelo deu, com as mesmas contas.
-import { RANKS, NIVEL_MIN, PCT, CORTE_POR_RANK, DEFESA_MAX, DEFESA_EXTRA } from './regras.js';
+import { RANKS, NIVEL_MIN, PCT, DANO, CORTE_POR_RANK, DEFESA_MAX, DEFESA_EXTRA } from './regras.js';
 import * as EF from './efeitos.js';
 import * as MT from './mente.js';
+import * as SB from './sombra.js';
 import { mesmaPessoa } from './nomes.js';
 
 export const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -87,7 +88,28 @@ export function achar(texto, B) {
     }
     return [...n].sort((a, b) => b[1] - a[1]).map(([b, vezes]) => ({ b, vezes }));
 }
-export function nivelDe(b, e, semente) { const v = e.nv?.[b.nome]; if (v && e.dia - v.d <= 2 && v.lv >= b.lv[0] && v.lv <= b.lv[1]) return v.lv;   /* o mesmo bando não muda de nível porque a cena andou uma rua */ return b.lv[0] + sorteio(`${semente}${b.nome}${e.dia}${e.lugar}`) % (b.lv[1] - b.lv[0] + 1); }
+// ---- as skills que só existem uma vez (mundo/singulares.py): de vez em quando um bicho ou uma pessoa comum nasce com uma, e é três níveis mais forte
+let TAB = {}; let SOLTAS = [];
+export function usarSkills(tabela) { TAB = tabela; SOLTAS = Object.entries(tabela).filter(([, s]) => s.unica && s.em).map(([n, s]) => ({ n, em: s.em })); }
+const POR_MIL = 25, A_MAIS = 3;   // um em cada quarenta, por espécie e por dia de jogo
+/** A skill singular deste inimigo hoje: { n, r } ou null. A mesma resposta o dia todo, e nunca uma que já passou por ele. */
+export function unicaDe(b, e, semente) {
+    if (!SOLTAS.length || !b || b.miudo || b.p || ['enxame', 'chefe', 'apice'].includes(b.porte)) return null;
+    if (e.luta?.raro && e.luta.id === b.nome) return { n: e.luta.raro, r: e.luta.skills?.[e.luta.raro] || 'F' };
+    if (sorteio(`${semente}unica${b.nome}${e.dia}`) % 1000 >= POR_MIL) return null;
+    const serve = SOLTAS.filter(x => x.em.includes(b.corpo === 'humano' ? 'gente' : 'besta') && !(e.unicas || []).includes(x.n)); if (!serve.length) return null;
+    return { n: serve[sorteio(`${semente}qual${b.nome}${e.dia}`) % serve.length].n, r: rankDoNivel(b.lv[0] + A_MAIS) };
+}
+/** O que uma skill da tabela faz neste rank, para o modelo. */
+export function oQueFaz(n, r) { const s = TAB[n]; if (!s) return ''; const i = Math.max(0, RANKS.indexOf(r)); const ate = RANKS.slice(0, i + 1).filter(x => s.ranks[x]).at(-1); return (s.base + (ate ? `: ${s.ranks[ate]}` : '')).replaceAll('{p}', PCT[r]).replaceAll('{d}', DANO[r]); }
+const skillsDe = (b, e, semente) => { const u = unicaDe(b, e, semente); return u ? { ...b.skills, [u.n]: u.r } : b.skills; };
+const listaDe = (b, e, semente) => { const u = unicaDe(b, e, semente); return Object.entries(b.skills).map(([s, r]) => `${s} ${r}`).join(', ') + (u ? `, ${u.n} ${u.r}: ONE OF A KIND, nothing else in the world has it: ${oQueFaz(u.n, u.r)}` : ''); };
+/** Quanto as singulares e as dos renascidos pesam no dado dele: passiva sempre, ativa quando ele a chama. */
+function pesoDasUnicas(e, tipo, pedido) {
+    const l = e.skills.filter(k => TAB[k.nome]?.dado?.includes(tipo) && (/passive/.test(TAB[k.nome].tipo) || new RegExp(`\\b${esc(k.nome)}\\b`, 'i').test(pedido || '') && e.mp >= +(TAB[k.nome].base.match(/(\d+) MP/)?.[1] || 0)));
+    return { chance: Math.min(0.3, l.reduce((t, k) => t + 0.03 * (idx(k.rank) + 1), 0)), nomes: l.map(k => `${k.nome} (${k.rank}): ${oQueFaz(k.nome, k.rank)}`) };
+}
+export function nivelDe(b, e, semente) { const mais = unicaDe(b, e, semente) ? A_MAIS : 0; const v = e.nv?.[b.nome]; if (v && e.dia - v.d <= 2 && v.lv >= b.lv[0] + mais && v.lv <= b.lv[1] + mais) return v.lv;   /* o mesmo bando não muda de nível porque a cena andou uma rua */ return mais + b.lv[0] + sorteio(`${semente}${b.nome}${e.dia}${e.lugar}`) % (b.lv[1] - b.lv[0] + 1); }
 /** O nível que as últimas respostas anunciaram, da mais nova para a mais velha. A luta pode ter saído da ficha: sem isto, a aranha "Lv 4" era sorteada de novo e pagava como Lv 7. */
 export function nivelVisto(b, textos) { for (const t of [...textos].reverse()) { const n = nivelDito(b, t); if (n !== null) return n; } return null; }
 /** Nível que a história já disse deste bicho ("the spider... Lv 4"): vale mais que o sorteio. */
@@ -101,7 +123,7 @@ export function nivelDito(b, texto) {
     }
     return melhor?.lv ?? null;
 }
-export function novaLuta(b, lv) { return { id: b.nome, lv: limita(lv, b.lv[0], b.lv[1]), porte: b.porte, r: 0 }; }
+export function novaLuta(b, lv, e = null, semente = '') { const u = e && unicaDe(b, e, semente); return { id: b.nome, lv: limita(lv, b.lv[0], b.lv[1] + (u ? A_MAIS : 0)), porte: b.porte, r: 0, ...(u ? { skills: { ...b.skills, [u.n]: u.r }, raro: u.n } : {}) }; }
 
 // ------------------------------------------------------------------ onde estamos
 
@@ -207,15 +229,21 @@ export function chance(e, luta, pedido) {
     const plano = Math.min(0.14, (String(pedido).match(PLANO) || []).length * 0.035);
     return limita(0.5 + 0.04 * (e.lv + arma + aliados - lv) + plano - (e.hp < e.hpMax * 0.3 ? 0.12 : 0) - Math.min(0.16, (e.feridas || []).reduce((t, f) => t + (!f.fix ? 0.04 : /\b(?:hand|arm|eye|leg|foot|feet|fingers?|thumb|blind|curse)/i.test(f.n) ? 0.03 : 0), 0)), 0.04, 0.93);   // sem uma mão, tudo fica um pouco pior
 }
+/** Sair vivo pesa menos que vencer: contam as pernas, e não a diferença de força. */
+export function chanceDeFugir(e, luta, pedido) {
+    const plano = Math.min(0.14, (String(pedido).match(PLANO) || []).length * 0.035);
+    return limita(0.52 + 0.015 * (e.lv - luta.lv) + Math.min(0.14, (e.AGI || 0) * 0.004) + plano - (luta.porte === 'enxame' ? 0.05 : 0) - (e.feridas || []).filter(f => /\b(?:thigh|leg|foot|feet|knee|ankle)/i.test(f.n)).length * 0.08 - (e.com.length > 2 ? 0.05 : 0), 0.12, 0.9);
+}
 /** Joga o dado: otimo, bom, misto ou ruim, e quanto HP custa. */
 export function rolar(e, tabela, luta, tipo, pedido, rnd, ajuste = { chance: 0, golpe: 1 }) {
-    const p = limita(chance(e, luta, pedido) + ajuste.chance, 0.04, 0.95); const r = rnd();
+    const foge = luta && tipo === 'fuga'; const p = limita((foge ? chanceDeFugir(e, luta, pedido) : chance(e, luta, pedido)) + ajuste.chance, 0.04, 0.95); const r = rnd();
     const res = r < p * 0.3 ? 'otimo' : r < p ? 'bom' : r < p + (1 - p) * 0.5 ? 'misto' : 'ruim';
     let dano = 0;
     if (luta && tipo === 'luta') {
         const [a, b] = golpeNoJogador(e, tabela, luta); const g = a + (b - a) * rnd();
         dano = Math.round(g * ajuste.golpe * (res === 'ruim' ? 1.6 : res === 'misto' ? 1 : res === 'bom' && rnd() < 0.35 ? 0.4 : 0));
     }
+    if ((foge || luta && e.luta && tipo === 'furtivo') && (res === 'ruim' || foge && res === 'misto')) { const [a, b] = golpeNoJogador(e, tabela, luta); dano = Math.round((a + (b - a) * rnd()) * ajuste.golpe * (res === 'misto' ? 0.4 : foge ? 1.1 : 0.7)); }   // virar as costas também custa
     return { tipo, res, dano, p: Math.round(p * 100) };
 }
 
@@ -240,6 +268,7 @@ export function skillSozinha(e, luta, pedido, ultima, tabela, B, semente) {
     const dado = sorteio(`${semente}sozinha${e.dia}${e.hora}${String(ultima).length}${p}`); if (dado % 100 >= 65) return null;
     const bicho = B.porNome.get(luta.id), rk = rankDoNivel(luta.lv); const saco = [];
     for (const k of e.skills) {
+        if (SB.artesDe(k, tabela).length) continue;   // golpe de surpresa não sai sozinho
         const t = tabela[k.nome]; const txt = t ? t.base : k.desc || ''; const mp = Math.max(0, ...[...txt.matchAll(/(\d+) MP/g)].map(x => +x[1]).slice(0, 1)); const ts = EF.tiposDaSkill(k, tabela);
         if (t ? !/active/.test(t.tipo) || !/attack|control/.test(t.tipo) : !mp || !(ts.length || /\b(?:hits?|blow|strike|damage|weapon)\b/i.test(txt))) continue; if (mp > e.mp * 0.4) continue;
         const pega = ts.length ? Math.max(...ts.map(x => EF.peso({ s: k.nome, t: x, r: k.rank }, bicho, rk))) : 1; if (!pega) continue;
@@ -248,7 +277,7 @@ export function skillSozinha(e, luta, pedido, ultima, tabela, B, semente) {
     let r = (dado >>> 8) % 1000 / 1000 * saco.reduce((a, b) => a + b.x, 0); for (const s of saco) if ((r -= s.x) < 0) return s; return saco.at(-1) || null;
 }
 /** Ele quer um tipo de bicho: "I look for something venomous", "I hunt for silk". Devolve o teste para o nome da skill, ou null. */
-const QUER = [[/\b(?:psychic\w*|minds?|mental\w*|telepath\w*|thoughts?|emotions?|illusions?|mente|ps[íi]quic\w*)\b/i, /^(?:Emotion Sense|Thought Reading|Intent Sense|Truth Sense|Mind (?:Sense|Link|Spike|Break)|Phantasm|Suggestion|Stir Emotion|Sense Twist|Lull|Hypnosis|Memory Touch|Mental Torment|Domination|Hex of Fear|Charm)$/],
+const QUER = [[/\b(?:stealth\w*|sneaky|shadows?|camouflag\w*|invisib\w*|hid(?:e|es|ing|den)|assassin\w*|silent\w*|unseen|furtiv\w*|sombras?)\b/i, 'sombra'], [/\b(?:psychic\w*|minds?|mental\w*|telepath\w*|thoughts?|emotions?|illusions?|mente|ps[íi]quic\w*)\b/i, /^(?:Emotion Sense|Thought Reading|Intent Sense|Truth Sense|Mind (?:Sense|Link|Spike|Break)|Phantasm|Suggestion|Stir Emotion|Sense Twist|Lull|Hypnosis|Memory Touch|Mental Torment|Domination|Hex of Fear|Charm)$/],
     [/\b(?:venom\w*|poison\w*|toxic|toxins?|venenos\w*|veneno)\b/i, /venom|poison|toxi/i], [/\b(?:webs?|silk\w*|seda|teia)\b/i, /web|silk/i], [/\b(?:regenerat\w*|regrow\w*|heals? (?:itself|themselves)|regenera\w*)\b/i, /regenerat|hibernat|royal jelly/i], [/\b(?:sounds?|noises?|clicks?)\b/i, /clicker|echo|mimicry|shriek|roar/i], [/\b(?:acid\w*|corrosive)\b/i, /acid|rot venom/i], [/\b(?:frost|cold|ice)\b/i, /frost|ice/i]];
 const PROCURA = /\b(?:look(?:ing|s)?|search(?:ing|es)?|hunt(?:ing|s)?|seek(?:ing|s)?|find(?:ing)?|track(?:ing)?|want|need|procur\w*|ca[çc]\w*|quero|achar)\b/i;
 // "Four men step out from between the crates with nets and clubs": gente sem nome de bicho também é inimigo, e sem isto a luta saía sem dado
@@ -273,25 +302,36 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     let luta = e.luta && !pulou ? { ...e.luta } : null;
     // "I fuse Poison Bite and ..." não é ataque, e o corpo do que acabou de morrer não volta a lutar
     const falaDeMatar = ATACA.test(FUNDE.test(pedido || '') ? Object.keys(tabela).reduce((t, n) => t.replace(new RegExp(esc(n), 'gi'), ' '), pedido) : pedido || '');
+    const sombra = SB.pagas(e, SB.usadas(e, pedido, tabela)).pode; const pedidas = SB.artesPedidas(pedido); const calado = sombra.some(SB.fere) || pedidas.includes('strike') || pedidas.includes('kill');   // "I backstab the guard"
+    const cacaSombra = SB.PROCURA.test(pedido || '') && QUER[0][0].test(pedido);
     const comMente = MT.ataca(e, pedido, tabela);   // "I send a psychic pulse at the wolf" não tem palavra de golpe
     const jaMorto = (b) => (e.abatidos?.ids || []).includes(b.nome) && !OUTRO.test(pedido || '');
-    if (!luta && (falaDeMatar || comMente && achar(pedido, B).length)) {   // o jogador ataca algo que apareceu na última resposta ou que ele mesmo citou
+    if (!luta && !cacaSombra && (falaDeMatar || calado || comMente && achar(pedido, B).length)) {   // o jogador ataca algo que apareceu na última resposta ou que ele mesmo citou
         // da última cena só vale o bicho que está nela: fala, comparação ("like a troll") e boato não; e quem vai procurar "algo pequeno" não ataca o que passou
         const procura = /\b(?:look(?:ing)?|search(?:ing)?|hunt(?:ing)?|scout(?:ing)?|seek|find|wait) (?:around )?(?:for|out|down)?\b/i.test(pedido) && !/\b(?:it|him|her|them|the (?:beast|creature|monster|thing|same))\b/i.test(pedido) || MIUDO.test(pedido);
         const cena = String(ultima).replace(/["“][^"”]*["”]/g, ' ').replace(/\b(?:like|than|as if|of) (?:an?|the|some|two)\b[^,.;!?\n]{0,50}/gi, ' ').slice(-1500);
-        const alvo = achar(pedido, B).find(x => !jaMorto(x.b)) || !pulou && !procura && achar(cena, B).find(x => !jaMorto(x.b));
-        if (alvo) luta = novaLuta(alvo.b, nivelDito(alvo.b, `${ultima}\n${pedido}`) ?? op.visto?.(alvo.b) ?? nivelDe(alvo.b, e, semente));
+        const alvo = achar(pedido, B).find(x => !jaMorto(x.b)) || !pulou && !procura && achar(cena, B).find(x => !jaMorto(x.b) && !x.b.p);
+        if (alvo) luta = novaLuta(alvo.b, nivelDito(alvo.b, `${ultima}\n${pedido}`) ?? op.visto?.(alvo.b) ?? nivelDe(alvo.b, e, semente), e, semente);
         else if (!pulou && !procura) luta = genteHostil(pedido, cena, e, B, semente);
     }
     // amarrado, falar com o guarda ou esperar que ele durma não é luta: só apanha quem ataca
-    const preso = (e.condicoes || []).includes('Captive'); if (preso && luta && !falaDeMatar && !comMente) luta = null;
-    const tipo = comMente && luta ? 'luta' : tipoDeAcao(pedido, !!luta);
+    const preso = (e.condicoes || []).includes('Captive'); if (preso && luta && !falaDeMatar && !calado && !comMente) luta = null;
+    // "I fuse all my stealth skills": juntar não é usar. O trecho da fusão sai da conta; o que ele fizer depois ainda vale
+    const semSkills = String(pedido || '').replace(/\b(?:fus(?:e|es|ing)|merg(?:e|ing)|combin(?:e|ing)|fundo|junto)\b.*?(?=[,;]?\s+(?:and )?then\b|[.;!?]|\band I\b|$)/gi, (t) => (/\b(?:skills?|powers?|arts?|call(?:ed)?)\b/i.test(t) || Object.keys(tabela).some(n => t.toLowerCase().includes(n.toLowerCase())) ? ' ' : t));
+    let tipo = (comMente || calado) && luta ? 'luta' : tipoDeAcao(semSkills, !!luta);
+    if (luta && e.luta && !calado && !comMente && SB.FOGE.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) && (tipo !== 'luta' || !ATACA.test(pedido) || sombra.some(SB.some))) tipo = 'fuga';
+    if (!luta && tipo !== 'luta') {   // apagar rastro e mudar a janela não têm contra quem dar errado; sumir para passar por alguém tem
+        if (cacaSombra || sombra.length && sombra.every(x => ['trail', 'mask'].includes(x.a))) tipo = tipo === 'furtivo' ? null : tipo;
+        else if (sombra.some(x => x.a === 'slip')) tipo = 'arriscado';
+        else if (!tipo && sombra.length && /\b(?:past|guards?|sentr\w+|into|inside|behind|follow\w*|watch\w*|listen\w*|steal\w*|doors?|camp|enem\w+|them|him|her|soldiers?|patrol\w*)\b/i.test(pedido)) tipo = 'furtivo';
+    }
     const trivial = luta && (luta.lv <= e.lv - 5 || (luta.porte === 'enxame' && luta.lv <= e.lv + 1));
     if (luta) {
         const b = B.porNome.get(luta.id); const rank = rankDoNivel(luta.lv);
         const [a, z] = golpeNoJogador(e, tabela, luta); const n = golpesParaMatar(e, luta); const longe = idx(rank) - idx(rankDoNivel(e.lv));
         const skills = Object.entries(luta.skills || b?.skills || {}).map(([s, r]) => `${s} (${r})`).join(', ');
         linhas.push(`Enemy: ${b ? nomeCurto(b) : luta.id}, Lv ${luta.lv}, rank ${rank}, HP ${vida(luta.lv, luta.porte)}${skills ? `, skills ${skills}` : ''}. One clean hit from it costs {{user}} ${a}-${z} HP${z >= e.hp ? ': IT CAN KILL HIM NOW' : ''}. ${n > 25 ? "{{user}}'s plain blows barely mark it" : n > 6 ? '{{user}} cannot simply trade blows with it: tricks, terrain and weak points are what bring it down' : 'A few solid blows from {{user}} bring it down'}. Each one killed: ${expAbate(luta.lv, e.lv, luta.porte)} EXP.`
+            + (luta.raro ? ` ONE OF A KIND: its ${luta.raro} (${(luta.skills || {})[luta.raro]}) is a skill that nothing else in the world has: ${oQueFaz(luta.raro, (luta.skills || {})[luta.raro])}. Let it be seen at work before it is understood; it makes this one different from every other of its kind.` : '')
             + (b?.luta ? ` How it fights: ${b.luta}.` : '') + (b?.fraco ? ` Weak point, for {{user}} to discover and never announced: ${b.fraco}.` : '')
             + (longe >= 1 ? ` It is ${longe} rank${longe > 1 ? 's' : ''} above {{user}}: his skills lose half their effect per rank, and running is a sane choice. Make that felt before it is too late.` : ''));
     }
@@ -299,8 +339,10 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         const bicho = luta && B.porNome.get(luta.id); const rk = luta && rankDoNivel(luta.lv);
         const aj = luta ? EF.conta(luta.ef, bicho, rk) : { chance: 0, golpe: 1, dura: 0 };   // veneno, fogo, teia... que já estão nele
         const eu = EF.contaEmMim(op.eu || e.dose, e.hpMax); aj.chance += eu.chance; aj.golpe += eu.golpe;   // a dose que está no sangue dele
-        const dura = luta ? Math.max(0, PORTE[luta.porte].dura - aj.dura - eu.dura) : 0;
-        const d = rolar(e, tabela, luta, tipo, pedido, rnd, aj); escolhas.dado = d;
+        const sb = SB.ajuste(e, { tipo, luta, bicho, rk, tabela, pedido, lista: sombra }); aj.chance += sb.chance; aj.golpe *= sb.golpe;
+        const un = pesoDasUnicas(e, tipo, pedido); aj.chance += un.chance - (luta?.raro || bicho?.p ? 0.05 : 0); if (un.nomes.length) linhas.push(`Something only {{user}} has is at work here; show it, briefly and concretely: ${un.nomes.slice(0, 2).join(' | ')}.`); linhas.push(...sb.linhas);
+        const dura = luta ? Math.max(0, PORTE[luta.porte].dura - aj.dura - eu.dura - sb.dura) : 0;
+        const d = rolar(e, tabela, luta, tipo, pedido, rnd, aj); escolhas.dado = d; if (sb.surpresa) d.surpresa = true; if (sb.mata && !['chefe', 'apice'].includes(luta.porte) && d.res !== 'ruim') d.mata = sb.mata.s;
         if (preso && luta && d.dano) { d.dano = Math.max(0, Math.min(d.dano, e.hp - 1, Math.round(e.hpMax * 0.2))); d.preso = true; }   // surra em mercadoria não mata
         if (luta) {
             const so = tipo === 'luta' && skillSozinha(e, luta, pedido, ultima, tabela, B, semente); if (so) escolhas.sozinha = so.k.nome;
@@ -312,7 +354,9 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         let t = `The dice have fallen for what {{user}} is trying to do, and they are final: ${carta(`dado_${tipo}_${d.res}`, N.dado[tipo][d.res])}`;
         if (escolhas.sozinha) t += ` He named no weapon, so he fights with his own ${escolhas.sozinha}: show it at work.`;
         if (d.dano) t += ` He loses ${d.dano} HP: write **[System] HP -${d.dano}.** right where the blow lands.${d.dano >= e.hp ? d.leva ? ' It puts him on the ground for good, and they take him ALIVE: bound, searched, carried off. No rescue, no lucky escape.' : ' It is a killing blow. Do not save him: no rescue, no lucky escape.' : ''}`;
-        if (luta && tipo === 'luta') {
+        if (tipo === 'fuga') t += ['otimo', 'bom'].includes(d.res) ? ' He gets away: before this reply ends the enemy has lost him, and he is somewhere else, breathing. It does not find him again here.' : d.res === 'misto' ? ' He gets out of its reach, not out of its mind: it is still hunting him when this reply ends, and he has a moment to use.' : ' He does not get away: it is on him again.';
+        if (d.mata) t += ` ${d.mata} is one blow, one life: the enemy dies from it${d.res === 'misto' ? ', but not quietly: somebody or something heard' : ', before it knows'}. Let it be like this: ${carta(`morte_${corpoDe(luta, B)}`, N.mortes[corpoDe(luta, B)] || N.mortes.humano)}.`;
+        else if (luta && tipo === 'luta') {
             const pode = luta.r >= dura && d.res !== 'ruim';
             const corpo = corpoDe(luta, B);
             t += pode ? ` The enemy may die in this reply${d.res === 'misto' ? ', at a price' : ''}; if it does, let it be like this and like no death before it: ${carta(`morte_${corpo}`, N.mortes[corpo] || N.mortes.humano)}.` : ' The enemy does NOT die in this reply.';
@@ -327,8 +371,10 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         d.vive = !!vive; d.mortal = !!luta && d.dano >= e.hp && !d.leva && !d.preso;
         if (vive) escolhas.vive = luta.id;   // o gerador fica sem as palavras de abate (diretor.proibidas)
         // o modelo obedece mais ao que lê por último: o resultado vai de novo, curto, no fim de tudo
-        escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? d.leva ? ' and go down, and they take you alive: the reply ends with you bound and in their hands' : ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. ${preso ? 'End the reply hours later, still a prisoner, in a new place.' : 'End the reply in the middle of the fight, in this same place, on its next move.'}` : ''}]`;
+        escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? d.leva ? ' and go down, and they take you alive: the reply ends with you bound and in their hands' : ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. ${preso ? 'End the reply hours later, still a prisoner, in a new place.' : 'End the reply in the middle of the fight, in this same place, on its next move.'}` : ''}${d.mata ? ` The ${nomeSimples(b0(luta, B))} dies from this one blow.` : ''}${tipo === 'fuga' ? ['otimo', 'bom'].includes(d.res) ? ` You get away from the ${nomeSimples(b0(luta, B))}: the reply ends with you in another place, and it has lost you.` : d.res === 'misto' ? ` The ${nomeSimples(b0(luta, B))} is still hunting you when this reply ends, near, and you are out of its reach for a moment.` : ` You do NOT get away: the reply ends with the ${nomeSimples(b0(luta, B))} on you again.` : ''}]`;
         if (luta && tipo === 'luta') linhas.push(`The way to write this fight, different from the last ones: ${carta('angulo', N.angulos)}.`);
+    } else if (trivial && tipo === 'fuga') {
+        escolhas.dado = { tipo, res: 'otimo', dano: 0, p: 95 }; linhas.push('{{user}} can simply leave this one behind, and does: one or two sentences, then what comes next.');
     } else if (trivial && tipo === 'luta') {
         if (luta.porte === 'enxame') linhas.push('They come many at a time and one blow or stomp can kill several. Count them on one line: **[System] NAME killed (xN).**');
         linhas.push(`These are no match for {{user}}: two or three sentences for all of them, no blow-by-blow, then move on to something that matters. If one death is shown: ${carta(`morte_${corpoDe(luta, B)}`, N.mortes[corpoDe(luta, B)] || N.mortes.humano)}.`);
@@ -340,31 +386,36 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     if (!luta && BRAVO.has(terr) && !op.paz) {
         const m = moradores(e, terr, B, rnd);
         // "I look for venomous things": o que ele procura existe aqui, e ele acha
-        const quer = PROCURA.test(pedido || '') && QUER.find(([re]) => re.test(pedido)); const achou = quer ? B.bichos.filter(b => b.onde.includes(terr) && vive(b, e.regiao) && !['chefe', 'apice'].includes(b.porte) && b.lv[0] <= e.lv + 6 && Object.keys(b.skills).some(s => quer[1].test(s))) : [];
+        const quer = PROCURA.test(pedido || '') && QUER.find(([re, q]) => re.test(pedido) && (q !== 'sombra' || cacaSombra)); const achou = quer ? B.bichos.filter(b => b.onde.includes(terr) && vive(b, e.regiao) && !['chefe', 'apice'].includes(b.porte) && b.lv[0] <= e.lv + 6 && Object.keys(b.skills).some(s => (quer[1] === 'sombra' ? SB.artesDe({ nome: s }, tabela).length > 0 : quer[1].test(s)))) : [];
         if (achou.length) {   // quem quer pisar em bichinho acha bichinho; quem só procura acha no máximo um que dê trabalho
-            const tipos = [...EF.tiposPedidos(pedido), ...MT.artesPedidas(pedido)]; const serve = (b) => tipos.length && Object.keys(b.skills).some(n => EF.tiposDaSkill({ nome: n }, tabela).some(t => tipos.includes(t)));   // "something whose venom brings sleep"
+            const tipos = [...EF.tiposPedidos(pedido), ...MT.artesPedidas(pedido), ...SB.artesPedidas(pedido)]; const serve = (b) => tipos.length && Object.keys(b.skills).some(n => EF.tiposDaSkill({ nome: n }, tabela).some(t => tipos.includes(t)));   // "something whose venom brings sleep"
             const sorte = (l) => l.map(b => ({ b, x: rnd() + ((e.vistos || []).includes(b.nome) ? 0.6 : 0) - (serve(b) ? 2 : 0) })).sort((p, q) => p.x - q.x).map(x => x.b); const fracos = sorte(achou.filter(b => b.lv[0] <= Math.max(3, e.lv - 2))), duros = sorte(achou.filter(b => !fracos.includes(b)));
-            const miudo = MIUDO.test(pedido) || /\b(?:small\w*|tiny|little|mini|weak\w*|insects?|bugs?|spiders?|stomp\w*|step on|smash\w*|crush\w*|squash\w*|pequen\w*|frac\w*|insetos?|aranh\w*|pis(?:o|ar))\b/i.test(pedido); achou.miudo = miudo && fracos.length > 0; m.comuns = (miudo && fracos.length ? fracos : [...fracos.slice(0, 2), ...duros.slice(0, 1), ...fracos.slice(2), ...duros.slice(1)]).slice(0, 3);
+            const miudo = MIUDO.test(pedido) || /\b(?:small\w*|tiny|little|mini|weak\w*|insects?|bugs?|spiders?|stomp\w*|step on|smash\w*|crush\w*|squash\w*|pequen\w*|frac\w*|insetos?|aranh\w*|pis(?:o|ar))\b/i.test(pedido); achou.miudo = miudo && fracos.length > 0; m.comuns = (miudo && fracos.length ? fracos : [...fracos.slice(0, 2), ...duros.slice(0, 1), ...fracos.slice(2), ...duros.slice(1)]).slice(0, achou.miudo ? 2 : 1);   // com três para escolher e mais uma lista de bichinhos, o modelo não entregava nenhuma
+            const i = linhas.findIndex(l => l.startsWith('Small life here')); if (i >= 0) linhas.splice(i, 1);
         }
+        const janela = (b) => `**[System] Detected: ${nomeCurto(b)} (Lv ${nivelDe(b, e, semente)}) | Skills: ${Object.entries(skillsDe(b, e, semente)).map(([s, r]) => `${s} (${r})`).join(', ')}**`;
         if (m.vazio) linhas.push("Nothing that lives here would dare to attack {{user}}: beasts slip away before he sees them. Trouble in this place comes from people, weather, hunger, or something that followed him here.");
-        escolhas.oferta = m.comuns.filter(b => b.corpo !== 'humano').map(b => ({ n: b.nome, lv: nivelDe(b, e, semente) }));
-        const lista = m.comuns.map(b => `${nomeCurto(b)} Lv ${nivelDe(b, e, semente)} (${Object.entries(b.skills).map(([s, r]) => `${s} ${r}`).join(', ')}${b.sinal ? `; first sign: ${b.sinal}` : ''})`).join(' | ');
+        escolhas.oferta = m.comuns.filter(b => b.corpo !== 'humano').map(b => ({ n: b.nome, lv: nivelDe(b, e, semente), ...(unicaDe(b, e, semente) ? { s: skillsDe(b, e, semente) } : {}) }));
+        const lista = m.comuns.map(b => `${nomeCurto(b)} Lv ${nivelDe(b, e, semente)} (${listaDe(b, e, semente)}${b.sinal ? `; first sign: ${b.sinal}` : ''})`).join(' | ');
         // a lista é o chão comum; de vez em quando a criatura é nova, inventada pelo modelo dentro do nível do lugar
-        const meus = Object.entries(e.bichos || {}).filter(([, b]) => b.t === terr && (!b.r || b.r === e.regiao)); const novo = m.comuns.length && rnd() < 0.3 && !achou.length;
+        const quieto = !achou.length && !falaDeMatar && !!lista && (SB.escondido(e) || SB.presenca(e, tabela) > 0 && rnd() < SB.presenca(e, tabela));   // Faint Presence: o que caça passa perto e não vê
+        const meus = Object.entries(e.bichos || {}).filter(([, b]) => b.t === terr && (!b.r || b.r === e.regiao)); const novo = !quieto && m.comuns.length && rnd() < 0.3 && !achou.length;
         if (novo) {
             // casca de árvore no deserto e corça no mar não: a lista de pontos de partida se ajusta ao lugar
             const fora = terr === 'mar' ? /\b(?:bark|trees?|leaves|branches|nests?|deer|horse|hound|stump|bat|bird|toad|rivers?|ground|path|roads?|pits?|land|fox|track|claw marks|cart|stones on|animals|nothing grows)\b/ : terr === 'mata' ? /$^/ : /\b(?:bark|trees?|leaves|branches|nests|stump)\b/; const daqui = (l) => { const x = l.filter(t => !fora.test(t)); return x.length > 2 ? x : l; };
             const lvs = m.comuns.map(b => nivelDe(b, e, semente)); const de = Math.min(...lvs), ate = Math.max(de + 2, Math.min(Math.max(...lvs), de + 8));
             linhas.push(`If something hostile is met here, let it be a creature with no name in the guild's books: invent it, born of this place and unlike any stock monster. Lv ${de}-${ate}. Start from this and make it yours: ${carta(`c_corpo_${terr}`, daqui(N.criatura.corpo))}; ${carta(`c_vida_${terr}`, daqui(N.criatura.vida))}; first sign: ${carta(`c_sinal_${terr}`, daqui(N.criatura.sinal))}. Name it as a frightened farmer would, one or two plain words. Decide where it can be hurt, and one or two skills of rank ${rankDoNivel(ate)} or lower, each with a clever use outside a fight. Tell only what he can see it do; never explain it or point out its weak spot. Announce it like this: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**`);
-        } else if (lista) linhas.push(`${achou.length ? `{{user}} is looking for exactly this and finds it in this reply, one of these${achou.miudo ? ' (small things live in numbers: he can crush several, counted on one line, **[System] NAME killed (xN).**)' : ''}` : 'If something hostile is met here, use one of these'}: ${lista}${meus.length ? ` | ${meus.slice(-2).map(([n, b]) => `${n} Lv ${b.lv} (${Object.entries(b.s).map(([s, r]) => `${s} ${r}`).join(', ')}; met before)`).join(' | ')}` : ''}. Announce: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**`);
+        } else if (quieto) linhas.push(`What hunts here does not notice {{user}}. If the scene gives room for it, he sees one of these first, from near, going about its life, and it never turns on him unless he starts it: ${lista}. Announce it like this: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**`);
+        else if (lista) linhas.push(`${achou.length ? `{{user}} is looking for exactly this and finds it in this reply${achou.miudo ? ' (small things live in numbers: he can crush several, counted on one line, **[System] NAME killed (xN).**)' : ''}` : 'If something hostile is met here, use one of these'}: ${lista}${meus.length ? ` | ${meus.slice(-2).map(([n, b]) => `${n} Lv ${b.lv} (${Object.entries(b.s).map(([s, r]) => `${s} ${r}`).join(', ')}; met before)`).join(' | ')}` : ''}. Announce${achou.length ? ` it with this line as soon as he sees it: ${m.comuns.map(janela).join(' or ')}` : ': **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**'}`);
+        if (achou.length && lista && !escolhas.fim) escolhas.fim = `[Told to "you", in the present tense. Already decided: you find what you are looking for early in this reply, ${m.comuns.map(b => `the ${nomeSimples(b.nome)}`).join(' or ')}, near enough to act, and its **[System] Detected** line is there.]`;
         if (m.grande) linhas.push(`Far off, and far too strong for {{user}}: ${nomeCurto(m.grande)}. Only a sign of it, a warning.`);
     }
     // na cidade o perigo é gente: assassino, duelista e valentão de beco nunca entravam na oferta
-    if (!luta && !op.paz && !tipo && (terr === 'cidade' || terr === 'corte')) {
+    if (!luta && !op.paz && !tipo && !SB.escondido(e) && (terr === 'cidade' || terr === 'corte')) {
         const feio = /\b(?:alley\w*|docks?|slums?|warehouses?|low city|piers?|wharf|back ?streets?|cellar|chain market|rookery|lampless|undergate|gambling|arena)\b/i.test(e.lugar || ''), escuro = /night|evening|dusk/.test(e.hora || '');
         if (sorteio(`${semente}gente${e.dia}${e.hora}${pedido}`) % 100 < (feio ? 20 : 0) + (escuro ? 12 : 3)) {
             const l = B.bichos.filter(b => b.onde.includes(terr) && vive(b, e.regiao) && !['chefe', 'apice', 'enxame'].includes(b.porte) && b.lv[0] <= e.lv + 12 && b.lv[1] >= e.lv - 6 && !(terr === 'cidade' && b.nome === 'Town guard')).map(b => ({ b, x: sorteio(`${semente}${b.nome}${e.dia}${pedido}`) % 1000 + ((e.vistos || []).includes(b.nome) ? 1000 : 0) })).sort((p, q) => p.x - q.x).slice(0, 2).map(x => x.b);
-            if (l.length) linhas.push(`If trouble finds {{user}} here, and only if the scene leads there, it has a face: ${l.map(b => `${nomeCurto(b)} Lv ${nivelDe(b, e, semente)} (${Object.entries(b.skills).map(([s, r]) => `${s} ${r}`).join(', ')}${b.sinal ? `; first sign: ${b.sinal}` : ''})`).join(' | ')}.`);
+            if (l.length) linhas.push(`If trouble finds {{user}} here, and only if the scene leads there, it has a face: ${l.map(b => `${nomeCurto(b)} Lv ${nivelDe(b, e, semente)} (${listaDe(b, e, semente)}${b.sinal ? `; first sign: ${b.sinal}` : ''})`).join(' | ')}.`);
         }
     }
     return { linhas, escolhas, luta, terr };
@@ -398,7 +449,7 @@ export function anunciar(cru, e, oferta, B) {
         if (/^\W*\[?(?:System|Scene)\b/i.test(ps[i])) continue;
         for (const f of ps[i].replace(/["“][^"”]*["”]/g, ' ').split(/(?<=[.!?…])\s+/)) {
             const b = achar(f, B).map(x => x.b).find(b => oferta.some(o => o.n === b.nome)); if (!b || !PRESENTE.test(f) || RASTRO.test(f)) continue;
-            const sk = Object.entries(b.skills || {}).map(([n, r]) => `${n} (${r})`).join(', ');
+            const sk = Object.entries(oferta.find(o => o.n === b.nome).s || b.skills || {}).map(([n, r]) => `${n} (${r})`).join(', ');
             ps.splice(i + 1, 0, `**[System] Detected: ${b.nome} (Lv ${oferta.find(o => o.n === b.nome).lv})${sk ? ` | Skills: ${sk}` : ''}**`); return ps.join('\n\n');
         }
     }
@@ -449,7 +500,7 @@ export function corrigirDetectado(e, linhas, m) {
     const tudo = linhas.join('\n'); const alvo = achar(linhas[0].split(/\||\bSkills?\s*:/i)[0], m.B)[0]?.b;   /* só o nome: "Bark-Gnasher | Skills: Slime Trail" não é um slime */ const dito = Number(tudo.match(/\bLv\.?\s*(\d+)/i)?.[1]) || 0;
     if (!alvo && COISA.test(limpoNome(linhas[0]))) return linhas.map(l => l.replace(/\s*\(Lv\.?\s*\d+(?:\s*[-–]\s*\d+)?\)/gi, ''));   // "Detected: Moonbell Flower (Lv 5)": flor, porta e pegada não brigam
     if (!alvo && !dito) return linhas;
-    const luta = alvo ? novaLuta(alvo, dito || (m.visto?.(alvo) ?? nivelDe(alvo, e, m.semente))) : { id: limpoNome(linhas[0]), lv: Math.min(dito, 99), porte: 'normal', r: 0 };
+    const luta = alvo ? novaLuta(alvo, dito || (m.visto?.(alvo) ?? nivelDe(alvo, e, m.semente)), e, m.semente) : { id: limpoNome(linhas[0]), lv: Math.min(dito, 99), porte: 'normal', r: 0 };
     if (!alvo && m.morreAqui?.(luta.id)) luta.lv = Math.min(luta.lv, e.lv + 4);   // inventada e morta na mesma resposta: não podia ser tão acima dele
     const velho = !alvo && e.bichos?.[luta.id]; if (velho) luta.lv = Math.max(velho.lv - 2, Math.min(velho.lv + 4, luta.lv));   // inventada e já vista: continua a mesma
     const teto = Math.min(RANKS.length - 1, idx(rankDoNivel(luta.lv)) + 1); const achadas = {};
@@ -464,6 +515,10 @@ export function corrigirDetectado(e, linhas, m) {
         if (k >= 0) { novas[k] = novas[k].replace(new RegExp(`(?:${nomes}) \\([^)]*\\)(?:\\s*(?:,|and|&)\\s*(?:${nomes}) \\([^)]*\\))*`), certas); for (const n of Object.keys(achadas)) delete achadas[n]; Object.assign(achadas, alvo.skills); }
     }
     if (alvo && !dito) novas[0] = novas[0].replace(/^(\W*(?:\[System\]\W*)?[^:\n]*:\s*)([^|(.,*\n]+?)(?=\s*(?:[|(.,*]|$))/, (_, x, n) => `${x}${n} (Lv ${luta.lv})`);   // sem nível na janela: o jogador precisa saber com quem lida
+    if (luta.raro && !achadas[luta.raro]) {   // o modelo esqueceu justamente a que ninguém mais tem
+        const r = luta.skills[luta.raro], k = novas.findIndex(l => /\bSkills?\s*:/i.test(l)); achadas[luta.raro] = r; if (Object.keys(achadas).length === 1) Object.assign(achadas, luta.skills);
+        const t = `${luta.raro} (${r})`; if (k >= 0) novas[k] = novas[k].replace(/(\s*\**\s*)$/, `, ${t}$1`); else novas[0] = novas[0].replace(/(\s*\**\s*)$/, ` | Skills: ${t}$1`);
+    }
     if (Object.keys(achadas).length) luta.skills = achadas;   // o que a janela mostrou é o que ele pode levar
     const humano = !alvo && /\b(human|elf|dwarf|man|woman|merchant|villager|hunter|child|adventurer)\b/i.test(linhas[0]);
     if (!humano) e.luta = { ...luta, nova: true };
@@ -478,7 +533,7 @@ const limpoNome = (l) => l.replace(/^[^:]*:\s*/, '').replace(/[*(\[].*$/, '').re
 /** Inimigo de que a linha fala: o citado, o da luta atual, ou o que tem nível escrito. */
 function daLinha(l, e, m) {
     const b = achar(l, m.B)[0]?.b || MORREU.test(l) && acharMiudo(l, m.B); const dito = Number(l.match(/\bLv\.?\s*(\d+)/i)?.[1]) || 0;
-    if (b) return e.luta?.id === b.nome ? e.luta : novaLuta(b, dito || (m.visto?.(b) ?? nivelDe(b, e, m.semente)));
+    if (b) return e.luta?.id === b.nome ? e.luta : novaLuta(b, dito || (m.visto?.(b) ?? nivelDe(b, e, m.semente)), e, m.semente);
     if (e.luta) return e.luta;
     return dito ? { id: '', lv: Math.min(dito, e.lv + 25), porte: 'normal', r: 0 } : null;
 }
@@ -533,11 +588,11 @@ export function atualizarLuta(e, corpo, m, morreu) {
             const id = e.luta?.id || morreu.at(-1); const frases = outroDe(id, corpo);
             if (!frases.length || !e.luta) {
                 e.luta = null; const b = m.B.porNome.get(id);
-                if (b && frases.some(f => BRIGA.test(f) || CHEGOU.test(f))) e.luta = novaLuta(b, nivelDe(b, e, m.semente));   // "A second goblin emerges from the mist"
+                if (b && frases.some(f => BRIGA.test(f) || CHEGOU.test(f))) e.luta = novaLuta(b, nivelDe(b, e, m.semente), e, m.semente);   // "A second goblin emerges from the mist"
                 else {   // morreu um lobo e chegou outra coisa
                     const resto = corpo.slice(Math.max(corpo.length - 1500, corpo.search(/\b(?:killed|slain|defeated)\b(?![\s\S]*\[System\][^\n]*\b(?:killed|slain|defeated)\b)/i))).replace(/["“][^"”]*["”]/g, ' ');
                     const x = achar(resto, m.B).find(x => !morreu.includes(x.b.nome) && x.b.corpo !== 'humano');
-                    if (x && resto.split(/(?<=[.!?…])\s+|\n+/).some(f => !/\[System\]|\[Scene/.test(f) && achar(f, m.B).some(y => y.b === x.b) && BRIGA.test(f) && !MORTA.test(f))) e.luta = novaLuta(x.b, nivelDito(x.b, resto) ?? nivelDe(x.b, e, m.semente));
+                    if (x && resto.split(/(?<=[.!?…])\s+|\n+/).some(f => !/\[System\]|\[Scene/.test(f) && achar(f, m.B).some(y => y.b === x.b) && BRIGA.test(f) && !MORTA.test(f))) e.luta = novaLuta(x.b, nivelDito(x.b, resto) ?? nivelDe(x.b, e, m.semente), e, m.semente);
                 }
                 return;
             }
@@ -546,9 +601,9 @@ export function atualizarLuta(e, corpo, m, morreu) {
     if (e.luta?.nova) { delete e.luta.nova; if (foiEmbora(e.luta, corpo, e.lv)) e.luta = null; return; }
     const fim = corpo.slice(-1800);
     if (!e.luta) {   // luta que começou sem janela "Detected": precisa de palavras de briga perto do nome
-        const frases = fim.split(/(?<=[.!?…"”])\s+|\n+/); const cita = achar(fim, m.B)[0];
+        const frases = fim.split(/(?<=[.!?…"”])\s+|\n+/); const cita = achar(fim, m.B).find(x => !x.b.p);
         if (cita && !((e.abatidos?.ids || []).includes(cita.b.nome) && !OUTRO.test(fim)) && frases.some(f => achar(f, m.B).some(x => x.b === cita.b) && BRIGA.test(f))
-            && !(cita.b.corpo === 'humano' && e.com.some(n => achar(n, m.B).length))) e.luta = novaLuta(cita.b, nivelDito(cita.b, fim) ?? m.visto?.(cita.b) ?? nivelDe(cita.b, e, m.semente));
+            && !(cita.b.corpo === 'humano' && e.com.some(n => achar(n, m.B).length))) e.luta = novaLuta(cita.b, nivelDito(cita.b, fim) ?? m.visto?.(cita.b) ?? nivelDe(cita.b, e, m.semente), e, m.semente);
         return;
     }
     const b = m.B.porNome.get(e.luta.id); const nome = e.luta.id.toLowerCase().split(' ').at(-1);

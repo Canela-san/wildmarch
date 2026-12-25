@@ -2,6 +2,7 @@
 // Cada efeito: { s: skill que o causou, t: tipo, r: rank, n: respostas desde que pegou, f: quantas respostas ainda dura }
 import { RANKS } from './regras.js';
 import * as MT from './mente.js';
+import * as SB from './sombra.js';
 
 const TIPOS = {   // vale para skill da tabela, inventada ou fundida: quem decide é o nome e, se ele não disser, o efeito
     // a ordem decide: "Frost Venom" é frio, "Rot Venom" corrói, "Blood Venom" sangra; veneno puro fica por último
@@ -41,16 +42,17 @@ const idx = (r) => Math.max(0, RANKS.indexOf(r));
 // ---- skills que criam e aprendem (Poison Maker, Silk Maker, ou outro nome que ele der ao fundir)
 export const TIPOS_VENENO = ['poison', 'paralysis', 'acid', 'sear', 'cold', 'bleeding', 'blind', 'panic', 'rage', 'sleep', 'hush', 'truth', 'hollow', 'fever'];
 const NOME_TIPO = { poison: 'pain', paralysis: 'paralysis', acid: 'corrosion', sear: 'burning', cold: 'frostbite', bleeding: 'bleeding', blind: 'visions', panic: 'panic', rage: 'berserk rage', sleep: 'sleep', hush: 'silence', truth: 'loose tongues', hollow: 'mana drain', fever: 'fever strength', web: 'silk', fire: 'fire', shock: 'shock' };
-for (const [a, x] of Object.entries(MT.ARTES)) NOME_TIPO[a] = x.n;
+for (const [a, x] of Object.entries({ ...SB.ARTES, ...MT.ARTES })) NOME_TIPO[a] = x.n;
 export const nomesDosTipos = (l) => (l || []).map(t => NOME_TIPO[t] || t).join(', ');
-export const ehArte = (t) => !!MT.ARTES[t];
-/** O que ela cria: 'veneno', 'teia', 'mente' ou ''. */
+export const ehArte = (t) => !!MT.ARTES[t]; export const ehSombra = (t) => !!SB.ARTES[t];
+/** O que ela cria: 'veneno', 'teia', 'mente', 'sombra' ou ''. */
 export const faz = (skill, tabela) => skill?.faz || tabela[skill?.nome]?.faz || '';
-// ---- as mestras (Poison Maker, Mind Sovereign) crescem devagar: começa no F e vive do que ele põe nela. Tipo novo enche uma boa parte da barra; o mesmo veneno de novo, um pouco.
+// ---- as mestras (Poison Maker, Mind Sovereign, Nightwalker) crescem devagar: começa no F e vive do que ele põe nela. Tipo novo enche uma boa parte da barra; o mesmo veneno de novo, um pouco.
 export const META_MESTRE = { F: 18, E: 30, D: 48, C: 72, B: 100, A: 140, S: null, 'S+': null };
 const TIPO_NOVO = [0.4, 0.2, 0.1, 0.05], MESMO = [2, 1, 0.25];   // por quantos ranks o veneno está abaixo dela; acima dela vale 0.6 e 4
-export const mestreDeVeneno = (k) => k?.faz === 'veneno' || k?.faz === 'mente' || k?.nome === 'Poison Maker' || k?.nome === 'Mind Sovereign';
-const daFamilia = (mestre, tabela) => (faz(mestre, tabela) === 'mente' ? ehArte : (t) => TIPOS_VENENO.includes(t));
+export const FAMILIAS = ['veneno', 'mente', 'sombra'];
+export const mestreDeVeneno = (k) => FAMILIAS.includes(k?.faz) || ['Poison Maker', 'Mind Sovereign', 'Nightwalker'].includes(k?.nome);
+const daFamilia = (mestre, tabela) => ({ mente: ehArte, sombra: ehSombra }[faz(mestre, tabela)] || ((t) => TIPOS_VENENO.includes(t)));
 /** A força de cada veneno que ela faz: o rank dela, ou o do veneno que entrou, se for maior. */
 export const rankDoTipo = (k, t) => (idx(k.rk?.[t] || 'F') > idx(k.rank) ? k.rk[t] : k.rank);
 /** Põe `copias` de um veneno na mestra. Devolve { pontos, novos }. `somar` é a conta de rank do motor. */
@@ -66,11 +68,11 @@ export function alimentar(mestre, skill, copias, tabela, somar, base = false) {
 export const oQueSabe = (k) => (k.tipos || []).map(t => `${NOME_TIPO[t] || t}${mestreDeVeneno(k) && rankDoTipo(k, t) !== k.rank ? ` (${rankDoTipo(k, t)})` : ''}`).join(', ');
 /** Esta skill serve de ingrediente? "Frost Venom" para quem faz veneno, "Web Prison" para quem faz teia. */
 export function ingrediente(nome, oque, tabela) {
-    if (faz({ nome }, tabela)) return false; if (oque === 'mente') return MT.artesDe({ nome }, tabela).length > 0;
+    if (faz({ nome }, tabela)) return false; if (oque === 'mente') return MT.artesDe({ nome }, tabela).length > 0; if (oque === 'sombra') return SB.ingrediente(nome, tabela);
     return oque === 'veneno' ? /\b(?:venom|poison\w*|toxi\w*|toxin|acid)\b/i.test(nome) && !/resist|immun|ward|silk|web/i.test(nome) || /Poison Maker/.test(tabela[nome]?.funde || '') && !/silk|web/i.test(nome) : oque === 'teia' && /\b(?:web|silk|thread|spinner|cocoon)\w*\b/i.test(nome) && !/venom|poison/i.test(nome);
 }
 /** Todos os efeitos de uma skill: os guardados na fusão, os da tabela, ou o que o nome diz. */
-export function tiposDaSkill(skill, tabela) { const m = MT.artesDe(skill, tabela); if (m.length) return m; const t = tabela[skill.nome]; if (skill.tipos?.length) return skill.tipos; if (t?.ef) return t.ef; const u = tipoDoEfeito(skill, tabela); return u ? [u] : []; }
+export function tiposDaSkill(skill, tabela) { const m = MT.artesDe(skill, tabela); if (m.length) return m; const t = tabela[skill.nome]; if (skill.tipos?.length) return skill.tipos; if (t?.ef) return t.ef; const s = SB.artesDe(skill, tabela); if (s.length) return s; const u = tipoDoEfeito(skill, tabela); return u ? [u] : []; }
 const PEDE = {   // o veneno que ele descreve, com as palavras dele
     paralysis: /\b(?:paraly\w*|numb\w*|nerve|stiffen\w*|(?:can(?:no|')?t|unable to|not) move|lock\w* (?:its|his|her|their|the) \w+|paralis\w*)\b/i, acid: /\b(?:corro\w*|acid\w*|rot\w*|melt\w*|dissolv\w*|eats? (?:through|away)|corroe\w*)\b/i, sear: /\b(?:burn\w*|sear\w*|scald\w*|blister\w*|boil\w*|queima\w*)\b/i,
     cold: /\b(?:frost\w*|cold|freez\w*|chill\w*|ic[ey]|congela\w*)\b/i, bleeding: /\b(?:bleed\w*|clot\w*|blood venom|sangra\w*)\b/i, blind: /\b(?:hallucin\w*|dream\w*|visions?|confus\w*|see things|alucina\w*)\b/i,
@@ -87,7 +89,7 @@ function doses(k, p, tabela) {
 }
 export function tipoDoEfeito(skill, tabela) {
     if (MT.artesDe(skill, tabela).length) return null;   // as da mente têm o caminho delas
-    const s = tabela[skill.nome]; if (skill.tipos?.length) return skill.tipos[0]; if (s?.ef) return s.ef[0]; if (s && !/attack|control/.test(s.tipo)) return null;
+    const s = tabela[skill.nome]; const meus = (skill.tipos || []).filter(t => !ehSombra(t)); if (meus.length) return meus[0]; if (skill.tipos?.length || !s?.ef && SB.artesDe(skill, tabela).length) return null; if (s?.ef) return s.ef[0]; if (s && !/attack|control/.test(s.tipo)) return null;
     for (const [t, re] of Object.entries(TIPOS)) if (re.test(skill.nome)) return t;
     const texto = s ? '' : skill.desc || ''; if (/less (?:\w+ )?damage|resist|heals?\b/i.test(texto)) return null;
     for (const [t, re] of Object.entries(TIPOS)) if (re.test(texto)) return t;
@@ -99,7 +101,7 @@ export function usadas(e, pedido, tabela) {
     const p = mente.reduce((t, x) => t.replace(new RegExp(x.s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' '), String(pedido || '').replace(/\(?OOC.*/is, '')); const baixa = p.toLowerCase(); const out = [...daMente];
     const com = e.skills.map(k => ({ k, t: tipoDoEfeito(k, tabela) })).filter(x => x.t);
     const mestre = com.map(x => x.k).find(k => faz(k, tabela) === 'veneno');
-    for (const { k } of com) if (k !== mestre && baixa.includes(k.nome.toLowerCase())) for (const t of tiposDaSkill(k, tabela).slice(0, 3)) out.push({ s: k.nome, t, r: k.rank });
+    for (const { k } of com) if (k !== mestre && baixa.includes(k.nome.toLowerCase())) for (const t of tiposDaSkill(k, tabela).filter(t => !ehSombra(t)).slice(0, 3)) out.push({ s: k.nome, t, r: k.rank });
     if (mestre && (baixa.includes(mestre.nome.toLowerCase()) || /\b(?:venom\w*|poison\w*|toxin\w*|veneno\w*|brew\w*|dose)\b/i.test(out.reduce((t, o) => t.replaceAll(o.s, ' '), p)))) { out.push(...doses(mestre, p.replace(new RegExp(mestre.nome, 'gi'), ' '), tabela)); return seda(out, p, e, tabela).slice(0, 5); }
     let resto = p; for (const o of out) resto = resto.replace(new RegExp(o.s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
     for (const [t, re] of Object.entries(TIPOS)) {
@@ -178,7 +180,7 @@ export function aplicar(antigos, novos, bicho, rankInimigo) {
 
 /** Lista de skills para o modelo: inteiras só as que importam agora; o resto vai pelo nome. Assim 60 skills não atrapalham. */
 export function skillsDaVez(e, pedido, ultima, tabela, limite = 12) {
-    const mental = new Set(MT.usadas(e, pedido, tabela).map(x => x.s)), falaDeMente = /\b(?:minds?|psychic|mental|thoughts?|mente|ps[íi]quic\w*)\b/i.test(pedido || '');
+    const mental = new Set([...MT.usadas(e, pedido, tabela), ...SB.usadas(e, pedido, tabela)].map(x => x.s)), falaDeMente = /\b(?:minds?|psychic|mental|thoughts?|mente|ps[íi]quic\w*)\b/i.test(pedido || '');
     const p = String(pedido || '').toLowerCase(), u = String(ultima || '').toLowerCase(); const tipos = Object.entries(TIPOS).filter(([, re]) => re.test(p)).map(([t]) => t);
     const nota = (k, i) => (p.includes(k.nome.toLowerCase()) ? 100 : 0) + (tipos.includes(tipoDoEfeito(k, tabela)) || tipos.includes('poison') && (ingrediente(k.nome, 'veneno', tabela) || faz(k, tabela) === 'veneno') ? 40 : 0) + (u.includes(k.nome.toLowerCase()) ? 15 : 0)
         + (mental.has(k.nome) || falaDeMente && MT.artesDe(k, tabela).length ? 40 : 0) + (/defense/.test(tabela[k.nome]?.tipo || '') ? 6 : 0) + idx(k.rank) * 4 + i / Math.max(1, e.skills.length) * 5;

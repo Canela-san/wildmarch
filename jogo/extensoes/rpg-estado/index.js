@@ -118,7 +118,7 @@ function aoReceber(id, tipo) {
     try {
         const x = lerEscolhas(id); const d = x?.dado; if (d) m.extra.rpgDado = { tipo: d.tipo, res: d.res, p: d.p }; else if (!emenda) delete m.extra.rpgDado;
         if (x?.luta && !antes.luta) antes.luta = x.luta; if (x?.comeco && !antes.regiao && !antes.lugar) { antes.regiao = x.comeco; if (x.preso && !antes.condicoes.includes('Captive')) antes.condicoes.push('Captive'); }
-        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, oferta: x?.oferta, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco });
+        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, oferta: x?.oferta, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sombra: x?.sombra, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco });
         D.atualizar(r.estado, r.corpo, pedido, tramas, semente(), N);
         D.marcar(r.estado, x); D.conheceu(r.estado, x, r.corpo, tramas);
     } catch (erro) { console.error('[rpg-estado]', erro); return; }   // na dúvida, deixa a resposta como veio
@@ -194,7 +194,8 @@ function antesDeGerar(tipo, _op, ensaio) {
     }
     limparQuebras(); const id = refaz || tipo === 'continue' ? fim : chat.length; if (!ensaio) idDaVez = id;
     const e = fichaAntesDe(id);
-    const digitado = !tipo || tipo === 'normal' ? String($('#send_textarea').val() ?? '') : '';
+    // no ensaio (a leitura antecipada), o que está só digitado, como uma ideia da lâmpada ainda não enviada, não conta
+    const digitado = !ensaio && (!tipo || tipo === 'normal') ? String($('#send_textarea').val() ?? '') : '';
     const pedido = M.reto(digitado || (chat[id - 1]?.is_user && !chat[id - 1].extra?.rpgMarca ? chat[id - 1].mes : ''));
     M.distribuir(e, pedido);
     const ultima = chat.slice(0, id).findLast(m => !m.is_user)?.mes ?? '';
@@ -243,14 +244,15 @@ function passaQuando(e, c) {
 }
 /** O que pesa nele agora, à vista na barra: preso, procurado, ferido, doente. */
 function males(e) {
-    const l = e.condicoes || []; if (!l.length) return '';
+    const oculto = e.oculto ? ` <span class="rh-males"><i title="Ninguém aqui sabe onde você está: o próximo golpe pega de surpresa, e fugir fica mais fácil. Acaba quando você ataca, é visto ou o tempo passa."><b class="fa-solid fa-eye-slash"></b> escondido</i></span>` : '';
+    const l = e.condicoes || []; if (!l.length) return oculto;
     const grave = (c) => c === 'Captive' || /^Wanted in /.test(c) || !!(e.feridas || []).find(f => f.n === c && f.fix); const ord = [...l].sort((a, b) => grave(b) - grave(a));
-    return ` <span class="rh-males">${ord.slice(0, 3).map(c => `<i class="${grave(c) ? 'rh-grave' : ''}" title="${esc(passaQuando(e, c))}">${esc(c)}</i>`).join('')}${ord.length > 3 ? `<i>+${ord.length - 3}</i>` : ''}</span>`;
+    return `${oculto} <span class="rh-males">${ord.slice(0, 3).map(c => `<i class="${grave(c) ? 'rh-grave' : ''}" title="${esc(passaQuando(e, c))}">${esc(c)}</i>`).join('')}${ord.length > 3 ? `<i>+${ord.length - 3}</i>` : ''}</span>`;
 }
 function linhaDaLuta(e) {
     const l = e.luta; if (!l || e.morto || !emCena(l.id)) return ''; const [, texto, n] = RISCO.find(([p]) => C.chance(e, l, '') >= p); const [a, z] = C.golpeNoJogador(e, tabela, l);
     const ef = (l.ef || []).map(x => x.t).filter(Boolean).join(', ');
-    return `<span class="rh-luta rh-risco${n}"><i class="fa-solid fa-khanda"></i> <b>${esc(l.id)}</b> Lv ${l.lv}, rank ${C.rankDoNivel(l.lv)} <em>${texto}</em> <small>${z >= e.hp ? 'um golpe pode matar' : `um golpe tira de ${a} a ${z} HP`}${ef ? `; nele: ${esc(ef)}` : ''}</small></span>`;
+    return `<span class="rh-luta rh-risco${n}"><i class="fa-solid fa-khanda"></i> <b>${esc(l.id)}</b> Lv ${l.lv}, rank ${C.rankDoNivel(l.lv)}${l.raro ? ` <b class="fa-solid fa-star" title="${esc(l.raro)}: só este tem, no mundo inteiro"></b>` : ''} <em>${texto}</em> <small>${z >= e.hp ? 'um golpe pode matar' : `um golpe tira de ${a} a ${z} HP`}${ef ? `; nele: ${esc(ef)}` : ''}</small></span>`;
 }
 /** O inimigo em cena para as ideias: o da luta, ou a criatura que apareceu no fim da última resposta. */
 function alvo() {
@@ -262,7 +264,7 @@ function alvo() {
 }
 
 // O dado que decidiu a ação, embaixo da resposta. Só na tela: o texto da mensagem não muda.
-const FEZ = { luta: 'Luta', furtivo: 'Às escondidas', arriscado: 'Risco', conversa: 'Conversa' };
+const FEZ = { luta: 'Luta', fuga: 'Fuga', furtivo: 'Às escondidas', arriscado: 'Risco', conversa: 'Conversa' };
 const SAIU = { otimo: 'saiu melhor que o plano', bom: 'deu certo', misto: 'deu certo em parte', ruim: 'deu errado' };
 function mostrarDados() {
     const liga = ajuste('dados'); const chat = ctx().chat || [];
@@ -379,7 +381,7 @@ function aoEditar(id) {
 
 jQuery(async () => {
     const ler = async (f) => (await fetch(`${PASTA}/${f}`, { cache: 'no-cache' })).json();
-    [tabela, tramas, N, B] = [await ler('skills.json'), D.preparar(await ler('tramas.json')), await ler('narracao.json'), C.preparar(await ler('bestiario.json'))]; mundo = W.preparar(await ler('mundo.json'));
+    [tabela, tramas, N, B] = [await ler('skills.json'), D.preparar(await ler('tramas.json')), await ler('narracao.json'), C.preparar(await ler('bestiario.json'))]; mundo = W.preparar(await ler('mundo.json')); C.usarSkills(tabela);
     const { eventSource, eventTypes: T } = ctx();
     eventSource.on(T.GENERATION_AFTER_COMMANDS, antesDeGerar);
     if (T.WORLDINFO_ENTRIES_LOADED) eventSource.on(T.WORLDINFO_ENTRIES_LOADED, semLorebook);

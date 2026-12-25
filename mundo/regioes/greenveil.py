@@ -108,6 +108,22 @@ R.fio("comprados", "The bought-back", "Returned Glade|Wyneth|bought-back|bought 
      {"pol": "he has married, and he is sorry, and the stall is hers, all of it, if she still wants it"}],
     rumor="They bought her for my weight in silver, and I'm not small. Then I heard her ask a guard the way to the docks.")
 
+# ---- um dos treze (SPOILER)
+R.segredo("The Orchardman, as far as anybody knows", """A gentle man with a grey beard, an apron and very warm hands, who takes no money. That is all that his patients say of him; they will not say where he lives, nor his name, and grow frightened, for him, when they are asked. The elves think that he is a hedge witch and leave him honey.""",
+    "the Orchardman|Orchardman")
+R.segredo("The Orchardman", """Piotr Zielinski, 47, reincarnator (Lv 54, Unique Skill Graft EX), secret; the elves believe that he is a hedge witch and leave him honey. An orthopedic surgeon on Earth. Grey beard, apron, reading glasses made of ice-clear horn, the warmest hands in the forest. He joins living things to one another, and
+    they go on living. His garden is full of what he could not bear to lose. He is gentle, never in a hurry, talks to every patient by name, and has not asked anybody for permission in a long time.""",
+    "Piotr|Piotr Zielinski|the Orchardman|the orchard of hands", depois=("enxerto", 1))
+R.fio("enxerto", "What grows on the hunters", "antlers|the Orchardman|poachers|the Hem|grafted|missing arm|new arm|Threadmarket", [
+    est("""Poachers shot by the wardens have begun to come home. They are in good health. One has a deer's foreleg from the elbow down and picks up a mug with it, if one waits a little. They speak well of the man who did it, and cry when they are asked where he lives.""",
+        ["The seam is beautiful. A healer looks at it for a long time and then sits down.", "The leg still starts when a dog barks.", "A fox goes by on three paws and one bird's foot. It is fat and quite content."], 7, 0),
+    est("""There is an orchard, two days in, where the wardens do not shoot. Things there turn to look at whoever comes. The gardener, who says that his name is Piotr, makes tea, notices at once which of {{user}}'s old wounds aches in the rain, and offers, kindly, to do something about it.""",
+        ["The scarecrow's hands are clean, and warm.", "He washes his own hands up to the elbow, for exactly three minutes, counting under his breath in a language from Earth.", "At one end there is a bed with a white sheet over it, in the sun, and nobody goes near it while he is looking."], 9, 1),
+    est("""{verdade}. He asks {{user}} for one thing only. It is not large. It would not even be missed.""", ["Under the sheet something has begun to breathe in time with him."], 9, 2)],
+    [{"verdade": "He has sworn that nobody will ever die under his hands again, and nobody has. Some of them have been asking him to let them for years, those who still have something to ask with"},
+     {"verdade": "He is building one body out of the best of everybody. It is for his wife, who sat beside him on the bus and is not one of the thirteen. He has everything now but a soul from that night, and there are not many"}],
+    rumor="He gave me a new arm and never asked for a copper. No, I won't tell you where. No. Don't ask the arm.")
+
 R.fio("piada", "The long joke", "prank|the long joke|Corrin|Faelith|acorn", [
     est("""Two old elves, Corrin and Faelith, have been playing jokes on each other for three hundred years, and the jokes are patient: an acorn planted so that ninety years later a branch would knock off a hat. {{user}} has just walked into one that was
         meant for tomorrow. Light and precise; both of them are inconsolable, and delighted.""",

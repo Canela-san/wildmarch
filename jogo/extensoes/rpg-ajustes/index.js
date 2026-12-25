@@ -8,15 +8,15 @@
 // O pedido segue junto com a sua mensagem e roda no PC logo depois da resposta, mesmo com a página fechada.
 // Voltar no chat (apagar mensagens, refazer, abrir uma linha do tempo mais antiga) traz de volta o resumo daquele ponto: ver conciliar().
 
-import { cabecalho, conferir, pedido, guardar, semear, acertar } from './cronica.js';
+import { cabecalho, cabem, conferir, pedido, guardar, semear, acertar } from './cronica.js';
 
 const MODULO = 'rpgAjustes';
 const URL_BACKEND = '/scripts/extensions/third-party/rpg-ajustes/backend.json';
 const PADRAO = {
     ativo: true,
     trocasInteiras: 8,
-    compactarACada: 6,
-    palavrasResumo: 650,
+    compactarACada: 4,      // de 8 a 12 trocas inteiras, um resumo a cada 4: com um resumo de 1500 palavras, ainda cabe em 24576 tokens
+    palavrasResumo: 1500,
     ideias: true, dados: true, recap: true, fundo: true,   // o que aparece na tela (rpg-diario, rpg-estado e rpg-imagens leem daqui)
 };
 
@@ -34,7 +34,9 @@ function config() {
     for (const [chave, valor] of Object.entries(PADRAO)) {
         todas[MODULO][chave] ??= valor;
     }
-    return todas[MODULO];
+    const m = todas[MODULO];   // quem ainda está com os números de antes (nunca mexeu neles) passa para os novos
+    if (!m.memoria) { m.memoria = 2; if (m.trocasInteiras === 8 && m.compactarACada === 6 && m.palavrasResumo === 650) Object.assign(m, { trocasInteiras: PADRAO.trocasInteiras, compactarACada: PADRAO.compactarACada, palavrasResumo: PADRAO.palavrasResumo }); }
+    return m;
 }
 
 function estadoDoChat() {
@@ -183,10 +185,17 @@ async function escrever(prompt, max, min, maxPalavras) {
     return { motivo };
 }
 
+/** O tamanho do resumo: o que está no painel, ou menos, se as respostas desta história forem grandes e não couber. teto: quando passa disso, condensa. */
+function limiteDoResumo() {
+    const conf = config(); const c = ctx(); const nar = c.chat.filter(m => !m.is_user && !m.is_system).slice(-12); const media = nar.length ? nar.reduce((n, m) => n + String(m.mes).length, 0) / nar.length / 4.1 + 45 : 1250;   // tokens: 4,1 letras cada, medido na história
+    const cabe = cabem({ contexto: Math.min(lerSlider('#max_context') || 24576, limiteContexto || Infinity), resposta: lerSlider('#amount_gen') || 1300, trocas: conf.trocasInteiras + conf.compactarACada - 1, porTroca: media });
+    return { alvo: Math.min(conf.palavrasResumo, Math.round(cabe * 0.8)), teto: Math.min(Math.round(conf.palavrasResumo * 1.35), cabe) };
+}
+
 /** Crônica grande demais: condensa a metade mais velha. */
 async function condensar(cronica) {
-    const limite = config().palavrasResumo;
-    if (contar(cronica) <= limite * 1.35) return cronica;
+    const { alvo: limite, teto } = limiteDoResumo();
+    if (contar(cronica) <= teto) return cronica;
     const partes = cronica.split(/\n\s*\n/); const velhas = [];
     while (partes.length > 2 && contar(velhas.join(' ')) < contar(cronica) * 0.55) velhas.push(partes.shift());
     const alvo = Math.max(120, Math.round(limite - contar(partes.join(' '))));
@@ -210,7 +219,7 @@ async function compactar(forcar = false) {
         return;
     }
     compactando = true; const ultimaDele = c.chat[plano.ate];
-    const aviso = toastr.info('O modelo está guardando as cenas antigas no resumo (~3 min). Pode continuar lendo, jogando ou sair da página.',
+    const aviso = toastr.info('O modelo está guardando as cenas antigas no resumo (1 a 3 min). Pode continuar lendo, jogando ou sair da página.',
         'Compactando a memória', { timeOut: 0, extendedTimeOut: 0 });
     try {
         prepararResumo();
@@ -333,9 +342,9 @@ const HTML = `
       <small>Menor = mais vezes ele para para resumir. Cada resumo leva alguns minutos.</small>
       <div class="rpg-linha">
         <label for="rpg_palavras">Tamanho máximo do resumo (palavras)</label>
-        <input id="rpg_palavras" class="text_pole" type="number" min="100" max="2000" step="50">
+        <input id="rpg_palavras" class="text_pole" type="number" min="100" max="3000" step="50">
       </div>
-      <small>O resumo guarda a história inteira. Campanhas longas pedem mais palavras, e cada resumo demora mais.</small>
+      <small id="rpg_palavras_ajuda"></small>
 
       <h4>Seu personagem</h4>
       <small>Nível, skills, itens e missões ficam na barra no topo do chat (toque nela para abrir e editar).
@@ -381,7 +390,8 @@ function atualizarPainel() {
     $('#rpg_ativo').prop('checked', conf.ativo); $('.rpg-tela').each(function () { $(this).prop('checked', conf[this.dataset.nome] !== false); });
     $('#rpg_trocas').val(conf.trocasInteiras);
     $('#rpg_cada').val(conf.compactarACada);
-    $('#rpg_palavras').val(conf.palavrasResumo);
+    $('#rpg_palavras').val(conf.palavrasResumo); { const { teto } = temChatAberto() ? limiteDoResumo() : { teto: Infinity }; const usa = contar(lerCronica());
+        $('#rpg_palavras_ajuda').text(`O resumo guarda a história inteira. Agora tem ${usa} palavras${teto < conf.palavrasResumo ? `; com as respostas deste tamanho cabem ${teto}, e o que passar disso é condensado. Para caber mais, guarde menos trocas inteiras` : ''}.`); }
     $('#rpg_resposta').val(lerSlider('#amount_gen'));
     $('#rpg_contexto').val(lerSlider('#max_context'));
     // Durante o modo preciso, mostra os valores do jogador, não os temporários.

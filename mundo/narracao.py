@@ -58,6 +58,13 @@ DADO = {
         "misto": ["{{user}} gets through, and someone is now looking for whoever did it.", "He must choose: be seen, or leave without all of it."],
         "ruim": ["Seen. By the worst possible person, who does not shout, but remembers.", "A sound, a dog, a loose board. They are coming, and the way in is closed."],
     },
+    "fuga": {
+        "otimo": ["{{user}} is gone before it understands that it has lost him, and it searches the wrong place, noisily.", "One turn, one gap, one breath held, and the hunt goes by an arm's length away.",
+                  "He gets clear, and from where he stops he sees something that he would not have found otherwise."],
+        "bom": ["{{user}} gets away, with burning lungs and one thing less in his pockets or on his skin.", "It follows for longer than he likes, then the sounds fall behind.", "The way out was not a way: a drop, a thorn hedge, cold water. It serves."],
+        "misto": ["He breaks loose and it costs him blood; it is still coming, not in a hurry.", "Out of its reach, into a place with one exit.", "He loses it for a minute. It does not lose him: it goes round."],
+        "ruim": ["It was faster, or it knew the ground. The way is closed, and his back was turned.", "A root, a wall, a door that opens inward.", "It lets him run, and is waiting where he arrives."],
+    },
     "conversa": {
         "otimo": ["They are won over for a reason of their own, which {{user}} does not know yet."], "bom": ["They agree, with a condition or a question that shows what they want."],
         "misto": ["They give half and lie about the other half; one detail does not fit.", "They agree too easily."],

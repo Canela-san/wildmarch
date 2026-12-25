@@ -10,9 +10,10 @@ SKILLS = {}
 
 # ef="poison paralysis": os efeitos que ela põe no inimigo (efeitos.js), quando o nome não basta para saber. faz="veneno" ou "teia": skill que cria e
 # aprende ("mente" é a das skills da mente): guarda os tipos do que foi fundido nela e absorve os novos que ele roubar depois.
-def sk(nome, tipo, base, uso="", funde="", ef="", faz="", **ranks):
+# arte="hide": o que ela faz por quem não quer ser visto (sombra.js). unica=True, dado, em, dono: ver singulares.py.
+def sk(nome, tipo, base, uso="", funde="", ef="", faz="", arte="", unica=False, dado="", em="", dono="", **ranks):
     ranks = {("S+" if r == "SS" else r): t for r, t in ranks.items()}
-    SKILLS[nome] = {"tipo": tipo, "base": base, "uso": uso, "funde": funde, "ranks": ranks, **({"ef": ef.split()} if ef else {}), **({"faz": faz} if faz else {})}
+    SKILLS[nome] = {"tipo": tipo, "base": base, "uso": uso, "funde": funde, "ranks": ranks, **({"ef": ef.split()} if ef else {}), **({"faz": faz} if faz else {}), **({"arte": arte.split()} if arte else {}), **({"unica": True} if unica else {}), **{k: v.split() for k, v in (("dado", dado), ("em", em)) if v}, **({"dono": dono} if dono else {})}
 
 
 sk("Hard Carapace", "passive, defense", "takes {p}% less physical damage; skin hardens like beetle shell under a blow",
@@ -60,8 +61,8 @@ sk("Spirit Body", "passive, defense", "{p}% chance that a physical attack passes
 sk("Keen Nose", "passive, sense", "tracks by smell", F="blood at 10 m", D="a day-old trail", B="the smell of fear: tells lies", S="across a city, a week later")
 sk("Pack Tactics", "passive, support", "hits {p}% harder beside an ally on the same target", C="allies feel where he will move")
 sk("Night Vision", "passive, sense", "sees in the dark", F="moonlight is enough", D="starlight is enough", B="total darkness, 20 m", S="in color, even through magic darkness")
-sk("Sneak", "active, stealth", "{p}% chance that an alert guard misses him; double if distracted", C="no sound on gravel or dry leaves")
-sk("Silent Step", "passive, stealth", "footsteps make no sound", F="on soft ground", D="running indoors", B="in armor", S="sprinting on dry leaves")
+sk("Sneak", "active, stealth", "{p}% chance that an alert guard misses him; double if distracted", C="no sound on gravel or dry leaves", arte="hide")
+sk("Silent Step", "passive, stealth", "footsteps make no sound", F="on soft ground", D="running indoors", B="in armor", S="sprinting on dry leaves", arte="mute")
 sk("Dirty Fighting", "active, attack", "a mean trick (sand, thumb, knee) for {d}x damage on a surprised enemy", D="leaves them blinking or limping for 3 seconds")
 sk("Dig", "active, utility", "digs with bare hands", F="soft earth", D="packed clay", B="stone, a tunnel in an hour", S="rock like water")
 sk("Acid Body", "passive, defense", "what touches the body corrodes", F="cloth", D="blades lose their edge", B="burns bare-handed attackers", S="melts steel")
@@ -85,8 +86,8 @@ sk("Flight", "active, movement", "flies", F="glides down from heights", D="short
 sk("Spawn Larva", "active, summon", "makes larvae that fight for him", F="one a day (Lv 1)", D="three", B="ten, and they grow into beetles", S="a swarm")
 sk("Tracking", "active, sense", "reads tracks", F="fresh prints in mud", E="a trail a few hours old", D="a day-old trail, and how many passed", C="three days old", B="over stone", A="a week old, in rain", S="any trail at all")
 sk("Quick Shot", "active, attack", "a fast arrow for {d}x damage; 5 MP", D="two arrows at once", B="four arrows at once")
-sk("Camouflage", "active, stealth", "{p}% chance to go unseen while standing still in the wild; double in thick cover")
-sk("Light Step", "passive, movement", "walks without leaving clear tracks and {p}% faster")
+sk("Camouflage", "active, stealth", "{p}% chance to go unseen while standing still in the wild; double in thick cover", arte="blend")
+sk("Light Step", "passive, movement", "walks without leaving clear tracks and {p}% faster", arte="trail")
 
 # ---- skills de monstros e pessoas do bestiário (bestiario.py)
 sk("Swim", "passive, movement", "swims like a water creature", F="holds breath 2 minutes", D="10 minutes, fast as a horse trots", B="breathes water", S="the deep sea does not crush him")
@@ -95,7 +96,7 @@ sk("Hard Shell", "passive, defense", "takes {p}% less physical damage while stan
 sk("Grasping Hands", "active, control", "grabs from water, mud or shadow; {p}% harder to shake off; 4 MP", C="pulls a horse down")
 sk("Poison Tail", "active, attack", "a venomous whip strike for {d}x damage; 6 MP", E="nausea", C="numbs the limb it hits", A="kills without an antidote")
 sk("Blood Drain", "active, attack", "drinks blood through a bite for {d}x damage and heals half of it; 8 MP", D="the bitten feel no pain", B="dulls the will of the bitten", S="drains at a touch")
-sk("Mist Form", "active, defense", "becomes mist for a few breaths; 20 MP", F="only a hand", D="2 seconds", B="10 seconds, passes under doors", S="a minute; can drift on the wind")
+sk("Mist Form", "active, defense", "becomes mist for a few breaths; 20 MP", F="only a hand", D="2 seconds", B="10 seconds, passes under doors", S="a minute; can drift on the wind", arte="vanish")
 sk("Charm", "active, control", "makes people want to agree; {p}% chance to turn a suspicious person friendly; 10 MP", D="holds for an hour", B="a day", S="until it is broken on purpose", funde="two or more other mind skills -> Mind Sovereign", ef="mood")
 sk("Petrifying Gaze", "active, control", "flesh stiffens under his stare; 15 MP", F="fingers go numb", D="a leg locks for 5 seconds", B="turns a held man to stone in a minute", S="at a glance")
 sk("Hex of Fear", "active, control", "{p}% chance to make a weaker mind run or freeze for 3 seconds; 8 MP", C="a whole group", funde="two or more other mind skills -> Mind Sovereign", ef="dread")
@@ -105,7 +106,7 @@ sk("Shadow Bolt", "active, attack", "a cold dark bolt for {d}x damage; 7 MP", C=
 sk("Glamour", "active, illusion", "changes how something looks; 10 MP", F="a small object", D="a face, seen in passing", B="a whole person, for an hour", S="a building")
 sk("Shield Wall", "active, defense", "braced behind a shield takes {p}% less damage; {p}% for allies beside him too; 5 MP")
 sk("Bloodlust", "passive, attack", "hits {p}% harder once blood is spilled, and finds it hard to stop", B="no pain until the fight ends")
-sk("Ambush", "active, stealth", "the first blow from hiding does {d}x damage; 5 MP", C="the victim cannot cry out")
+sk("Ambush", "active, stealth", "the first blow from hiding does {d}x damage; 5 MP", C="the victim cannot cry out", arte="strike")
 sk("Mounted Charge", "active, attack", "a rider's charge for {d}x damage; 8 MP", C="breaks a shield line")
 sk("Poisoned Darts", "active, attack", "blowpipe darts; 3 MP", F="a dead arm for a minute", D="sleep in three breaths", B="stops a horse")
 sk("Tetanus Edge", "passive, attack", "his cuts fester", F="a day of fever", D="jaw and limbs lock after an hour", B="only magic cures it")
@@ -128,7 +129,7 @@ sk("Stone Skin", "passive, defense", "takes {p}% less damage from blades, but be
 sk("Shriek", "active, control", "a scream that breaks concentration; 6 MP", F="ears ring", D="{p}% chance to stagger everyone near", B="shatters glass, stuns 2 seconds")
 sk("Life Sense", "passive, sense", "feels living things nearby", F="5 m", D="20 m, through walls", B="100 m, and how badly they are hurt", S="a whole town")
 sk("Frost Touch", "active, attack", "cold that bites for {d}x damage; 6 MP", D="slows the limb", B="freezes a pond")
-sk("Phase Step", "active, movement", "is suddenly a little to the left; 10 MP", F="half a step", D="3 m", B="10 m, through a wall", S="as far as he can see")
+sk("Phase Step", "active, movement", "is suddenly a little to the left; 10 MP", F="half a step", D="3 m", B="10 m, through a wall", S="as far as he can see", arte="step")
 sk("Mimicry", "active, utility", "copies sounds and voices", F="animal calls", D="a voice he has heard", B="a voice and a face, in poor light", S="a person, perfectly")
 sk("Devour", "active, recovery", "eating what he killed heals him; {p}% of his HP, slowly", C="raw meat cannot sicken him")
 sk("Thunderclap", "active, attack", "a clap that hits everyone close for {d}x damage; 12 MP", D="deafens", B="knocks men off their feet")
@@ -174,7 +175,7 @@ sk("Chorus", "active, illusion", "speaks in voices he has heard, each from its o
    B="one voice that only its owner's friend can hear", A="across a valley, for an hour", S="nobody can tell which voice is his", uso="split a group, empty a guard post, answer a lure with a lure", funde="Resonance -> Many Mouths")
 sk("Shatterscream", "active, attack", "a scream in a cone in front of him that hits for {d}x a normal blow, double on anything that hunts by ear; 12 MP; everyone in earshot knows", F="3 m", E="5 m; staggers", D="8 m; glass and pottery burst", C="10 m; ears bleed, spells and songs are cut off", B="15 m; breaks bone and shields",
    A="25 m; brings down a ceiling", S="40 m; an army drops its weapons to cover its ears", uso="silence a singer, break a swarm, open a fight against the blind", funde="Resonance -> Dead Note")
-sk("Wet Step", "passive, movement", "moves through mud and shallow water without a sound", F="ankle deep, walking", E="knee deep, walking", D="running; mud does not hold him", C="leaves no print on a wet bank", B="stands on deep mud", S="runs on still water", uso="follow a river unseen, cross a bog, ambush from the bank")
+sk("Wet Step", "passive, movement", "moves through mud and shallow water without a sound", F="ankle deep, walking", E="knee deep, walking", D="running; mud does not hold him", C="leaves no print on a wet bank", B="stands on deep mud", S="runs on still water", uso="follow a river unseen, cross a bog, ambush from the bank", arte="mute")
 sk("Door Sense", "passive, sense", "feels ways through", F="knows a hidden door is near", E="knows on which wall", D="feels what a door was last used for", C="a maze has a direction", B="closes or opens a door he has walked through, from afar", S="walks in here, and out there, once a day",
    uso="secret rooms, dungeons, never being lost, knowing when to leave")
 sk("Pain Ward", "passive, recovery", "pain stays outside: {p}% chance that a wound does not stop him from acting; the wound is still there", C="does not cry out", A="walks on a broken leg",
@@ -191,7 +192,7 @@ sk("Rust Breath", "active, attack", "a red breath that eats iron; 6 MP", F="nail
 sk("Echo Sight", "passive, sense", "sees by sound", F="walls, in the dark", E="moving things within 10 m", D="30 m, and what is hollow", C="through a door: how many, how tall", B="a heartbeat", S="a whole hill",
    uso="fight blind, find hollow walls, know who is behind him")
 sk("Scent Ghost", "active, stealth", "leaves his smell somewhere else; 4 MP", F="confuses a house dog", E="a false trail 50 m long", D="smells of someone else", B="no hound will follow", S="is remembered as another person",
-   uso="shake off trackers, send the hunt to another man's door")
+   uso="shake off trackers, send the hunt to another man's door", arte="trail")
 sk("Wind Step", "active, movement", "one step on air; 5 MP", F="softens a fall", E="one extra jump", D="three steps", C="runs across a street above the heads", B="stands on the wind for a minute", S="walks up into the sky",
    uso="roofs, cliffs, coming down where nobody looks", funde="Light Body -> Skywalk")
 sk("Thunder Hoof", "active, control", "a stamp that shakes the ground; 9 MP", F="cups rattle", E="{p}% chance to make one man stumble", D="everyone within 4 m loses balance", C="cracks a floor", B="brings down a wall", S="a small earthquake",
@@ -293,3 +294,37 @@ sk("Mind Ward", "passive, defense", "walls around his own head: {p}% harder to r
 sk("Mind Sovereign", "active, attack, control", "every art of the mind he has taken, in one will, and others he only imagines, at half strength until he has done them three times: he reads, shows, plants, soothes, hurts, commands and breaks; 6 MP a mind, 15 MP to hold or break one",
    F="one mind and one art at a time, in sight, by small pushes", E="two arts at once; an equal obeys for a few breaths", D="three arts; a room; holds a will for an hour, or breaks one that is tired", C="through walls; orders that wait for days; a nightmare with doors in it", B="ten minds as if they were fingers; takes out a memory and sews in another", A="a town dreams what he wants; a broken mind is his to furnish",
    S="takes a mind apart and builds another in its place: will, memory, senses, the shape of the self", uso="talk, spy, interrogate, end a fight before it starts, turn an army around", funde="every new mind skill he steals feeds it", ef="plant", faz="mente")
+
+# ---- a sombra (25/12): não ser visto, ferir sem ser visto, sumir. arte= diz o que ela faz; o resto da conta fica no sombra.js da extensão rpg-estado.
+_SOMBRA = "two or more other stealth skills -> Nightwalker"
+sk("Hide Tracks", "active, stealth", "unmakes the trail behind him; 3 MP", F="footprints in mud or snow, brushed out", E="bent grass, broken twigs, crumbs, ash", D="blood drops too; a hound hesitates", C="lays the trail somewhere else", B="a whole party leaves nothing", S="not even magic can say where he walked",
+   uso="shake off a hunt, keep a camp secret, come home without leading anybody there", funde=_SOMBRA, arte="trail")
+sk("Faint Presence", "passive, stealth", "eyes slide off him: {p}% harder to notice, and hunting things pass him by about as often", E="nobody remembers who was standing by the door", D="only the person he talks to is sure he is there", C="has to raise his voice to be served", B="wards and sixth senses read an empty room", S="forgotten while he is still in it",
+   uso="walk past guards, overhear, see a beast before it sees him", funde=_SOMBRA, arte="faint")
+sk("Shadow Meld", "active, stealth", "goes into a shadow the way others go into water; 5 MP", F="deep shadow, motionless, for a few breaths", E="any shadow as big as he is, for a minute", D="slides along a wall from one shadow to the next", C="walks a lamplit street at night", B="takes somebody in with him", A="lies in the shadow of the man he follows", S="at noon, in the shadow of a bird",
+   uso="wait for prey, cross a courtyard, listen to a room", funde=_SOMBRA, arte="hide")
+sk("Invisibility", "active, stealth", "light goes around him; 12 MP", F="one hand, for a breath", E="all of him, motionless, for three breaths; the edges shiver", D="ten breaths, walking slowly", C="a minute; only rain, dust and dogs give him away", B="ten minutes, running; a blow he strikes ends it", A="an hour, and whoever holds his hand", S="until he wants to be seen, even while he kills",
+   uso="a door with four guards in front of it, a war council, a bath of cold courage", funde=_SOMBRA, arte="veil")
+sk("Muffle", "active, stealth", "puts a hand over sound; 4 MP", F="his own steps and breath", E="a door, a chain, a falling pan within 2 m", D="a struggle in a room, and nobody next door hears", C="a whole house", B="a bell, a scream, a spell that needs a voice", S="a silence he can leave somewhere, like a stone",
+   uso="hunt what hunts by ear, break a lock, end a scream", funde=_SOMBRA, arte="mute")
+sk("Sneak Attack", "active, attack, stealth", "a blow that nobody sees coming, from hiding, from behind, on the distracted or the sleeping: {d}x damage, and armor counts {p}% less; 6 MP", D="no cry comes out", C="the limb he chose stops working", B="kills a guard before the lamp he held touches the floor", S="works on somebody who is looking straight at him",
+   uso="open a fight already won, take a sentry, hurt something far too strong", funde=_SOMBRA, arte="strike")
+sk("Vital Point", "passive, attack, stealth", "sees where a body opens: {p}% harder hits on whoever has not noticed him", D="finds the gap in the armor", C="old wounds, stiff joints", B="things without blood have one too", S="everything has one",
+   uso="know where to put a small knife", funde=_SOMBRA, arte="vital")
+sk("Assassinate", "active, attack, stealth", "one blow, one life: kills outright a victim that has not noticed him, up to the rank of this skill; a stronger one is left with a terrible wound; 20 MP", E="one clean blow", C="no sound, and no blood on him", B="looks like a natural death until morning", A="through a wall of bodyguards", S="and no two witnesses agree on what they saw",
+   uso="a war that ends in a bedroom", funde="Sneak Attack -> Last Breath; " + _SOMBRA, arte="kill")
+sk("Last Breath", "active, attack, stealth", "the blow arrives before the decision to strike: {d}x damage from hiding, and what it touches has one breath left if its rank is not above this skill; 18 MP", C="the victim finishes the sentence first", A="chooses which breath", S="a whole table, in the time it takes to sit down",
+   uso="finish what no army could reach", arte="kill")
+sk("Vanish", "active, stealth", "gone in the middle of a fight: {p}% better odds to break away, and nobody sees where to; 8 MP", F="a handful of dust and a corner", E="a breath of black smoke", D="they strike the place where he was", C="out of an empty room", B="and a friend with him", S="they are no longer sure there was anybody",
+   uso="live to try again tomorrow", funde=_SOMBRA, arte="vanish")
+sk("Shadow Step", "active, movement, stealth", "enters one shadow and comes out of another; 10 MP", F="an arm's length", E="3 m, to a shadow he can see", D="10 m, and comes out behind somebody", C="across a street, through a barred window", B="with somebody in his arms", A="a mile, to a shadow he knows", S="any shadow he has ever stood in",
+   uso="leave a cell, arrive behind a throne", funde=_SOMBRA, arte="step")
+sk("Afterimage", "active, stealth", "leaves an image of himself where he stood; 6 MP", F="a blur, for a blink", E="takes the first blow for him", D="three of him, each running somewhere else", C="it bleeds, and screams", B="it holds a conversation", S="nobody ever learns which of them died",
+   uso="be somewhere else, have an alibi, die in public", funde=_SOMBRA, arte="decoy")
+sk("Slip Free", "active, stealth", "comes out of whatever holds him: {p}% better odds against ropes, grips and nets; 4 MP", F="a wet hand, a sleeve", E="ropes, if he has a minute", D="shackles, for the price of some skin", C="a locked collar, a crusher's coils", B="between the bars of a cage", S="a cell with no door",
+   uso="never be merchandise again", funde=_SOMBRA, arte="slip")
+sk("Status Veil", "active, stealth", "writes what others read in his status window; 2 MP a day", F="the level blurs", E="shows a lower level", D="a false name and class", C="hides any skill he chooses", B="hides a Unique Skill: no ??? shows", A="Truth Lenses and saints read what he wrote", S="the System itself has to ask",
+   uso="guild desks, city gates, inquisitors", funde=_SOMBRA, arte="mask")
+sk("Nightwalker", "active, attack, stealth", "every art of not being there that he has taken, in one skill, and others he only imagines, at half strength until he has done them three times: he leaves no trail, melts, falls silent, strikes unseen and is gone; 6 MP an art, 15 MP to be invisible or to kill",
+   F="one art at a time, for a few breaths", E="two at once; a dark street belongs to him", D="three at once; a guarded house is an open door", C="a crowd at noon; steps behind whoever he looks at", B="four at once; takes a companion along; the best guards alive find an open window", A="a palace, a war camp, a king's bedroom",
+   S="he is where he is not, and is not where he is", uso="spy, steal, escape, end a war in one night", funde="every new stealth skill he steals feeds it", arte="hide", faz="sombra")

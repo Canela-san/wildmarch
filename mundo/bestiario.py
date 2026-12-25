@@ -7,15 +7,16 @@
 #   onde: mata, estrada, campo, pantano, montanha, neve, deserto, subsolo, ruina, mar, cidade, corte
 #   porte: enxame, pequeno, normal, bruto, chefe, apice   (muda HP, dano, EXP e quantas respostas a luta dura)
 #   leva=True: se vencer, prende em vez de matar, na maioria das vezes
+#   pessoa=True: gente da história, que só vira inimigo se ele a atacar ou se ela se declarar
 #   so="greywater": só vive nessas regiões (as criaturas próprias de cada região ficam em regioes/*.py, com R.bicho)
 # As palavras com letra maiúscula só valem com maiúscula ("Skarnak"); o resto vale de qualquer jeito.
 # HP, dano por golpe e EXP saem do nível e do porte: não precisa escrever.
 BICHOS = []
 
 
-def b(nome, chaves, lv, corpo, onde, skills, luta="", fraco="", sinal="", porte="normal", bando="", leva=False, so=""):
+def b(nome, chaves, lv, corpo, onde, skills, luta="", fraco="", sinal="", porte="normal", bando="", leva=False, so="", pessoa=False):
     BICHOS.append({"nome": nome, "chaves": [c.strip() for c in chaves.split(",")], "lv": list(lv), "corpo": corpo, "onde": onde.split(),
-                   "skills": skills, "luta": luta, "fraco": fraco, "sinal": sinal, "porte": porte, "bando": bando, "leva": leva, "r": so.split()})
+                   "skills": skills, "luta": luta, "fraco": fraco, "sinal": sinal, "porte": porte, "bando": bando, "leva": leva, "r": so.split(), **({"p": True} if pessoa else {})})
 
 
 # ------------------------------------------------------------------ mata, campo e estrada
@@ -200,7 +201,7 @@ b("Mercenary", "mercenary, mercenaries, sellsword, sellswords", (18, 32), "human
   "wastes nothing, fights in pairs, leaves when the price is wrong", "half pay in advance", "good boots", "normal", "a pair or a company", True)
 b("Knight", "knight, knights, paladin, paladins", (30, 40), "humano", "corte cidade campo estrada", {"Swordsmanship": "C", "Shield Wall": "C", "Mounted Charge": "C"},
   "armor makes him slow to start and impossible to stop", "heat, mud, a public promise", "people making room", "bruto", "with squires", True)
-b("Assassin", "assassin, assassins, hired killer", (28, 42), "humano", "cidade corte", {"Silent Step": "C", "Ambush": "C", "Poisoned Darts": "C"},
+b("Assassin", "assassin, assassins, hired killer", (28, 42), "humano", "cidade corte", {"Silent Step": "C", "Ambush": "C", "Poisoned Darts": "C", "Vanish": "C"},
   "has been in the room for an hour; one attempt, then gone, then another night", "works from a contract with rules in it", "a familiar servant with the wrong shoes", "normal", "alone")
 b("Cultist", "cultist, cultists, fanatic, fanatics", (8, 20), "humano", "cidade ruina subsolo mata", {"Hex of Fear": "E", "Fire Bolt": "E"},
   "ordinary people who do not stop when they should be in pain", "each knows only one other", "someone kind asking for a birthday", "normal", "three or four", True)
@@ -254,7 +255,7 @@ b("Treant", "treant, treants, walking tree", (30, 40), "planta", "mata", {"Root 
   "slow to anger and slower to forget", "fire, axes, a good argument", "a path that has moved", "bruto")
 b("The Ghost Stag", "Ghost Stag", (58, 58), "espirito", "mata", {"Spirit Body": "B", "Forest Ward": "B", "Moonlight Lance": "B"},
   "lets the forest fight first and looks sad about it", "it will not harm the innocent", "flowers opening at the wrong hour", "apice")
-b("The Butcher", "Tobias Grell, the Butcher", (48, 48), "humano", "mata", {"Devour": "A", "Ambush": "B", "Tracking": "B"},
+b("The Butcher", "Tobias Grell, the Butcher", (48, 48), "humano", "mata", {"Gluttony": "B", "Devour": "A", "Ambush": "B", "Tracking": "B"},
   "talks the whole time, gently, about what it will be used for", "he always keeps his word", "a small tower of bones", "apice", "", True)
 b("Glitched beast", "glitched beast, glitched monster, glitched creature, red window, red status window", (15, 45), "construto", "mata ruina subsolo campo", {"Phase Step": "C", "Mimicry": "D"},
   "repeats the same second twice, then does something no animal does", "it cannot follow anyone who does the unexpected", "a sound that arrives before its cause", "bruto")
@@ -349,6 +350,90 @@ b("Thought-eater", "thought-eater, thought-eaters, thought eater, thought eaters
 b("Crownless king", "crownless king, crownless kings", (64, 74), "espirito", "ruina corte", {"Mind Break": "S", "Mental Torment": "S", "Domination": "S", "Mind Ward": "S"},
   "a will that outlived its body and its kingdom; it puts itself on whoever kneels, and everybody kneels", "it cannot order somebody who knows its true name", "a throne room swept clean, with fresh footprints of forty people walking in step", "apice", "a court of the obedient")
 
+
+# ------------------------------------------------------------------ os que não se deixam ver (25/12): dos pequenos, que ensinam o F e o E, aos que ninguém viu e contou
+b("Trackless stoat", "trackless stoat, trackless stoats", (1, 3), "fera", "mata campo neve", {"Hide Tracks": "F"},
+  "runs in circles through fresh snow and leaves it fresh", "greedy: comes back to the same blood", "a dead hen, and not one print around it", "pequeno", "alone")
+b("Leaf-tail", "leaf-tail, leaf-tails, leaf-tail gecko, leaf-tail geckos", (1, 3), "escamoso", "mata", {"Camouflage": "F"},
+  "does not fight: it is a leaf, and then it is a leaf on the next tree", "its eyes shine when a light is near", "one leaf that hangs against the wind", "enxame", "five or six on one trunk")
+b("Hush owl", "hush owl, hush owls", (3, 6), "fera", "mata ruina", {"Muffle": "F", "Night Vision": "F"},
+  "takes the sound away first, then the eyes; he will not hear his own shout", "helpless in full light", "the brook is still running and cannot be heard", "pequeno", "alone or a pair")
+b("Ink newt", "ink newt, ink newts", (2, 4), "escamoso", "pantano mata subsolo", {"Vanish": "F"},
+  "spits a black cloud, in water or in air, and is somewhere else when it clears", "it always goes left", "black drops on dry stones", "enxame", "three or four")
+b("Pane moth", "pane moth, pane moths, windowpane moth, windowpane moths", (3, 5), "inseto", "mata ruina", {"Invisibility": "F", "Flight": "F"},
+  "clear as a windowpane; it lands on bare skin and drinks", "smoke, dust and flour show where it is", "a shimmer over the flowers and a small cold weight on the neck", "pequeno", "a few")
+b("Slip weasel", "slip weasel, slip weasels", (2, 5), "fera", "mata campo subsolo", {"Slip Free": "F"},
+  "goes through a closed hand like soap, up the sleeve, and bites on the way", "it cannot resist a hole; dig one and wait", "an empty snare, still tied", "pequeno", "alone")
+b("Overlooked dog", "overlooked dog, overlooked dogs", (4, 7), "fera", "estrada campo mata cidade", {"Faint Presence": "F"},
+  "a brown dog that has been walking with him for an hour; nobody can say since when, and the food is gone", "it does not hide its shadow", "someone has to count the party twice", "normal", "alone")
+b("Flicker jay", "flicker jay, flicker jays", (3, 6), "fera", "mata campo montanha", {"Afterimage": "F", "Flight": "F"},
+  "leaves itself sitting on the branch while it is already at his eyes", "the real one has a voice", "a bird that does not move when a stone goes through it", "pequeno", "two, or one twice")
+b("Needle shrike", "needle shrike, needle shrikes, butcherbird, butcherbirds", (5, 8), "fera", "mata campo", {"Vital Point": "F", "Flight": "E"},
+  "weighs nothing and needs one thorn; it studies the neck for a long time", "it will not strike at something that looks back at it", "mice hung on a thorn bush, all pierced in the same place", "pequeno", "alone")
+b("Liar cuckoo", "liar cuckoo, liar cuckoos", (4, 7), "fera", "mata campo", {"Status Veil": "F", "Mimicry": "F"},
+  "its window says Wren, Lv 1, and larger birds bring it food; when he reaches for it, it is not a wren", "it cannot count: ask it anything twice", "a nest far too large for what sits in it", "pequeno", "alone")
+b("Stick stalker", "stick stalker, stick stalkers", (6, 10), "inseto", "mata", {"Camouflage": "E", "Ambush": "E"},
+  "a dead sapling with too many elbows; stands by the path for days, and folds", "slow once it has missed; fire", "a tree that was not there this morning", "normal", "alone, or a small wood of them")
+b("Shade cat", "shade cat, shade cats", (8, 12), "fera", "mata ruina cidade", {"Shadow Meld": "E", "Silent Step": "E"},
+  "is the darkest part of any shadow; plays with what it has caught, and lets it nearly get away", "in noon light, or between two lamps, it has nowhere to go in", "a shadow that stays when the cloud has passed", "normal", "alone")
+b("Hangman bug", "hangman bug, hangman bugs, assassin bug, assassin bugs", (11, 16), "inseto", "mata subsolo ruina", {"Assassinate": "E", "Camouflage": "E"},
+  "wears the dry skins of those it has emptied; one stab under the jaw, and then it waits politely", "if the stab misses it has nothing else and knows it", "a heap of husks that breathes", "normal", "alone")
+b("Poacher", "poacher, poachers", (8, 14), "humano", "mata campo estrada", {"Hide Tracks": "E", "Sneak Attack": "E", "Trap Making": "E"},
+  "has followed him since the brook; an arrow from behind, a snare where he will jump", "he is not paid enough to die, and his fingers are cold", "a snare set for something the height of a man", "normal", "a pair", True)
+b("Cutpurse", "cutpurse, cutpurses", (5, 10), "humano", "cidade estrada", {"Pickpocket": "E", "Vanish": "F"},
+  "does not want a fight: a bump, an apology, a handful of ash in the eyes and nobody there", "runs to the same two places when frightened", "someone small keeps being just behind him", "pequeno", "two, or a street of them")
+b("Grey guest", "grey guest, grey guests", (14, 20), "espirito", "cidade estrada ruina corte", {"Faint Presence": "D", "Status Veil": "E"},
+  "has a room at the inn, a place at the table, and no name in the book; whoever shares a bench with it loses an hour, then a day", "it must answer when it is greeted by name, and it will tell him its name if he asks kindly", "one plate too many, eaten clean", "normal", "alone")
+b("Twin lynx", "twin lynx, twin lynxes", (16, 22), "fera", "montanha neve mata", {"Afterimage": "D", "Leap": "D"},
+  "there are two, and one of them is a second old", "only one of them leaves tracks", "a growl that arrives from both sides", "normal", "alone")
+b("Cell ghost", "cell ghost, cell ghosts", (20, 28), "espirito", "subsolo ruina corte", {"Slip Free": "D", "Phase Step": "D"},
+  "escaped from this place a hundred years ago and has not noticed; pulls others through the bars after it, not all of them at once", "show it an open door", "shackles that are shut and warm", "normal", "alone")
+b("Anatomist", "anatomist, anatomists, resurrection man, resurrection men", (24, 32), "humano", "cidade ruina", {"Vital Point": "C", "Sneak Attack": "C"},
+  "talks about the heart while he looks for it; one thin knife, very clean", "he will not spoil a rare specimen, and says so", "a cart with straw in it, waiting outside a sickroom", "normal", "with one assistant", True)
+b("Snow walker", "snow walker, snow walkers", (30, 38), "humano", "neve montanha mata", {"Hide Tracks": "C", "Faint Presence": "C", "Tracking": "C"},
+  "has been beside the party since the pass, in white furs; cuts the last rope, takes the last man", "keeps count of those who spare him", "one set of footprints fewer than there are people", "normal", "three, who never speak", True)
+b("Mirror dancer", "mirror dancer, mirror dancers", (36, 44), "demonio", "corte cidade", {"Afterimage": "B", "Slip Free": "C", "Glamour": "C"},
+  "dances with him, and with him, and with him; the knife is held by the one who is not smiling", "all of them breathe at the same time, except one", "more reflections than mirrors", "normal", "alone, in company")
+b("Night knife", "night knife, night knives", (16, 24), "humano", "cidade corte estrada", {"Sneak Attack": "D", "Shadow Meld": "D", "Vanish": "E"},
+  "steps out of the dark part of a doorway, does it once, and does not stay to see", "cannot bear to be recognized", "a lamp that has gone out and is still warm", "normal", "alone, with a lookout")
+b("Shadow panther", "shadow panther, shadow panthers", (22, 28), "fera", "mata ruina montanha", {"Shadow Step": "D", "Sneak Attack": "D"},
+  "goes into the shadow of one tree and comes out of the shadow of the man", "it needs a shadow to arrive in: put out the fire, or stand against the light", "the horses look at his feet", "bruto", "alone")
+b("Unseen stalker", "unseen stalker, unseen stalkers", (30, 38), "fera", "mata ruina montanha neve", {"Invisibility": "C", "Muffle": "C", "Keen Nose": "D"},
+  "walks beside its prey for days, near enough to touch; it takes the last in the line, and then the last in the line", "rain, snow and ash draw its outline", "his footprints, and next to them, filling with water, others", "bruto", "alone")
+b("Faceless assassin", "faceless assassin, faceless assassins", (44, 52), "humano", "corte cidade", {"Assassinate": "B", "Status Veil": "B", "Invisibility": "B", "Slip Free": "C"},
+  "has worked in the house for a year, is liked, and has already poured the wine", "keeps one true thing about each face, and it is always the same thing", "nobody can describe the new footman", "normal", "alone")
+b("The Noon Shadow", "Noon Shadow", (66, 66), "espirito", "mata ruina campo", {"Shadow Meld": "S", "Shadow Step": "S", "Assassinate": "A"},
+  "lies on the grass at midday where nothing stands that could throw it; whoever steps on it is not in any place afterwards", "it can only be hurt when the sun is straight above", "birds that will not cross a clearing", "apice", "")
+
+# ------------------------------------------------------------------ os renascidos (SPOILERS): a Unique Skill de cada um passa para quem o matar (singulares.py)
+_RARO = "its Unique Skill shows as ??? to Appraisal; "
+def renascido(nome, chaves, lv, skills, luta, fraco, sinal, corpo="humano", so="", bando="alone"):
+    b(nome, chaves, (lv, lv), corpo, "", skills, _RARO + luta, fraco, sinal, "chefe", bando, so=so, pessoa=True)
+
+
+renascido("Noemi Quintero", "Noemi Quintero, Noemi", 58, {"Overlooked": "A", "Vital Point": "A", "Slip Free": "B"},
+  "he has to keep looking at her: whenever he blinks, turns or doubts, the fight has not begun yet and somebody is bleeding", "she apologizes under her breath before each blow", "one cup more than there are guests")
+renascido("Old Patience", "Old Patience", 62, {"Nine Moves": "S", "Hard Carapace": "A", "Life Sense": "A"},
+  "large as a chapel, pale, blind, never in a hurry; whatever he does, it has already put a leg there", "it always accepts a sacrifice; and it would rather talk", "knocking in the rock: four, a pause, five", corpo="inseto")
+renascido("Wanjiru Kamau", "Wanjiru, Wanjiru Kamau", 55, {"Cadence": "A", "Terrifying Roar": "B"},
+  "she does not strike anybody: she drums, and everyone around her does, together", "the drum; and she would be glad if someone broke it", "forty horses breathing in at once", bando="whoever can hear her")
+renascido("Piotr Zielinski", "Piotr, Piotr Zielinski", 54, {"Graft": "A", "Iron Grip": "B", "Regeneration": "B"},
+  "kindly, in an apron; the garden defends him, and pieces of it used to be people who are fond of him", "he cannot leave a wound untreated, not even {{user}}'s", "a fox with a bird's foot, quite healthy")
+renascido("Vivian Cho", "Vivian, Vivian Cho, Lady Seven", 47, {"Borrowed Luck": "B", "Pickpocket": "B"},
+  "stands still and lets things happen to him: a beam, a bee, a bowstring", "she has to have touched him once; she is afraid of anything that is really random", "everybody at her table is winning")
+renascido("Davi Moura", "Davi, Davi Moura", 60, {"Ten Seconds": "S", "Dirty Fighting": "A", "Leap": "B"},
+  "has seen this blow already, and the next; every wound he takes has not happened", "his nose bleeds each time, and he is tired; what kills him has to take longer than ten seconds", "a man who says 'bless you' before the sneeze")
+renascido("Kestrel", "Kestrel, Mei Lin", 63, {"Infinite Arsenal": "S", "Leap": "A"},
+  "the air around her is full of steel; each weapon is there for one blow", "she shows off, and hums before she commits", "four bars of a song from Earth")
+renascido("Lucas Moreau", "Lucas Moreau", 52, {"Aegis": "A", "Shield Wall": "B"},
+  "stands in front of somebody and does not move", "he will leave a fight to pull a stranger out of a fire", "a pale curve in the air, like breath on glass")
+renascido("Dorian Ash", "Dorian Ash", 70, {"Calamity Flame": "S", "Phase Step": "A"},
+  "black fire, short sentences; he burns the skill first and the man after", "his own hands burn too, each time", "windows going dark, one by one")
+renascido("Saint Elara", "Saint Elara", 31, {"Miracle": "C", "Heal": "C"},
+  "does not fight; forty people do it for her, and she heals whichever of them falls", "she is so tired", "the smell of lilies over something else", bando="her guards")
+renascido("Cassius Vire", "Cassius Vire", 22, {"Binding Contract": "D", "Dirty Fighting": "D"},
+  "does not fight; six men who have signed do, and he reads to them from a small book", "he keeps his own word, always, to the letter", "a clause read aloud twice", bando="six bodyguards")
+
 # ------------------------------------------------------------------ para os testes: python3 bestiario.py
 if __name__ == "__main__":
     import skills
@@ -394,4 +479,6 @@ miudo("Deer", "doe, fawn, roe deer", "Wind Step", "mata campo")
 miudo("Hen", "hens, chicken, chickens, rooster, goose, duck", "Shriek", "cidade campo")
 miudo("Goat", "goats, sheep, lamb", "Charge", "campo montanha")
 miudo("Pig", "pigs, piglet, hog", "Thick Hide", "campo cidade")
+miudo("Skink", "skink, skinks, slow worm, blindworm", "Slip Free", "mata campo ruina deserto", "escamoso")
+miudo("Cuttlefish", "cuttlefish, small squid", "Vanish", "mar")
 miudo("Crab", "crabs, crayfish", "Iron Grip", "mar")

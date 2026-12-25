@@ -103,6 +103,22 @@ R.fio("khan", "Three cups for the Khan", "Ulgar|Wolf Khan|the Khan|poison|poison
      {"falso": "Dogan, who has been overheard telling his horse that he does not want to fight", "verdade": "Ulgar did it himself, twice, because nothing holds the clans together like fear for him. He did not do the third one. He is almost sure that it was his daughter, and is proud of the shot"}],
     rumor="They say the Khan can't be killed. They say it a little too often, if you ask me, and too close to his tent.")
 
+# ---- uma dos treze (SPOILER)
+R.segredo("The drummer, as far as anybody knows", """A tall woman of 29 with a shaved head and taped fingers, called Wanjiru. The clans take her for a freed slave from the south, and change the subject. She laughs before the joke is over, taps on tables, tent poles and her own ribs, and when she notices it she sits on her hands. About her drum
+    people say only that it is loud.""", "Wanjiru|Wanjiru Kamau|the drummer")
+R.segredo("The drummer", """Wanjiru Kamau, 29, reincarnator (Lv 55, Unique Skill Cadence EX), secret; the clans think she is a freed slave from the south who does not talk about it. A session drummer on Earth. Tall, shaved head, taped fingers, laughs before the joke is over. When she beats time, everybody on her side
+    fights in step with her, farmers like veterans, and nobody can stop before she does. She has not slept a whole night since the first battle. She taps on tables, tent poles, her own ribs, and when she notices she sits on her hands.""",
+    "Wanjiru|Wanjiru Kamau|the drummer|the drum", depois=("tambor", 1))
+R.fio("tambor", "The drum that is not in the songs", "the drum|the drummer|drums|Wanjiru|Khan's fire|Moving City|the first battle", [
+    est("""The clans have a song for every drum they own. There is one more, and there is no song about it. Riders who have fought beside it do not boast, which is not like them. They eat a great deal, and tap on their bowls, all together.""",
+        ["Men who had never held a spear came back from that battle without a scratch, and wept for two days.", "Old horses walk in step when a certain woman goes by.", "Two enemies stopped fighting in the mud because their hearts had begun to beat in the same time. They have not spoken of it since."], 7, 0),
+    est("""She plays for {{user}} one evening, with two fingers, on a saddle, very softly, something from Earth. The whole camp goes quiet, and after a while the whole camp is breathing with it. She stops at once, and is sick behind the tent.""",
+        ["She has asked three smiths to make her a drum that is badly made.", "Forty riders sleep around her tent. They say it is an honor. They all face inward."], 9, 1),
+    est("""{verdade}. In spring they want to ride, and they want her in front.""", ["She has taught {{user}} one rhythm, the one that ends."], 9, 2)],
+    [{"verdade": "She is as good as a prisoner here, and loved like a daughter by those who hold her, and cannot find anybody to be angry with. She has worked out what it would take to stop: both of her hands"},
+     {"verdade": "It was she who brought the clans around one fire. She was homesick, one night, and played, and forty thousand people came. She has never dared to say that it is not the Khan whom they are following. He knows. He is afraid of the day on which she gets tired"}],
+    rumor="We don't sing about that drum. You can ask. We just don't. ...Was I tapping?")
+
 R.fio("corrida", "The Long Ride", "the Long Ride|bride race|the race|Kettu", [
     est("""Once a year everybody who is grown and unmarried rides out at dawn, and whoever is caught by sunset owes the catcher a supper and one honest answer. Kettu has entered {{user}}'s name. She has also taken bets. Light, fast, a little flirtatious; half the clan has an
         opinion.""", ["His horse has been fed onions by an admirer or an enemy.", "Three people have asked casually which way he means to ride.", "Dogan is riding too, on the only horse that can carry him, extremely slowly, with flowers."], 5, 0),

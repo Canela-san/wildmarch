@@ -1,12 +1,12 @@
 // Diário do jogo: a história até aqui, quem ele conheceu, o que enfrentou, as imagens que viu e a volta no tempo.
 // Mais três ajudas na tela: o botão de ideias (a lâmpada), o cartão "onde paramos" e o aviso de morte com as saídas.
 //
-// Nada aqui passa pelo modelo: não gasta tempo, memória nem contexto. Voltar no tempo abre uma cópia da história até aquele ponto (o
+// Só a lâmpada usa o modelo, e só quando ele está parado (sugestoes.js). Voltar no tempo abre uma cópia da história até aquele ponto (o
 // "branch" do SillyTavern); a história de agora continua salva e aparece na lista. A ficha fica dentro de cada mensagem e volta sozinha,
 // e o resumo volta junto (rpg-ajustes/conciliar).
 
 import * as D from './dados.js';
-import { ideias } from './ideias.js';
+import * as I from './sugestoes.js';
 
 const LOREBOOK = 'Ardenfall - Mundo';
 const ctx = () => SillyTavern.getContext();
@@ -43,7 +43,7 @@ const PAGINAS = {
         const r = D.recapitular(ctx().chat, ''); const t = cronica(); const cam = D.caminho(ctx().chat).slice(0, 6);
         return `<p class="rd-agora"><b>${esc(cena(r) || 'A história ainda vai começar')}</b>${r.com.length ? `<br>Com você: ${esc(r.com.join(', '))}` : ''}</p>
             ${r.missoes.length ? `<h3>Em aberto</h3>${r.missoes.map(q => `<p><b>${esc(q.nome)}</b>${q.obj ? `<br>${esc(q.obj)}` : ''}</p>`).join('')}` : ''}
-            ${t ? `<h3>Até aqui</h3><div class="rd-cronica">${textoDaCronica(t)}</div>` : '<p class="rd-nota">O resumo da história aparece aqui depois de umas 14 trocas de mensagem.</p>'}
+            ${t ? `<h3>Até aqui</h3><div class="rd-cronica">${textoDaCronica(t)}</div>` : '<p class="rd-nota">O resumo da história aparece aqui depois de umas 12 trocas de mensagem.</p>'}
             ${cam.length ? `<h3>Suas últimas decisões</h3>${cam.map(x => `<p class="rd-feito"><small>${esc(cena(x) || 'O começo')}</small><br>${esc(x.texto)}</p>`).join('')}` : ''}`;
     }],
     pessoas: ['Pessoas', () => {
@@ -149,22 +149,63 @@ function morte(i) {
 
 // ----------------------------------------------------------------- ideias
 
-let usadas = [];
+// O pedido segue junto com a leitura antecipada (rpg-segundoplano): quando a resposta acaba, o PC lê a cena, pensa nas ideias e volta a ficar pronto
+// para narrar. A lâmpada pisca enquanto ele pensa e acende quando dá para abrir. "Outras ideias" pede mais, sem repetir as que já apareceram.
+
+let volta = 0; let vistas = []; let daCena = ''; let olho = 0;   // volta: quantas vezes ele pediu outras nesta cena
+const ultimaResposta = () => ctx().chat?.findLast(m => !m.is_user && !m.is_system)?.mes || '';
+function chaveDaCena() { const c = ctx(); const m = c.chat?.at(-1); if (!m || m.is_user) return ''; let h = 7; for (const x of String(m.mes)) h = (h * 31 + x.codePointAt(0)) | 0; return `${c.getCurrentChatId?.()}|${c.chat.length}|${h}`; }
+const fichaViva = () => { const e = window.rpgEstado?.fichaAtual(); return e?.lugar && !e.morto ? e : null; };
+/** O que a leitura antecipada leva para o PC: { chave, texto }, ou null se a lâmpada está desligada ou não há o que sugerir. */
+function pedidoDeIdeias() {
+    if (!ativo() || !ajuste('ideias')) return null; const e = fichaViva(); const cena = chaveDaCena(); if (!e || !cena) return null;
+    if (cena !== daCena) { daCena = cena; volta = 0; vistas = []; }
+    return { chave: `${cena}|${volta}`, texto: I.pedidoDeIdeias(e, { nome: ctx().name1, tabela: window.rpgEstado.tabela, volta }) };
+}
+/** As ideias que já dá para mostrar; com o modelo ainda escrevendo, a última linha fica de fora. */
+function conferidas({ estado, texto }) {
+    const c = ctx(); const e = fichaViva(); const chat = c.chat; const fora = [];
+    const l = I.lerIdeias(estado === 'pronta' ? texto : texto.split('\n').slice(0, -1).join('\n'), e, { tabela: window.rpgEstado.tabela, texto: `${cronica()}\n${chat.map(m => m.mes).join('\n')}`, ultima: ultimaResposta(), feitas: chat.filter(m => m.is_user).slice(-3).map(m => m.mes), vistas, fora });
+    if (estado === 'pronta' && fora.length) console.info('[rpg-diario] ideias que não passaram:', fora); return l;
+}
+
 function botaoDeIdeias() {
     let b = document.getElementById('rpg-ideias-bt'); const quer = ativo() && ajuste('ideias');
-    if (!quer) { b?.remove(); document.getElementById('rpg-ideias')?.remove(); return; }
+    if (!quer) { b?.remove(); fecharIdeias(); return; }
     if (b) return; b = document.createElement('div'); b.id = 'rpg-ideias-bt'; b.className = 'fa-solid fa-lightbulb interactable'; b.title = 'Ideias do que fazer'; b.tabIndex = 0; b.setAttribute('role', 'button');
     b.addEventListener('click', () => (document.getElementById('rpg-ideias') ? fecharIdeias() : abrirIdeias())); b.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') b.click(); });
     document.getElementById('rightSendForm')?.prepend(b);
 }
+const acender = (estado) => { const b = document.getElementById('rpg-ideias-bt'); if (b) { b.dataset.estado = estado; b.title = estado === 'pronta' ? 'Ideias para esta cena' : estado === 'pensando' ? 'Pensando em ideias para esta cena' : 'Ideias do que fazer'; } };
 const fecharIdeias = () => document.getElementById('rpg-ideias')?.remove();
+
+/** Acompanha as ideias desta cena até ficarem prontas. Só uma espera por vez: cena nova, ou outra volta, troca a anterior. */
+async function acompanhar() {
+    const meu = ++olho; const p = pedidoDeIdeias(); if (!p) { acender(''); return; }
+    const visivel = () => (document.hidden ? new Promise(ok => document.addEventListener('visibilitychange', ok, { once: true })) : null);
+    const fim = await I.seguir({
+        vale: () => meu === olho && chaveDaCena() === daCena && !ocupado(), buscar: (r) => window.rpgFila.ideias(p.chave, r),
+        mostrar: (r) => { acender(['lendo', 'pensando'].includes(r.estado) ? 'pensando' : r.estado === 'pronta' ? 'pronta' : ''); desenharIdeias(r); },
+        aberta: () => !!document.getElementById('rpg-ideias'), pedir: () => window.rpgFila.pensar(),   // abriu a lâmpada e ninguém tinha pedido
+        dorme: async (ms) => { await new Promise(ok => setTimeout(ok, ms)); await visivel(); },
+    });
+    if (!fim && meu === olho) acender('');
+}
+const ESPERA = { lendo: 'O modelo está relendo a cena…', pensando: 'Pensando no que você pode fazer…', ocupado: 'O modelo está ocupado com a história. As ideias vêm em seguida.', nada: 'O modelo está relendo a cena…', erro: 'As ideias não vieram desta vez.' };
+function desenharIdeias(r) {
+    const cx = document.getElementById('rpg-ideias'); if (!cx) return; const e = window.rpgEstado?.fichaAtual(); const viva = fichaViva(); const l = viva ? conferidas(r) : []; const pronto = r.estado === 'pronta';
+    const aviso = !viva ? (e?.morto ? 'Não há o que fazer aqui. O diário volta no tempo.' : 'Escolha primeiro onde a história começa: responda à abertura.') : pronto ? (l.length ? '' : 'Nenhuma ideia desta leva servia para a cena. Peça outras.') : ESPERA[r.estado] || ESPERA.nada;
+    const html = `${l.map((x, k) => `<button type="button" data-k="${k}"><small>${esc(x.tipo)}</small>${esc(x.frase)}</button>`).join('')}${aviso ? `<p role="status">${pronto || !viva || r.estado === 'erro' ? '' : '<i class="fa-solid fa-circle-notch fa-spin"></i> '}${esc(aviso)}</p>` : ''}
+        <footer>${viva && (pronto || r.estado === 'erro') ? '<button type="button" data-outras="1"><i class="fa-solid fa-rotate"></i> Outras ideias</button>' : ''}<button type="button" data-fecha="1">Fechar</button></footer>`;
+    if (cx.dataset.html !== html) { cx.dataset.html = html; cx.innerHTML = html; } cx.ideias = l;
+}
 function abrirIdeias() {
-    fecharIdeias(); const e = window.rpgEstado?.fichaAtual(); if (!e) return; const cx = document.createElement('div'); cx.id = 'rpg-ideias';
-    const l = e.lugar ? ideias(e, { alvo: window.rpgEstado.alvo?.(), tabela: window.rpgEstado.tabela, usadas, ultima: ctx().chat.findLast(m => !m.is_user)?.mes }) : []; usadas = [...usadas, ...l.map(x => x.frase)].slice(-40);
-    cx.innerHTML = `${l.map((x, k) => `<button type="button" data-k="${k}"><small>${esc(x.tipo)}</small>${esc(x.frase)}</button>`).join('') || `<p>${e.morto ? 'Não há o que fazer aqui. O diário volta no tempo.' : 'Escolha primeiro onde a história começa: responda à abertura.'}</p>`}
-        <footer>${l.length ? '<button type="button" data-outras="1"><i class="fa-solid fa-rotate"></i> Outras ideias</button>' : ''}<button type="button" data-fecha="1">Fechar</button></footer>`;
-    cx.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.outras) abrirIdeias(); else { if (b.dataset.k) escrever(l[b.dataset.k].frase); fecharIdeias(); } });
-    document.getElementById('form_sheld')?.prepend(cx);
+    fecharIdeias(); if (!window.rpgEstado?.fichaAtual()) return; const cx = document.createElement('div'); cx.id = 'rpg-ideias';
+    cx.addEventListener('click', async (ev) => {
+        const b = ev.target.closest('button'); if (!b) return; if (b.dataset.k) escrever(cx.ideias[b.dataset.k].frase); if (!b.dataset.outras) { fecharIdeias(); return; }
+        vistas = [...vistas, ...cx.ideias.map(x => x.frase)].slice(-20); volta++; acender('pensando'); desenharIdeias({ estado: 'pensando', texto: '' }); await window.rpgFila.pensar(); acompanhar();
+    });
+    document.getElementById('form_sheld')?.prepend(cx); desenharIdeias({ estado: 'nada', texto: '' }); if (fichaViva()) acompanhar();
 }
 
 // ----------------------------------------------------------------- onde paramos
@@ -188,12 +229,13 @@ let titulo = null;
 function avisarPronta() { if (document.hidden && titulo === null) { titulo = document.title; document.title = '● A resposta está pronta'; } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && titulo !== null) { document.title = titulo; titulo = null; } });
 
-window.rpgDiario = { abrir, morte, voltarPara, voltando: false };
+window.rpgDiario = { abrir, morte, voltarPara, voltando: false, pedidoDeIdeias };
 jQuery(() => {
     const { eventSource, eventTypes: T } = ctx();
     eventSource.on(T.CHAT_CHANGED, () => { fechar(); fecharIdeias(); document.getElementById('rpg-recap')?.remove(); setTimeout(() => { botaoDeIdeias(); ondeParamos(); window.rpgEstado?.desenhar?.(); }, 700); });
-    eventSource.on(T.GENERATION_STARTED, (tipo, _o, ensaio) => { if (ensaio || tipo === 'quiet') return; fecharIdeias(); document.getElementById('rpg-recap')?.remove(); });
+    eventSource.on(T.GENERATION_STARTED, (tipo, _o, ensaio) => { if (ensaio || tipo === 'quiet') return; olho++; acender(''); fecharIdeias(); document.getElementById('rpg-recap')?.remove(); });
     eventSource.on(T.CHARACTER_MESSAGE_RENDERED, avisarPronta);
+    document.addEventListener('rpg-lido', acompanhar);   // a leitura antecipada levou o pedido das ideias
     document.addEventListener('rpg-tela', () => { botaoDeIdeias(); window.rpgEstado?.mostrarDados?.(); if (!ajuste('recap')) document.getElementById('rpg-recap')?.remove(); });
     setTimeout(botaoDeIdeias, 1500);
 });

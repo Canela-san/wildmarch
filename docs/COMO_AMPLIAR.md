@@ -55,6 +55,7 @@ cada coisa no arquivo certo: um padre escrito em `saltmere.py` nunca aparece em 
 | Uma companheira | `R.companhia(…)`, `R.coracao(…)` e `R.arco(…)` | o arco conta a história dela em passos, inclusive longe de casa |
 | A primeira vez que ela aparece | `R.encontro("Sabine", "Dry Dock\|harbor", texto)` | o segundo campo diz em que lugares pode acontecer; vazio = em toda a região |
 | Uma trama | `R.fio(…, [est(…), …])` | uma lista por versão: o jogo sorteia uma em cada campanha |
+| Um segredo do lugar | `R.segredo(nome, texto, chaves, depois=("id da trama", 2))` | com `depois`, o modelo só fica sabendo quando a trama chega àquele passo; sem ele, sabe desde o começo |
 | Um acontecimento do dia | `R.evento(…)` | sorteado quando nada mais está acontecendo |
 | Um motivo para viajar | `R.gancho("saltmere", texto)` | aparece no quadro da guilda, na taverna ou na conversa, sem insistir |
 | Uma estrada | `rota(…)` em `estradas.py` | dias de viagem, preço e as paradas do caminho |
@@ -125,6 +126,11 @@ Na `skills.py`, dois campos ligam uma skill ao sistema de efeitos:
   `jogo/extensoes/rpg-estado/efeitos.js`. Dá para pôr mais de um: `ef="web poison"`.
 - `faz="veneno"` ou `faz="teia"`: a skill cria. Ela absorve as da mesma família que ele roubar, aprende os tipos e cresce na régua
   `META_MESTRE` (também no `efeitos.js`), mais longa que a das outras.
+
+- `arte="hide strike"`: o que ela faz por quem não quer ser visto. As artes e a conta de cada uma ficam no topo do `sombra.js`, na mesma pasta.
+
+Skill que só existe uma vez no mundo vai em `mundo/singulares.py`: `unica("Nome", "tipo", "o que é", em="besta")` ou `em="gente"` entra no sorteio; `dono="Nome no bestiário"` é a Unique Skill de um
+renascido, e só passa para quem o matar. `dado="luta fuga"` diz em que tentativas ela ajuda. Gente da história que ele pode enfrentar leva `pessoa=True` no `bestiario.py`: só vira inimigo se ele a atacar pelo nome.
 
 O que ele fabrica e por quanto vende (frascos, remédios, pano) está em `oficio.js`: para um veneno novo, acrescente o tipo em `BENS`.
 

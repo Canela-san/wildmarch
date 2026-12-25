@@ -9,6 +9,7 @@ import { textoSkill, dinheiro } from './motor.js';
 import * as OF from './oficio.js';
 import * as EF from './efeitos.js';
 import * as MT from './mente.js';
+import * as SB from './sombra.js';
 
 const { esc, sorteio } = C;
 const borda = (k) => `${/^\w/.test(k) ? '\\b' : ''}${esc(k)}${/\w$/.test(k) ? '\\b' : ''}`;
@@ -187,7 +188,8 @@ export function notas(e, op) {
     const terr = luta.terr; const povoado = ['cidade', 'corte'].includes(terr);
     linhas.push(...luta.linhas);
     if (!luta.luta) { const of = OF.notas(e, pedido, op.tabela || {}, dinheiro, C.sorteio(`${semente}oficio${e.dia}${pedido}`)); linhas.push(...of.linhas); if (of.oficio) escolhas.oficio = of.oficio; }
-    const mt = MT.notas(e, { ...op, pedido, rnd, sorteio: C.sorteio, brigando: !!luta.luta, conversa: papo || FALOU.test(pedido) && e.com.length > 0 }); linhas.push(...mt.linhas); if (mt.mente) escolhas.mente = mt.mente; const alerta = MT.alerta(e, op.tabela || {});
+    const mt = MT.notas(e, { ...op, pedido, rnd, sorteio: C.sorteio, brigando: !!luta.luta, conversa: papo || FALOU.test(pedido) && e.com.length > 0 }); linhas.push(...mt.linhas); if (mt.mente) escolhas.mente = mt.mente; const alerta = 1 - (1 - MT.alerta(e, op.tabela || {})) * (1 - SB.presenca(e, op.tabela || {}) * 0.7);
+    const sb = SB.notas(e, { pedido, ultima, tabela: op.tabela || {}, lista: SB.usadas(e, pedido, op.tabela || {}), dado: escolhas.dado, luta: luta.luta, rk: luta.luta && C.rankDoNivel(luta.luta.lv), facil: !!luta.luta && !escolhas.dado }); linhas.push(...sb.linhas); if (sb.furto) escolhas.sombra = sb.furto;
     const falta = C.naoTem(pedido, e, op.tabela || {}); if (falta.length) linhas.push(`{{user}} does NOT have ${falta.join(' or ')}: no such power answers. Tell the attempt failing in one plain sentence and what it costs; the rest of the plan goes on with what he really has.`);
     if (op.conhecidos?.length && !luta.luta) linhas.push(`Already known in this town: ${op.conhecidos.map(([w, k]) => `"${w}" means ${k}`).join('; ')}. Use exactly the names, looks and prices of their entries; do not invent other names for them.`);
     const forte = !luta.luta && CENA_FORTE.test(pedido); const calma = !luta.luta && !forte && CALMA.test(pedido);
@@ -205,7 +207,7 @@ export function notas(e, op) {
     else if (!luta.luta && OF.querComprar(pedido)) aoFim(`You carry exactly ${dinheiro(e.cobre || 0)}${/\b(?:sell|vend)/i.test(pedido) ? ' before this sale' : ''}. The seller names the price first; what costs more than that is refused or bargained over, and does not change hands. A closed deal gets one line: **[System] Item bought: NAME. -PRICE.**`);
     // a última resposta saiu em terceira pessoa ("Canela walks"): o modelo copia o que vem antes, então a ordem volta
     if (ultima && !/\b(?:you|your)\b/i.test(String(ultima).replace(/["“][^"”]*["”]/g, ' ').replace(/\[Scene:[^\]]*\]|\*\*\[System\][^\n]*/gi, ' ')) && !/told to "you"/i.test(escolhas.fim || '') && !/as "you"/.test(escolhas.fim || '')) aoFim('Told to "you", in the present tense.');
-    if (mt.fim) aoFim(`Already decided, about the mind: ${mt.fim}`);
+    if (mt.fim) aoFim(`Already decided, about the mind: ${mt.fim}`); if (sb.fim) aoFim(`Already decided: ${sb.fim}`);
     if (forte) aoFim('This whole reply is the scene the player asked for, beat by beat, to its real end, told to "you" in the present tense.');
     if (calma) aoFim('A calm scene from the first line to the last: nobody bursts in, nothing is found, no omen, no case. It ends on something small.');
     const brigando = !!luta.luta && (escolhas.dado?.tipo === 'luta' || e.luta);
