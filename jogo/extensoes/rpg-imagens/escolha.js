@@ -333,8 +333,12 @@ export function escolher(m, galeria, hist, notas) {
     // a melhor de cada grupo, depois as melhores da resposta, sem duas no mesmo parágrafo
     const doGrupo = new Map();
     for (const c of cand) { const a = doGrupo.get(c.g.grupo); if (!a || c.forca > a.forca) doGrupo.set(c.g.grupo, c); }
+    const noLugar = (g) => temNome(g, ondeEsta) && !doOutroLado(g, ondeEsta);   // "logging camp" não é nome próprio, mas é onde ele está
     // um retrato de lugar por resposta, o mais específico: com a imagem do acampamento da Mira, o acampamento genérico não entra (a trilha até lá, sim)
-    const temLugar = [...doGrupo.values()].some(c => c.g.classe === 'lugar'); const generica = (g) => g.classe === 'geral' && (g.reLocal || POVOADO.test(g.legenda || ''));
+    const temLugar = [...doGrupo.values()].some(c => c.g.classe === 'lugar' || /^c_/.test(c.g.id) && c.g.vazia && noLugar(c.g)); const generica = (g) => g.classe === 'geral' && (g.reLocal || POVOADO.test(g.legenda || ''));
+    // inimigo à vista passa na frente da paisagem, por mais que a névoa do caminho combine com o texto
+    const inimigo = [...doGrupo.values()].some(c => c.g.classe === 'cena' && (c.g.tipo === 'batalha' || c.g.tipo === 'chefe') && !c.g.leve);
+    if (inimigo) for (const c of doGrupo.values()) if (c.g.classe === 'geral' && c.g.vazia && !c.novo) c.prioridade = Math.max(c.prioridade, 3.5);
     const ordem = [...doGrupo.values()].filter(c => !(temLugar && c.g.classe === 'geral' && (generica(c.g) || c.forca < 0.6))).sort((a, b) => a.prioridade - b.prioridade || b.forca - a.forca);
     const saida = []; let cenas = 0; let gente = 0; let evento = 0;
     for (const c of ordem) {
