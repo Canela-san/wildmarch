@@ -253,9 +253,12 @@ export function somar(s, pontos) {
     return true;
 }
 /** Ficha gravada com a conta antiga de progresso (cópias somadas desde o F). */
+/** Ferimento tem nome curto. Uma frase inteira é a condição de uma missão ("Quest triggered: X. Condition: reach the camp without...") que já foi lida como ferimento. */
+const FRASE = (c) => String(c).trim().split(/\s+/).length > 8;
 /** A ferida só pesa no dado enquanto a condição está na ficha: quem apagou o nome, ou foi curado, não carrega a penalidade escondida. */
 function acertarFeridas(e) { if (e.feridas?.length) e.feridas = e.feridas.filter(f => e.condicoes.some(c => chaveNome(c) === chaveNome(f.n))); return e; }
 export function migrar(e) {
+    if (e.condicoes?.some(FRASE)) e.condicoes = e.condicoes.filter(c => !FRASE(c));
     acertarFeridas(e);
     if ((e.v || 1) >= 2) return e;
     const base = { F: 0, E: 5, D: 25, C: 125, B: 625, A: 3125 };
@@ -1013,10 +1016,10 @@ export function processar(cru, anterior, op) {
         let txt = topo;
         if (ofereceu && /^\W*Rewards?\s*[:\-–]/i.test(topo) && !/\b(?:received|obtained|claimed|granted|paid)\b/i.test(topo)) { ofereceu = false; return [sys(topo.replace(/^\W*Rewards?\s*[:\-–]\s*/i, 'Reward when it is done: ').replace(/\s*\(?\s*(?:EXP|XP)\s*:?\s*\d+\s*\/\s*\d+\s*\)?\.?/gi, '').replace(/\+\s*(?=\d)/g, ''))]; }
         // --- missões
-        const q = topo.match(/^(?:New )?(?:Daily |Side |Main |Hidden )?Quest\s*(accepted|available|received|started|updated?|progress|complete[d]?|failed|new)?\s*[:\-–]\s*(.+)$/i) || topo.match(/^(New) quest\s*(?:available|accepted)?\s*[:\-–]\s*(.+)$/i) || topo.match(/^Current quest\s*()[:\-–]\s*(.+)$/i);
+        const q = topo.match(/^(?:New )?(?:Daily |Side |Main |Hidden )?Quest\s*(accepted|available|received|started|triggered|issued|assigned|given|gained|added|unlocked|updated?|progress|complete[d]?|failed|new)?\s*[:\-–]\s*(.+)$/i) || topo.match(/^(New) quest\s*(?:available|accepted)?\s*[:\-–]\s*(.+)$/i) || topo.match(/^Current quest\s*()[:\-–]\s*(.+)$/i);
         if (q) {
             const nome = nomeMissao(q[2].split(/\.\s|\s[-–]\s|\bReward\b/i)[0]); const verbo = (q[1] || '').toLowerCase();
-            const obj = junto.map(l => l.match(/objective\s*:\s*([^|]+)/i)?.[1]).find(Boolean);
+            const obj = junto.map(l => l.match(/(?:objective|\bconditions?|\bgoal)\s*:\s*([^|]+)/i)?.[1]).find(Boolean);
             let m = e.missoes.find(x => parecidas(x.nome, nome));
             if (!m && /^(?:updated?|progress)$/.test(verbo)) {   // "Quest updated" de uma missão que ele nunca recebeu: se a história acabou de falar disso, é nova; senão veio do nada
                 const dito = saida.filter(p => !/^\*\*\[System\]|^@/.test(p)).join('\n').toLowerCase(); const pal = (nome.toLowerCase().match(/[a-zà-ú]{4,}/g) || []).filter(w => !/^(?:the|with|from|into|quest|what|that|this)$/.test(w));
@@ -1311,7 +1314,7 @@ export function processar(cru, anterior, op) {
         if (it && e.tomado?.length && grana && /^Item received:/.test(topo)) { e.tomado = e.tomado.filter(z => lerDinheiro(z) === null); }
         if (e.tomado && !e.tomado.length) delete e.tomado;
         const levado = topo.match(/^(?:Captured|Taken|Abducted)\s*[:\-–]\s*([A-Z][\w'’-]*(?: [A-Z][\w'’-]*)?)/); if (levado && !mesmaPessoa(levado[1], jogador)) levar(e, levado[1]);
-        const cond = topo.match(/(?:^|[.;,]\s*)(?:New\s+)?(?:Condition|Status effect|Debuff)\s*(?:gained|added|updated|worsened|applied|inflicted|removed|cured|healed|cleared|ended|lifted|expired|gone)?\s*[:\-–]\s*([^.(]+)/i);
+        const cond = !q && topo.match(/(?:^|[.;,]\s*)(?:New\s+)?(?:Condition|Status effect|Debuff)\s*(?:gained|added|updated|worsened|applied|inflicted|removed|cured|healed|cleared|ended|lifted|expired|gone)?\s*[:\-–]\s*([^.(]+)/i);
         const doBicho = cond && m0 && !donos.paciente(topo.slice(0, cond.index + 1))?.dele && !/\b(?:you|your)\b/i.test(topo) && (C.achar(topo.slice(0, cond.index + 1), m0.B).length || e.luta?.id && topo.toLowerCase().startsWith(e.luta.id.toLowerCase()) || /\bHP:? *\d+ *\/ *(\d+)/i.test(topo) && +topo.match(/\bHP:? *\d+ *\/ *(\d+)/i)[1] !== anterior.hpMax);   // "Forest Wolf injured. HP 42/85. Condition: Crippled"
         const condAlheia = cond && m0 && !doBicho ? donos.condicaoDeOutro(topo, ultimoPar(), cond[1]) : null; if (condAlheia && /^(?:New )?Condition/i.test(topo) && condAlheia.nome && !citado(condAlheia.nome, topo)) txt = `${condAlheia.nome}: ${txt}`;
         const hpDele = m0 && e.luta?.id && !/\b(?:you|your)\b/i.test(topo) && txt.match(/\bHP:? *(\d+) *\/ *(\d+)/i);
