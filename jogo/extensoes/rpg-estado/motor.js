@@ -376,6 +376,7 @@ export function paraTexto(e, tabela) {
         ...(e.mortos?.length ? [`Dead: ${e.mortos.map(x => x.n).join(', ')}`] : []),
         'Quests:' + (e.missoes.length ? '' : ' none'),
         ...e.missoes.map(q => `* ${q.nome}${q.feita ? ' [done]' : ''}${q.obj ? ' -> ' + q.obj : ''}`),
+        ...(e.mentes?.length ? ['Minds:', ...MT.paraLinhas(e)] : []),
     ].join('\n');
 }
 
@@ -389,7 +390,7 @@ export function janelaCurta(e, jogador) {
 }
 
 export function deTexto(txt, anterior, tabela) {
-    const e = structuredClone(anterior);
+    const e = structuredClone(anterior); MT.deLinhas(txt, e); txt = txt.replace(/^\s*(?:~.*|Minds\s*:.*)$/gm, '');   // o texto dele não pode virar skill nem item
     aplicarJanela(e, lerJanela(txt), tabela);
     let m;
     if ((m = txt.match(/^\s*Day\s*:\s*(\d+)\s*,?\s*(.*)$/im))) { e.dia = +m[1]; const h = lerHora(m[2]); if (h) e.hora = h; }

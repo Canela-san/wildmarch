@@ -428,6 +428,7 @@ venom"), e o código guarda o efeito no inimigo por algumas respostas:
   ferido, bêbado, amarrado ou já preso cede mais fácil. Quem é forte percebe que alguém mexeu ali.
 - **O que fica:** ideia, ordem e memória mexida continuam valendo, e o jogo lembra o narrador disso sempre que a pessoa aparece. No F e no E duram o dia; no D, até o dia seguinte; no C, uns quatro dias; no B, quinze; do A em
   diante, até você soltar (`I release my hold on Mira's mind`). A ficha mostra quem está preso em **Minds you hold**.
+  Para mudar o texto à mão, use *Editar ficha* e vá até `Minds:`, no fim: apagar a linha solta a pessoa.
 - **Na luta** elas enfraquecem, assustam, adormecem ou viram o bando contra si mesmo. Esqueleto, golem, gosma e planta não têm mente.
 - **Mind Sovereign:** funda duas ou mais (`I fuse all my mind skills, call it Mind Sovereign`). Cresce como a Poison Maker: nasce no F, tipo novo rende muito, repetir rende pouco. No F faz uma arte por vez; no S, cinco
   de uma vez. Arte que você nunca roubou sai pela metade, e na terceira vez ela aprende.

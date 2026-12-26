@@ -206,5 +206,17 @@ export function guardar(e, m) {
     if (l.length && m.mp) l[l.length - 1] += ` MP -${m.mp}.`; for (const n of m.solta || []) l.push(`${n} is free of your hold.`);
     if (!e.mentes.length) delete e.mentes; return l;
 }
+/** As linhas de Minds em Editar ficha: "~ Sela [planted ideas, C, always]: o texto que o modelo lê". */
+export const paraLinhas = (e) => (e.mentes || []).map(x => `~ ${x.n} [${ARTES[x.a]?.n || x.a}, ${x.r}, ${x.ate === undefined ? 'always' : `until day ${x.ate}`}]: ${x.q}`);
+/** Volta do texto que ele editou. Linha apagada solta a pessoa; linha nova prende; sem a parte Minds no texto, nada muda. */
+export function deLinhas(txt, e) {
+    const l = [...String(txt).matchAll(/^[ \t]*~[ \t]*([^\[\]:\n]+?)[ \t]*(?:\[([^\]\n]*)\])?[ \t]*:[ \t]*(\S.*)$/gm)]; if (!l.length && !/^\s*Minds\s*:/im.test(txt)) return;
+    const antes = e.mentes || []; const novas = l.map(([, n, dentro = '', q]) => {
+        const p = dentro.split(/\s*,\s*/).map(x => x.trim()); const a = Object.keys(ARTES).find(k => p.some(x => x.toLowerCase() === ARTES[k].n.toLowerCase() || x.toLowerCase() === k)) || 'plant';
+        const velha = antes.find(y => mesmaPessoa(y.n, n) && y.a === a); const r = p.map(x => x.toUpperCase()).find(x => RANKS.includes(x)) || velha?.r || 'C'; const ate = dentro.match(/until day (\d+)/i)?.[1];
+        return { n: velha?.n || n, a, r, d: velha?.d ?? e.dia, q: q.trim(), ...(ate ? { ate: +ate } : { sempre: true }) };
+    }).slice(0, 8);
+    if (novas.length) e.mentes = novas; else delete e.mentes;
+}
 /** O tempo passa: o que era para durar um dia acaba, e morto não carrega ordem. */
 export function envelhecer(e) { if (!e.mentes) return; e.mentes = e.mentes.filter(x => (x.ate === undefined || e.dia <= x.ate) && !(e.mortos || []).some(m => mesmaPessoa(m.n, x.n))); if (!e.mentes.length) delete e.mentes; }
