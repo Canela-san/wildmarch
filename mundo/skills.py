@@ -11,14 +11,14 @@ SKILLS = {}
 # ef="poison paralysis": os efeitos que ela põe no inimigo (efeitos.js), quando o nome não basta para saber. faz="veneno" ou "teia": skill que cria e
 # aprende ("mente" é a das skills da mente): guarda os tipos do que foi fundido nela e absorve os novos que ele roubar depois.
 # arte="hide": o que ela faz por quem não quer ser visto (sombra.js). sente="heat": o que ela percebe (sentidos.js). unica=True, dado, em, dono: ver singulares.py.
-def sk(nome, tipo, base, uso="", funde="", ef="", faz="", arte="", sente="", unica=False, dado="", em="", dono="", **ranks):
+def sk(nome, tipo, base, uso="", funde="", ef="", faz="", arte="", sente="", resiste="", unica=False, dado="", em="", dono="", **ranks):
     ranks = {("S+" if r == "SS" else r): t for r, t in ranks.items()}
-    SKILLS[nome] = {"tipo": tipo, "base": base, "uso": uso, "funde": funde, "ranks": ranks, **({"ef": ef.split()} if ef else {}), **({"faz": faz} if faz else {}), **({"arte": arte.split()} if arte else {}), **({"sente": sente.split()} if sente else {}), **({"unica": True} if unica else {}), **{k: v.split() for k, v in (("dado", dado), ("em", em)) if v}, **({"dono": dono} if dono else {})}
+    SKILLS[nome] = {"tipo": tipo, "base": base, "uso": uso, "funde": funde, "ranks": ranks, **({"ef": ef.split()} if ef else {}), **({"faz": faz} if faz else {}), **({"arte": arte.split()} if arte else {}), **({"sente": sente.split()} if sente else {}), **({"resiste": resiste.split()} if resiste else {}), **({"unica": True} if unica else {}), **{k: v.split() for k, v in (("dado", dado), ("em", em)) if v}, **({"dono": dono} if dono else {})}
 
 
 sk("Hard Carapace", "passive, defense", "takes {p}% less physical damage; skin hardens like beetle shell under a blow",
    D="insect bites and small cuts do nothing", B="'Shell Up': 3 seconds braced and still, double protection (never above 75%), 25 MP", S="spikes throw back 10% of melee damage",
-   uso="body-check, shield someone, punch without breaking your hand", funde="Thick Hide -> Iron Skin")
+   uso="body-check, shield someone, punch without breaking your hand", funde="Thick Hide -> Iron Skin", resiste="rbody")
 sk("Horn Charge", "active, attack", "a head-down rush that rams for {d}x a normal blow; needs a 3 m run-up, can be dodged; 10 MP",
    D="knocks small foes down", C="run-up of only 1 m, 8 MP", B="breaks shields and doors", S="a shockwave hits everyone in the line, 5 MP",
    uso="open a fight, break a door, push someone off a ledge", funde="Leap -> Meteor Ram")
@@ -52,8 +52,8 @@ sk("Venom Bite", "active, attack", "nerve venom with a {p}% chance to paralyze; 
 sk("Wall Crawl", "passive, movement", "climbs sheer surfaces", F="bark and rough stone, slowly", E="at walking speed", D="smooth walls", C="ceilings", B="glass and ice",
    A="runs on walls", S="can sleep upside down", uso="ambush from above, enter by a window")
 sk("Sting", "active, attack", "a piercing jab that ignores {p}% of armor; 4 MP", C="leaves a welt that slows the limb")
-sk("Thick Hide", "passive, defense", "takes {p}% less blunt damage and resists cold (does not add to Hard Carapace unless fused)", funde="Hard Carapace -> Iron Skin")
-sk("Iron Skin", "passive, defense", "takes {p}% less damage from blades and blows", D="cannot be cut by plain knives", B="arrows bounce off")
+sk("Thick Hide", "passive, defense", "takes {p}% less blunt damage and resists cold (does not add to Hard Carapace unless fused)", funde="Hard Carapace -> Iron Skin", resiste="rbody rcold")
+sk("Iron Skin", "passive, defense", "takes {p}% less damage from blades and blows", D="cannot be cut by plain knives", B="arrows bounce off", resiste="rbody")
 sk("Charge", "active, attack", "a full-body charge for {d}x damage; 8 MP", D="knocks men down", B="tramples small enemies in the way")
 sk("Light Lure", "active, utility", "a floating light that draws the will; 5 MP", F="animals follow it", D="people walk toward it, curious", B="weak minds follow it into traps",
    S="whole crowds follow", funde="Bioluminescence -> Siren Light")
@@ -73,7 +73,7 @@ sk("Crushing Blow", "active, attack", "an overhead blow for {d}x damage; 8 MP", 
 sk("Iron Grip", "passive, control", "what he grabs stays grabbed; {p}% harder to break free", C="can crush what he holds")
 sk("Paralyzing Touch", "active, control", "a touch that locks muscles; 10 MP", F="1 second", D="3 seconds", B="6 seconds", S="15 seconds")
 sk("Disease Bite", "active, attack", "wounds that fester; 5 MP", F="a day of fever", D="10% weaker for three days", B="spreads to others", S="a plague")
-sk("Bone Body", "passive, defense", "takes {p}% less piercing damage")
+sk("Bone Body", "passive, defense", "takes {p}% less piercing damage", resiste="rbody")
 sk("Command Dead", "active, summon", "commands undead nearby", F="one skeleton", D="five", B="twenty", S="an army")
 sk("Net Throw", "active, control", "throws nets perfectly", F="one man, 2 seconds", D="two men, 4 seconds", B="three men, 6 seconds", S="five men, 10 seconds")
 sk("Trap Making", "active, utility", "builds traps fast", F="a snare in ten minutes", D="a spiked pit in an hour", B="hidden collapsing tunnels", S="fools trap-sensing skills")
@@ -91,8 +91,8 @@ sk("Light Step", "passive, movement", "walks without leaving clear tracks and {p
 
 # ---- skills de monstros e pessoas do bestiário (bestiario.py)
 sk("Swim", "passive, movement", "swims like a water creature", F="holds breath 2 minutes", D="10 minutes, fast as a horse trots", B="breathes water", S="the deep sea does not crush him")
-sk("Scale Armor", "passive, defense", "scales under the skin take {p}% less damage from blades and claws", C="shrugs off fire for a few seconds")
-sk("Hard Shell", "passive, defense", "takes {p}% less physical damage while standing his ground", C="holds a doorway alone")
+sk("Scale Armor", "passive, defense", "scales under the skin take {p}% less damage from blades and claws", C="shrugs off fire for a few seconds", resiste="rbody")
+sk("Hard Shell", "passive, defense", "takes {p}% less physical damage while standing his ground", C="holds a doorway alone", resiste="rbody")
 sk("Grasping Hands", "active, control", "grabs from water, mud or shadow; {p}% harder to shake off; 4 MP", C="pulls a horse down")
 sk("Poison Tail", "active, attack", "a venomous whip strike for {d}x damage; 6 MP", E="nausea", C="numbs the limb it hits", A="kills without an antidote")
 sk("Blood Drain", "active, attack", "drinks blood through a bite for {d}x damage and heals half of it; 8 MP", D="the bitten feel no pain", B="dulls the will of the bitten", S="drains at a touch")
@@ -101,10 +101,10 @@ sk("Charm", "active, control", "makes people want to agree; {p}% chance to turn 
 sk("Petrifying Gaze", "active, control", "flesh stiffens under his stare; 15 MP", F="fingers go numb", D="a leg locks for 5 seconds", B="turns a held man to stone in a minute", S="at a glance")
 sk("Hex of Fear", "active, control", "{p}% chance to make a weaker mind run or freeze for 3 seconds; 8 MP", C="a whole group", funde="two or more other mind skills -> Mind Sovereign", ef="dread")
 sk("Fire Bolt", "active, attack", "a bolt of fire for {d}x damage; 6 MP", D="sets dry things alight", B="bursts on impact", S="melts armor")
-sk("Bone Ward", "active, defense", "a shell of bone splinters takes {p}% less damage for ten seconds; 10 MP")
+sk("Bone Ward", "active, defense", "a shell of bone splinters takes {p}% less damage for ten seconds; 10 MP", resiste="rbody")
 sk("Shadow Bolt", "active, attack", "a cold dark bolt for {d}x damage; 7 MP", C="the wound goes numb")
 sk("Glamour", "active, illusion", "changes how something looks; 10 MP", F="a small object", D="a face, seen in passing", B="a whole person, for an hour", S="a building")
-sk("Shield Wall", "active, defense", "braced behind a shield takes {p}% less damage; {p}% for allies beside him too; 5 MP")
+sk("Shield Wall", "active, defense", "braced behind a shield takes {p}% less damage; {p}% for allies beside him too; 5 MP", resiste="rbody")
 sk("Bloodlust", "passive, attack", "hits {p}% harder once blood is spilled, and finds it hard to stop", B="no pain until the fight ends")
 sk("Ambush", "active, stealth", "the first blow from hiding does {d}x damage; 5 MP", C="the victim cannot cry out", arte="strike")
 sk("Mounted Charge", "active, attack", "a rider's charge for {d}x damage; 8 MP", C="breaks a shield line")
@@ -116,11 +116,11 @@ sk("Strangling Branches", "active, attack", "vines or branches crush for {d}x da
 sk("Sap Drain", "active, recovery", "heals himself with the life of what he holds; {p}% of the damage done")
 sk("Seed of Thorns", "active, attack", "a thorn that sprouts inside the wound for {d}x damage over a minute; 9 MP")
 sk("Moonlight Lance", "active, attack", "a lance of cold light for {d}x damage; 12 MP", B="passes through armor")
-sk("Forest Ward", "active, defense", "the wild itself shields him: {p}% less damage while standing on living ground; 12 MP")
-sk("Ember Skin", "passive, defense", "skin like banked coals: {p}% less damage from blades, and fire does nothing", C="burns whoever grapples him")
+sk("Forest Ward", "active, defense", "the wild itself shields him: {p}% less damage while standing on living ground; 12 MP", resiste="rbody")
+sk("Ember Skin", "passive, defense", "skin like banked coals: {p}% less damage from blades, and fire does nothing", C="burns whoever grapples him", resiste="rbody rfire")
 sk("Burning Fist", "active, attack", "a fist wrapped in flame for {d}x damage; 7 MP", D="sets clothes alight")
 sk("Fire Breath", "active, attack", "a cone of flame for {d}x damage; 15 MP", F="2 m", D="5 m", B="15 m", S="a street")
-sk("Iron Carapace", "passive, defense", "takes {p}% less physical damage; heavy, a little slower", B="breaks cheap blades")
+sk("Iron Carapace", "passive, defense", "takes {p}% less physical damage; heavy, a little slower", B="breaks cheap blades", resiste="rbody")
 sk("Hive Command", "active, support", "insects nearby obey", F="a dozen ants", D="a hill", B="a swarm that darkens the sky", S="every insect in a valley")
 sk("Royal Jelly", "active, recovery", "makes a sweet jelly that closes wounds; once a day", F="heals a cut", D="a quarter of a man's HP", B="half", S="almost anything short of death")
 sk("Brood Call", "active, summon", "a pulse no ear catches, and small crawling things nearby come to do one simple thing for him; 8 MP", F="a handful, for a minute", E="dozens: they search a room and come back", D="a carpet of them, for ten minutes: they bite, distract, carry something small", C="they keep watch all night", B="one grown beast of a nest obeys for an hour", A="a whole nest follows him for a day", S="everything that ever hatched in a valley",
@@ -129,7 +129,7 @@ sk("Thread Sense", "passive, sense", "every thread he spins is a nerve: he feels
    uso="sleep safely behind three threads, know which door was opened, hunt with his eyes closed", sente="thread")
 sk("Web Prison", "active, control", "wraps prey in silk; 10 MP", F="a dog", D="a man, until cut out", B="a horse and rider", S="a house")
 sk("Bog Breath", "active, control", "a belch of marsh gas; 6 MP", F="eyes water", D="people within 4 m retch", B="unconscious in ten breaths")
-sk("Stone Skin", "passive, defense", "takes {p}% less damage from blades, but bells and hammers hurt", C="can pass for a statue")
+sk("Stone Skin", "passive, defense", "takes {p}% less damage from blades, but bells and hammers hurt", C="can pass for a statue", resiste="rbody")
 sk("Shriek", "active, control", "a scream that breaks concentration; 6 MP", F="ears ring", D="{p}% chance to stagger everyone near", B="shatters glass, stuns 2 seconds")
 sk("Life Sense", "passive, sense", "feels living things nearby", F="5 m", D="20 m, through walls", B="100 m, and how badly they are hurt", S="a whole town", sente="life")
 sk("Frost Touch", "active, attack", "cold that bites for {d}x damage; 6 MP", D="slows the limb", B="freezes a pond")
@@ -188,7 +188,7 @@ sk("Heat Drink", "active, recovery", "drinks warmth through the skin; 4 MP", F="
    uso="walk through fire, cool a fever, freeze a lock, ruin a forge", funde="Ember Skin -> Hearthheart")
 sk("Pollen Dream", "active, control", "a breath of grey dust; 6 MP", F="yawning", E="{p}% chance that a calm person sleeps for a minute", D="a room dozes off", C="chooses what they dream", B="they answer questions in their sleep", S="a village",
    uso="slip past guards, comfort the dying, ask a sleeping man where the key is")
-sk("Thorn Skin", "passive, defense", "takes {p}% less damage from bites, grabs and fists, and whoever deals them bleeds", C="can put the thorns away for a handshake", uso="grapple, be swallowed on purpose")
+sk("Thorn Skin", "passive, defense", "takes {p}% less damage from bites, grabs and fists, and whoever deals them bleeds", C="can put the thorns away for a handshake", uso="grapple, be swallowed on purpose", resiste="rbody")
 sk("Memory Sap", "active, sense", "tastes the memory of what he holds or bites; 8 MP", F="a mood", E="the last hour of an object", D="one scene from a person", C="can choose which", B="can take it away with him", S="can give it to somebody else",
    uso="question a knife, a bed, a letter, a corpse; keep a secret by handing it over", sente="past")
 sk("Rust Breath", "active, attack", "a red breath that eats iron; 6 MP", F="nails, buckles", E="a cheap knife; hinges", D="a sword blade in five breaths", C="plate armor", B="a portcullis", S="an army's weapons",
@@ -204,7 +204,7 @@ sk("Thunder Hoof", "active, control", "a stamp that shakes the ground; 9 MP", F=
 sk("Shadow Pocket", "active, utility", "keeps things in his own shadow; 3 MP to open", F="a coin", E="a dagger", D="a sack", C="a chest; nothing in it is found by searching him", B="a person, frightened, for a minute", S="a room",
    uso="smuggle, never be unarmed, carry too much loot")
 sk("Cinder Spit", "active, attack", "spits a live coal for {d}x damage; 5 MP", E="lights whatever is dry", C="three at once", B="burns under water", uso="light a fire in the rain, signal, start a panic")
-sk("Static Skin", "passive, defense", "whoever strikes him with metal is stung; takes {p}% less damage from lightning", D="the stung hand opens", B="arrows with iron heads swerve", uso="hold a wet rope, disarm a swordsman, light a lamp by touch")
+sk("Static Skin", "passive, defense", "whoever strikes him with metal is stung; takes {p}% less damage from lightning", D="the stung hand opens", B="arrows with iron heads swerve", uso="hold a wet rope, disarm a swordsman, light a lamp by touch", resiste="rshock")
 sk("Glass Edge", "active, attack", "an edge so thin it is not seen, for {d}x damage; 7 MP", D="the wound is felt a moment later", B="cuts through plate", S="cuts what is behind it", uso="cut silently, shave a lock, sign a wall")
 sk("Lodestone Grip", "active, control", "iron comes to his hand or leaves it; 6 MP", F="needles, keys", E="a knife within 3 m", D="a sword out of a loose hand", C="pulls an armored man off balance", B="stops a volley of arrows", S="a cannon ball, a drawbridge",
    uso="steal keys through bars, catch a blade, find nails in the dark")
@@ -294,7 +294,7 @@ sk("Domination", "active, control", "takes the reins of somebody's will; 15 MP",
    uso="a sword that turns around, a gate opened from inside, a beast that carries him", funde=_MENTE, ef="charm")
 sk("Mind Break", "active, attack, control", "cracks a mind that is already held, tired or in pain; 15 MP", F="stammers for an hour", E="a courage or a habit gone", D="obeys because nothing is left to refuse with", C="cuts out one fear or one loyalty", B="empties it, or puts another in its place", S="takes a mind apart and builds it again as he likes",
    uso="finish what torment or hypnosis began, undo what another mind did", funde=_MENTE, ef="shatter")
-sk("Mind Ward", "passive, defense", "walls around his own head: {p}% harder to read, frighten, charm or put to sleep", D="notices who tried", B="sends it back", S="covers whoever stands beside him", uso="sirens, hags, inquisitors, his own kind")
+sk("Mind Ward", "passive, defense", "mental resistance, walls around his own head: harder to read, frighten, charm, command or put to sleep, and what gets in passes sooner", D="notices who tried", B="sends it back", S="covers whoever stands beside him", uso="sirens, hags, inquisitors, his own kind", resiste="rmind")
 sk("Mind Sovereign", "active, attack, control", "every art of the mind he has taken, in one will, and others he only imagines, at half strength until he has done them three times: he reads, shows, plants, soothes, hurts, commands and breaks; 6 MP a mind, 15 MP to hold or break one",
    F="one mind and one art at a time, in sight, by small pushes", E="two arts at once; an equal obeys for a few breaths", D="three arts; a room; holds a will for an hour, or breaks one that is tired", C="through walls; orders that wait for days; a nightmare with doors in it", B="ten minds as if they were fingers; takes out a memory and sews in another", A="a town dreams what he wants; a broken mind is his to furnish",
    S="takes a mind apart and builds another in its place: will, memory, senses, the shape of the self", uso="talk, spy, interrogate, end a fight before it starts, turn an army around", funde="every new mind skill he steals feeds it", ef="plant", faz="mente")
@@ -360,3 +360,20 @@ sk("Poison Taste", "passive, sense", "the tongue knows: a drop, a smell, the loo
 sk("Argus", "active, sense", "every sense he has taken, in one that never closes: by itself it warns him of ambushes, traps, poison and bad intent; opened on purpose (5 MP) it shows what is really there; it still calls, lures and stuns by sound if Clicker went into it",
    F="a room, or 15 m of forest: how many, how big, where", E="30 m, through doors and thin walls; a hidden thing nearby itches", D="60 m, through stone; reads the skills and the weak point of what it touches; feels an ambush before it closes", C="a whole street or a dungeon floor; sees hurts, fear and magic on a body", B="half a mile; the blow before the arm moves; what an object was made for", A="a whole town; nothing that hides stays hidden", S="a hundred eyes, and one of them is always awake",
    uso="hunt, sleep in the wild, search a dungeon, know who means harm", funde="every new sense he steals feeds it", faz="sentido")
+
+# ---- as resistências (26/12): cada uma pesa só contra o que segura; a conta fica no resiste.js da extensão rpg-estado. Juntas, com as carapaças e os couros, viram a Adamant.
+_DEFENDE = "two or more other resistances or defenses -> Adamant"
+sk("Fire Resistance", "passive, defense", "fire and heat hurt him less, and burns take hold less often and pass sooner", F="a tenth less: a coal in the palm for a breath", E="a fifth less: walks through smoke", D="a third less: a hand in a campfire", C="half", B="burns seldom take", A="stands inside a burning house", S="fire is only light",
+   uso="burning houses, forges, salamanders, mages", funde=_DEFENDE, resiste="rfire")
+sk("Frost Resistance", "passive, defense", "cold hurts him less, and frostbite takes hold less often and passes sooner", F="a tenth less: a night without a blanket", E="a fifth less: barefoot in snow", D="a third less: swims under ice", C="half", B="frost seldom takes", A="sleeps in a blizzard", S="cold is only weather",
+   uso="mountains, winter rivers, frost venoms", funde=_DEFENDE, resiste="rcold")
+sk("Lightning Resistance", "passive, defense", "lightning hurts him less, and his muscles stay his own", F="a tenth less: a numb finger", E="a fifth less", D="a third less: does not drop what he holds", C="half", B="seldom locks up", A="a tree would burn, he does not", S="lightning goes around him",
+   uso="eels, storms, battle mages", funde=_DEFENDE, resiste="rshock")
+sk("Acid Resistance", "passive, defense", "acid bites slower and shallower", F="a tenth less: it itches", E="a fifth less", D="a third less: time to wash it off", C="half", B="seldom leaves a wound", A="wades through it", S="acid is only water",
+   uso="slimes, ants, alchemists, the inside of something that swallowed him", funde=_DEFENDE, resiste="racid")
+sk("Poison Resistance", "passive, defense", "venom, drugs and sickness take hold less often, hurt less and pass sooner", F="a tenth less: a bad stomach instead of a bad night", E="a fifth less", D="a third less: stays on his feet", C="half", B="common poisons do little", A="drinks what would kill a horse", S="nothing made to kill him by the blood does",
+   uso="spiders, snakes, wine poured by a stranger, his own venoms", funde=_DEFENDE, resiste="rpoison")
+sk("Adamant", "passive, defense", "every defense he has taken, in one skin that never comes off: whatever it has learned to hold hurts him less, takes hold less often and passes sooner",
+   F="each thing at the strength it had when it went in", E="a fifth less of every element it knows, and of every art of the mind if it knows them", D="a third less; a blade leaves a line instead of a wound", C="half; he feels who tried", B="burns, frost, venoms and tricks of the mind seldom take", A="stands where nothing alive should stand", S="what it knows cannot hurt him",
+   uso="wear out something stronger, walk into fire, sit across from a mind-reader", funde="every new resistance or defense he steals feeds it", faz="defesa")
+

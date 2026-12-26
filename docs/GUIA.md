@@ -251,8 +251,8 @@ progresso até o próximo rank, itens, dinheiro, missões e quem está com você
 O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta e:
 
 - soma o EXP e sobe o nível quando a conta fecha; os atributos só sobem com o nível;
-- confere cada inimigo com o bestiário (294 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
-- dá o efeito de cada skill pela régua de ranks (245 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
+- confere cada inimigo com o bestiário (299 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
+- dá o efeito de cada skill pela régua de ranks (251 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
   (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);
@@ -268,6 +268,8 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 - **chefe morto rende o que bicho comum não rende**: todas as skills dele (que são mais altas e mais raras), um pouco dos atributos e do HP
   máximo (da mesma espécie, de novo, quase nada) e um **troféu**, uma parte do corpo que vale prata ou ouro na cidade. Vila pequena não tem
   como pagar: procure a guilda, um colecionador ou um mestre armeiro, que também pode trocar por equipamento;
+- **arma melhor ajuda na luta**: ferro é o normal; aço, peça de chefe (`fang`, `mandible`), runa e metal raro dão um pouco mais de chance e matam com menos golpes. Vale a melhor da
+  bolsa. Um ferreiro faz por encomenda (`I commission a dagger made from the Nest mother's fang, with a groove that holds venom`);
 - **recuar no meio da luta protege**: `I fall back behind Garret's shield and let Mira shoot her` corta quase todo o dano. Quem só se cobre não mata; se
   você mandar o grupo atacar, ele pode matar, mas demora mais. Para sair de vez, use `I run away` ou uma skill de fuga;
 - **reveza perigo e sossego**: depois de cinco respostas tensas seguidas, ou de um chefe, vêm de quatro a sete respostas em que nada ataca,
@@ -453,6 +455,13 @@ venom"), e o código guarda o efeito no inimigo por algumas respostas:
 - **Eles também se escondem de você.** Um inimigo furtivo ataca primeiro, a não ser que uma skill de sentido sua o entregue (Keen Nose, Echo Sight, Life Sense).
 - **Nightwalker:** funda duas ou mais (`I fuse all my stealth skills, call it Nightwalker`). Cresce como a Poison Maker e aprende sozinha, na terceira tentativa, uma arte que você nunca roubou.
 - Para achar esses bichos: `I look for a creature that hides in the shadows`.
+
+**Resistências.** Fogo, frio, raio, ácido, veneno e mente: para cada um há uma skill que tira dano, deixa menos condição pegar e faz passar antes a que pegou. Cada uma pesa só contra o que segura; a carapaça e o couro seguram golpe.
+
+- **Quem dá:** o bicho que vive de uma coisa aguenta essa coisa, um rank abaixo do ataque dele. Alguns só têm a resistência e são fracos: Dull tortoise e Still heron (Mind Ward), Cinder wren (Fire Resistance), Thunder grouse (Lightning Resistance).
+- **Para ir atrás dela antes do inimigo:** `I hunt a creature with mental resistance`, `I look for something with fire resistance`.
+- **Adamant:** funda duas ou mais defesas (`I fuse all my resistances and defenses, call it Adamant`). A defesa da mente entra aqui, e não na Mind Sovereign. Toda resistência ou carapaça roubada depois entra nela sozinha. Com outro nome ela funciona igual.
+- **Onde vive o quê:** pergunte a quem conhece (`I ask the guild clerk where most of the psychic monsters live`). A resposta sai do bestiário: os terrenos, o que está à sua altura e o que ainda é forte demais.
 
 **Sentidos.** O motor sabe o que há de verdade em volta: o bicho sorteado para aquele lugar, quantos restam no ninho, quem quer mal a você. Quem tem o sentido certo recebe isso; o modelo só descreve.
 

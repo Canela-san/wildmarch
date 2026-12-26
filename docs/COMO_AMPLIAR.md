@@ -133,6 +133,8 @@ Na `skills.py`, dois campos ligam uma skill ao sistema de efeitos:
 
 - `arte="hide strike"`: o que ela faz por quem não quer ser visto. As artes e a conta de cada uma ficam no topo do `sombra.js`, na mesma pasta.
 - `sente="heat"`: o que ela percebe. Os sentidos e a conta de cada um ficam no topo do `sentidos.js`. Uma skill nova com `sente=` já entra na Argus.
+- `resiste="rfire"`: o que ela segura. Os tipos e a conta ficam no topo do `resiste.js`; com `resiste=` ela já entra na Adamant. Bicho novo que ataca com fogo, frio,
+  raio, ácido, veneno ou mente ganha a resistência sozinho (`resistencias`, no fim do `mundo/bestiario.py`).
 
 Um ninho reconhece o dono pelo nome dos bichos do bestiário: uma aranha nova já entra no ninho de aranhas. Para outra família (escorpiões, por
 exemplo), acrescente uma linha em `FAMILIAS`, no topo do `covil.js`: as palavras que dizem o nome dela, os sinais que ela deixa e quais bichos são dela.

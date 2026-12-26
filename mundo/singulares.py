@@ -34,7 +34,7 @@ unica("Echo of the Kill", "passive, attack", "remembers in his hands how each th
 unica("Skin Door", "active, utility", "climbs into something he killed and wears it until it rots; 12 MP", "besta", arte="mask blend", F="a small thing, for minutes, badly", E="its smell and its gait", D="its voice", C="a man, in poor light", B="its friends greet him", A="its memories, a few", S="it never rots",
       uso="walk into a den, sit down at a table where one was expected")
 unica("Rootless", "passive, defense", "poison, rot and sickness look for him and find somebody standing next to him; takes {p}% less damage from them", "besta", E="a day of fever becomes an hour", D="chooses who", B="curses too", S="old age, once",
-      uso="drink what the host drinks")
+      uso="drink what the host drinks", resiste="rpoison")
 unica("Second Dusk", "active, control", "makes it evening around him; 12 MP", "besta", arte="hide", dado="furtivo", F="under one tree", E="a clearing", D="a courtyard, and the lamps burn low", C="a street at noon", B="things that sleep by day wake up", A="a village", S="a day that does not come",
       uso="hide in it, frighten a town, wake what helps you")
 

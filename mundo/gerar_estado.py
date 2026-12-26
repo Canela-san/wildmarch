@@ -54,6 +54,7 @@ for f in tramas.FIOS:
     for v in f["variantes"]:
         if nomes - set(v): erros.append(f"trama {f['id']}: falta {nomes - set(v)} em uma variante")
     if nomes and not f["variantes"]: erros.append(f"trama {f['id']}: usa {nomes} e não tem variantes")
+bestiario.resistencias(skills.SKILLS)
 gente_da_historia = {b["nome"] for b in bestiario.BICHOS if b.get("p")}
 for onde, x in [("trama " + f["id"], f) for f in tramas.FIOS] + [("notícia '" + n["t"][:40] + "'", n) for n in regioes.NOTICIAS]:
     if x.get("q") and x["q"] not in gente_da_historia: erros.append(f"{onde}: é sobre '{x['q']}', que não está no bestiário")

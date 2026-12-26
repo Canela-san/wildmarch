@@ -322,6 +322,16 @@ b("Thought louse", "thought louse, thought lice", (1, 2), "inseto", "mata cidade
   "sits in the hair and repeats, in a voice like a pin, the last thing its host thought", "smoke, a comb, cold water", "a whisper behind the ear that knows your name", "enxame", "a dozen on one head")
 b("Flinch deer", "flinch deer", (2, 5), "fera", "mata campo", {"Intent Sense": "F"},
   "runs before the hunter has decided; kicks backwards at the exact moment", "someone who means it no harm until the last step; a rope laid the day before", "a herd that leaves the clearing for no reason", "pequeno", "alone or with a fawn")
+b("Dull tortoise", "dull tortoise, dull tortoises", (2, 5), "escamoso", "mata campo pantano", {"Mind Ward": "F"},
+  "draws in its head, and every thought sent at it comes back empty; owls and foxes that hunt with the mind walk around it", "it is only slow: turned on its back it waits", "a lantern owl staring, and a tortoise that goes on eating", "pequeno", "alone")
+b("Still heron", "still heron, still herons", (8, 12), "fera", "mata pantano campo", {"Mind Ward": "E", "Intent Sense": "E"},
+  "stands for a day inside one thought; nothing gets in, and the beak moves a breath before you do", "it looks at one thing at a time: two people, two sides", "a grey bird that does not turn its head, although it knows", "normal", "alone")
+b("Quarrel jay", "quarrel jay, quarrel jays", (3, 6), "fera", "mata campo cidade", {"Stir Emotion": "F"},
+  "sits above a camp and makes friends quarrel, then eats what they drop", "it feeds on answers: silence starves it", "two people raising their voices over a spoon, and a bird tilting its head", "pequeno", "a pair")
+b("Cinder wren", "cinder wren, cinder wrens", (1, 3), "fera", "mata campo cidade ruina", {"Fire Resistance": "F"},
+  "harmless; it nests in chimneys and burned stumps and bathes in live coals", "a cold night without a fire", "a small bird walking on embers", "enxame", "five or six to a chimney")
+b("Thunder grouse", "thunder grouse", (2, 5), "fera", "mata campo montanha", {"Lightning Resistance": "F"},
+  "in a storm it climbs to the top of the tallest tree and waits, proud", "dry weather makes it sleepy", "a bird with its feathers on end under a clear sky", "pequeno", "alone")
 b("Blindfold bat", "blindfold bat, blindfold bats", (3, 6), "fera", "subsolo mata ruina", {"Mind Sense": "F"},
   "no eyes and no ears: it flies around minds, not around walls, and drops on whoever sleeps", "it cannot find what is thinking of nothing", "bats that swerve around you and hit the tree", "pequeno", "a dozen under one branch")
 b("Liar's magpie", "liar's magpie, liar's magpies, liars magpie", (3, 6), "fera", "campo cidade mata", {"Truth Sense": "F", "Suggestion": "F"},
@@ -562,3 +572,20 @@ miudo("Pigeon", "pigeon, pigeons, dove, doves", "Compass Sense", "cidade campo c
 miudo("Slug", "slug, slugs", "Poison Taste", "mata cidade pantano ruina")
 miudo("Catfish", "catfish, barbel", "Whisker Sense", "pantano mar")
 miudo("Donkey", "donkey, donkeys, mule, mules", "Sharp Ears", "estrada campo cidade")
+
+# ------------------------------------------------------------------ quem vive de uma coisa aguenta essa coisa
+# O bicho de fogo resiste ao fogo, a cobra ao veneno, quem mexe com mentes à mente: um rank abaixo do ataque dele. É mais comum do que o próprio ataque.
+# Gente aprende truque, não couro: humano e personagem com nome ficam de fora. Um bicho tem no máximo uma resistência destas.
+def resistencias(SKILLS):   # o gerar_estado.py chama, depois de juntar os bichos das regiões
+    import re
+    RANKS = ["F", "E", "D", "C", "B", "A", "S", "S+"]
+    MENTE = {n for n, x in SKILLS.items() if "Mind Sovereign" in x["funde"]}
+    DE = [("Fire Resistance", "rfire", r"\b(?:Fire|Flame|Ember|Cinder|Burn\w*|Sear\w*|Blister|Heat Drink|Lava|Magma)\b"), ("Frost Resistance", "rcold", r"\b(?:Frost|Ice|Icy|Cold|Winter)\b"), ("Lightning Resistance", "rshock", r"\b(?:Shock|Lightning|Thunder\w*)\b"),
+          ("Acid Resistance", "racid", r"\b(?:Acid|Formic|Rot Venom)\b"), ("Poison Resistance", "rpoison", r"\b(?:Poison|Venom|Toxi\w*|Plague|Paraly\w*)\b"), ("Mind Ward", "rmind", None)]
+    for x in BICHOS:
+        if x["corpo"] == "humano" or x.get("p") or x.get("miudo"): continue
+        for nome, arte, re_ in DE:
+            tem = [(RANKS.index(r), n) for n, r in x["skills"].items() if (n in MENTE if re_ is None else re.search(re_, n))]
+            if not tem: continue
+            if not any(arte in SKILLS.get(n, {}).get("resiste", []) for n in x["skills"]): x["skills"][nome] = RANKS[max(0, max(tem)[0] - 1)]
+            break

@@ -56,6 +56,19 @@ export function porAlto(nome) {
     const n = limpa(nome), g = GERAL.find(([r]) => r.test(n)); if (!g) return null; const r = contar(nome).n.match(/\((?:Rank )?(S\+|S|A|B|C|D|E|F)\)/)?.[1];
     return Math.max(1, Math.round(g[1] * (r ? VALE[r] / VALE.F : 1) * (/\b(?:rusty|old|broken|torn|cracked|cheap|worn|crude|chipped|ragged)\b/i.test(n) ? 0.35 : 1) * (/\b(?:enchanted|rune\w*|magic\w*)\b/i.test(n) ? 8 : /\bgold(?:en)?\b/i.test(n) ? 6 : /\bsilver\b/i.test(n) ? 2 : 1)));
 }
+// ---- a arma dele: do que é feita diz quanto ajuda. Ferro é o normal (1); a melhor da bolsa vale
+const ARMAS = /\b(?:daggers?|knife|knives|swords?|blades?|rapiers?|sabers?|axes?|hatchets?|spears?|halberds?|maces?|hammers?|bows?|crossbows?|staff|stiletto|dirk|scythe|whip|claws? of|gauntlets?)\b/i;
+const FEITA = [[/\b(?:mith?ril|mythril|adamant\w*|orichalc\w*|star[- ]?(?:metal|iron)|dragon\w*|legendary)\b/i, 5], [/\b(?:rune\w*|enchant\w*|magic\w*|spell\w*|artifact)\b/i, 4], [/\b(?:master\w*|dwarven|dwarf-made|fang|mandible|chitin|spinneret|stinger|talon|black steel|royal)\b/i, 3], [/\b(?:steel|fine|well-made|balanced|silver\w*|tempered)\b/i, 2]];
+export const ehArma = (n) => ARMAS.test(limpa(n)) && !/\b(?:toy|broken|snapped|sheath|scabbard|oil)\b/i.test(n);
+export const qualidade = (n) => Math.max(1, FEITA.find(([re]) => re.test(n))?.[1] || 1, idx(contar(n).n.match(/\((?:Rank )?(S\+|S|A|B|C|D|E|F)\)/)?.[1] || 'F') + 1);
+/** A melhor arma da bolsa: { n, q, veneno }. q 1 = ferro comum, não muda nada. */
+export function arma(e) { const l = (e.itens || []).filter(ehArma).map(n => ({ n: contar(n).n, q: qualidade(n), veneno: /\b(?:venom\w*|groov\w*|fluted|channel\w*|envenom\w*)\b/i.test(n) })).sort((a, b) => b.q - a.q || b.veneno - a.veneno); return l[0] || null; }
+const COMPRA = /\b(?:buy(?:ing)?|purchase|commission\w*|order|forge|trade|swap|exchange|(?:have|get) (?:\w+ ){0,6}made|make me|craft me|compr\w+|encomend\w+|forj\w+|troc\w+)\b/i;
+/** Ele vai atrás de uma arma: preços, e o nome que ela deve ter na bolsa para contar. */
+export function encomenda(e, pedido) {
+    const p = String(pedido || '').replace(/["“][^"”]*["”]/g, ' '); if (e.luta || !COMPRA.test(p) || !ARMAS.test(p)) return ''; const a = arma(e); const dele = (e.itens || []).filter(i => /\b(?:fangs?|mandibles?|stingers?|talons?|claws?|horns?|spinneret|chitin|trophy)\b/i.test(i));
+    return `{{user}} wants a weapon. What such work costs from a good smith, for a dagger (a sword is three times that): iron 2 silver, tempered steel 8 silver, one made from the part of a boss that he brings himself 12 silver for the work, a rune cut into any of them 2 gold more and rarely done outside a big city.${dele.length ? ` He carries what a smith would want to work with: ${dele.join(', ')}.` : ''}${a ? ` He has now: ${a.n}; the smith may take it in part payment for a few coppers.` : ''} If he cannot pay it all, the smith names what is missing or a job that would cover it. If the deal closes and the piece is in his hand, write its line with what it is made of in the name, like this: **[System] Item obtained: tempered steel dagger.** or **[System] Item obtained: spider-fang dagger with a venom groove (E).** and **[System] -8 silver.** Work of this kind takes a smith from an afternoon to two days.`;
+}
 const cita = (n, p) => n.split(/\W+/).some(w => w.length > 3 && !/^(?:iron|rough|leather|silver|small|with|from)$/.test(w) && new RegExp(`\\b${w.replace(/(?:es|s)$/, '')}`, 'i').test(p));
 /** Ele quer vender: os preços justos do que tem na bolsa. null se não pediu ou não tem nada disso. */
 export function vender(e, pedido) {
@@ -76,6 +89,7 @@ export function notas(e, pedido, tabela, dinheiro, sorte) {
     const linhas = []; const f = fazer(e, pedido, tabela, sorte);
     if (f?.nada) linhas.push(`${f.nada}. Say so in one plain sentence.`);
     else if (f) linhas.push(`{{user}} makes ${f.q > 1 ? `${f.q} x ` : ''}${f.nome} with ${f.skill}, already decided: show the work of his hands, the smell and the color of it, and what could go wrong with it later. The engine writes the item and the mana; do not write System lines for them.`);
+    const enc = encomenda(e, pedido); if (enc) linhas.push(enc);
     const v = vender(e, pedido);
     if (v) linhas.push(`Fair prices for what {{user}} has to sell: ${v.map(x => `${x.i}, ${dinheiro(x.v)}${x.q > 1 ? ' each' : ''}`).join('; ')}. Haggling moves a price by a quarter at most.${v.some(x => ilegal(x.n)) ? ' Venom is not sold openly: an honest shop refuses it and remembers his face; only a fence or an alchemist\'s back door pays that.' : ''} ${v.some(x => precoDoTrofeu(x.i)) ? ' A boss trophy is the talk of the room: a village shop cannot pay for it; a guild house, a collector or a master armorer can, and the armorer may offer one good piece of gear made from it instead of coin.' : ''} When a deal closes write **[System] Item sold: NAME xN. +PRICE.**`);
     return { linhas, oficio: f && !f.nada ? f : null };

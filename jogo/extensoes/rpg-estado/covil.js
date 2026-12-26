@@ -42,9 +42,9 @@ export function achar(e, op) {
     const prosa = semFala(ultima).replace(FIGURA, ' '); const dito = String(pedido).replace(/\(?\s*OOC\b[\s\S]*$/i, ' ').replace(FIGURA, ' '); const c = e.covil;
     const pulou = /\bOOC\b[^)]*\b(?:skip|later|ahead|days?|weeks?|months?)\b/i.test(pedido);
     if (c && !pulou && e.dia - c.d <= 2) {
-        const f = FAMILIAS[c.f]; if (f && (e.lugar === c.l || mesmoLugar(e.lugar, c.l) || mesmoLugar(e.lugar, c.onde) || conta(f.sinal, prosa) + conta(f.re, prosa) * 2 >= 2)) return c;
+        const f = FAMILIAS[c.f]; if (f && (e.lugar === c.l || mesmoLugar(e.lugar, c.l) || mesmoLugar(e.lugar, c.onde) || !c.x && conta(f.sinal, prosa) + conta(f.re, prosa) * 2 >= 2)) return c;
     }
-    if (pulou) return null;
+    if (pulou) return null; const morto = c?.x && e.dia - c.d <= 2 ? c.f : '';   // o que sobrou de um ninho morto não vira outro ninho
     const novo = (f, acha) => {
         const l = daFamilia(f, e, terr, B, vive); if (!l.some(b => !['enxame', 'chefe', 'apice'].includes(b.porte) && b.lv[0] <= e.lv + 8)) return null;
         return { f, l: e.lugar, d: e.dia, n: 0, t: 12 + sorteio(`${semente}covil${f}${e.lugar}${e.dia}`) % 7, ...(acha ? { acha: true } : {}) };
@@ -58,7 +58,7 @@ export function achar(e, op) {
     }
     // a história disse: "it is a nest, and you have just stepped into the center of it"
     const frase = prosa.split(/(?<=[.!?…])\s+|\n+/).some(x => LAR_CENA.test(x) && !/\b(?:miles?|far|once|used to|years? ago|could|might|stories|tales?|heard|abandoned|long dead|(?<!not )(?<!far from )empty)\b/i.test(x));
-    if (frase) { const id = dono(`${prosa}\n${e.lugar}`, 3); if (id) return novo(id); }
+    if (frase) { const id = dono(`${prosa}\n${e.lugar}`, 3); if (id && id !== morto) return novo(id); }
     return null;
 }
 
@@ -82,7 +82,7 @@ export const emMassa = (pedido) => MASSA.test(String(pedido || '').replace(/["�
 export function lote(c, res, el, rnd) {
     if (el.guarda) return res === 'ruim' ? 0 : 1; const [a, b] = { otimo: [4, 6], bom: [3, 4], misto: [2, 2], ruim: [0, 0] }[res] || [3, 4]; return Math.min(Math.max(1, el.resta), a + Math.floor(rnd() * (b - a + 1))) * (res === 'ruim' ? 0 : 1);
 }
-export const nomeDe = (c) => FAMILIAS[c.f]; export const daCasa = (c, id) => !!c && FAMILIAS[c.f].bicho.test(String(id));
+export const falaDele = (c, texto) => new RegExp(FAMILIAS[c.f].re.source, 'i').test(String(texto || '')); export const nomeDe = (c) => FAMILIAS[c.f]; export const daCasa = (c, id) => !!c && FAMILIAS[c.f].bicho.test(String(id));
 
 /** O dado disse quantas caem. O modelo às vezes anuncia uma a uma e depois soma tudo de novo ("killed", "killed", "killed (x3)"): valem as do dado. */
 export function contarUmaVez(cru, lote, daCasaNaLinha, quantos) {
