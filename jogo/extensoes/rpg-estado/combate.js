@@ -364,7 +364,7 @@ function notaDoNinho(c, casa, mae) {
 export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narração), semente, rnd, carta }
     const { pedido, ultima, tabela, B, N, semente, rnd, carta } = op;
     const linhas = []; const escolhas = {};
-    const terr0 = terreno(e.lugar, e.terr); const terr = ['ruina', 'campo', 'estrada', 'pantano'].includes(terr0) && /\b(?:in|into|through|back to|enter)\w* (?:the )?(?:deep |dark |thick )?(?:woods?|forest|trees)\b/i.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) ? 'mata' : terr0; estamosEm(B, e);   // ele disse que entra na mata: é lá que ele caça
+    const terr0 = terreno(e.lugar, e.terr); const terr = ['ruina', 'campo', 'estrada', 'pantano'].includes(terr0) && /\b(?:in|into|through|back to|enter)\w* (?:the )?(?:deep |dark |thick )?(?:woods?|forest|trees)\b/i.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) ? 'mata' : ['mata', 'campo', 'estrada'].includes(terr0) && /\b(?:marsh\w*|swamp\w*|bog|mire|fen)\b/i.test(`${ultima} ${e.lugar}`) && /\b(?:in|into|through|back to|enter|wade)\w* (?:back )?(?:into |through |in )?(?:the )?(?:\w+ )?(?:marsh|swamp|bog|mire|fen)\b/i.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) ? 'pantano' : terr0; estamosEm(B, e);   // ele disse que entra na mata, ou no brejo que a cena mostrou: é lá que ele caça
     // "(OOC: skip ahead 3 days)": o inimigo de antes ficou para trás
     const pulou = /\(\s*OOC\b[^)]*\b(?:skip|later|ahead|pass(?:es|ed)?|days?|weeks?|months?)\b/i.test(pedido || '');
     let luta = e.luta && !pulou ? { ...e.luta } : null;
