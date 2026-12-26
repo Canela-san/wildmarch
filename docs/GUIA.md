@@ -236,6 +236,11 @@ Outras coisas que o jogo entende:
 - **Pular o tempo:** `(OOC: skip ahead two weeks, I travel to Saltmere)`. O inimigo e a luta de antes ficam para trás, e o que
   você disser que comprou (`I bought an iron dagger and a lantern`) entra na bolsa.
 - **Fundir skills:** `I fuse Poison Bite and Formic Acid and call it Black Kiss`. Duas do mesmo rank dão uma de um rank acima.
+  Várias de uma vez também valem, uma por frase: `I fuse A and B, call it Argus. Then I fuse C and D, call it Adamant.` Só entra na fusão o que estiver na frase dela.
+- **Mandar mensagens cheias:** a resposta é longa, e com um pedido curto o modelo inventa o que falta. Escreva de duas a quatro ações em ordem e diga onde você termina:
+  `I hunt a still heron and stab its neck. After that I hunt a marsh viper and stab it from behind. I clean my dagger and stay in the woods.` Até quatro presas pelo nome
+  na mesma mensagem contam uma por uma, com EXP e skills. Chefe nunca entra na fila: ele pede uma mensagem só para ele.
+- **Ficar só:** diga `alone` ou `I do not go back to the camp yet`, e ninguém aparece no meio da caça.
 - **Desfazer a morte:** o personagem morto não age mais. Volte a uma mensagem anterior, ou escreva `(OOC: I survive, barely)`.
 
 Dois avisos: usar uma skill que você não tem falha, e contar a um estranho que você está sozinho quase sempre custa caro.
@@ -252,7 +257,7 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 
 - soma o EXP e sobe o nível quando a conta fecha; os atributos só sobem com o nível;
 - confere cada inimigo com o bestiário (299 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
-- dá o efeito de cada skill pela régua de ranks (251 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
+- dá o efeito de cada skill pela régua de ranks (252 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
   (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);

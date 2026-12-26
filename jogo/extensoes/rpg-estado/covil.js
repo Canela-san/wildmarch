@@ -57,7 +57,8 @@ export function achar(e, op) {
         if (lar && bravo && PROCURA.test(dito) && !LAR.test(prosa) && daFamilia(id, e, terr, B, vive).some(b => b.onde.includes(terr))) return novo(id, true);
     }
     // a história disse: "it is a nest, and you have just stepped into the center of it"
-    const frase = prosa.split(/(?<=[.!?…])\s+|\n+/).some(x => LAR_CENA.test(x) && !/\b(?:miles?|far|once|used to|years? ago|could|might|stories|tales?|heard|abandoned|long dead|(?<!not )(?<!far from )empty)\b/i.test(x));
+    // o ninho que ele deixou para trás morto ("you turn away from the ruined nest") não vira o ninho do próximo bicho que aparecer
+    const frase = prosa.split(/(?<=[.!?…])\s+|\n+/).some(x => LAR_CENA.test(x) && !/\b(?:ruin(?:ed|s)|silent|destroyed|broken|slaughtered|dead (?:nest|hive|mother|nursery)|turn\w* (?:away )?from|leav(?:e|es|ing)|left|behind you|away from)\b/i.test(x) && (!morto || Object.entries(FAMILIAS).some(([id, f]) => id !== morto && conta(f.re, x))) && !/\b(?:miles?|far|once|used to|years? ago|could|might|stories|tales?|heard|abandoned|long dead|(?<!not )(?<!far from )empty)\b/i.test(x));
     if (frase) { const id = dono(`${prosa}\n${e.lugar}`, 3); if (id && id !== morto) return novo(id); }
     return null;
 }
@@ -78,6 +79,11 @@ export function elenco(e, c, op) {
 /** Derrubar a casa em cima deles, pôr fogo ou alagar: morre muito mais do que na faca, e quem fez isso foi ele. */
 const MASSA = /\b(?:collaps(?:e|es|ing)|cave[- ]?in|bring(?:ing)? (?:\w+ ){0,5}down|(?:roof|ceiling|house|shack|beams?|walls?|floor|cellar)\b[^.!?]{0,30}\b(?:down|falls?|fall(?:ing)?|on top of (?:them|it))|bury (?:them|it|the)|(?:burn|torch) (?:\w+ ){0,3}(?:them|it|nest|webs?|house|shack|cellar|silk|eggs?|place|down)|(?:set|sets|setting) (?:\w+ ){0,4}(?:on fire|ablaze|alight)|set fire|flood (?:\w+ ){0,2}(?:them|it|nest|cellar)|explo(?:de|sion)|desab\w*|derrub\w*|desmoron\w*|incendi\w*|(?:queim\w*|bot\w* fogo|taco fogo|ponho fogo))\b/i;
 export const emMassa = (pedido) => MASSA.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' '));
+/** "then I kill every single monster that is here" */
+export const matarTodos = (pedido) => /\b(?:kill|slay|crush|stomp|slaughter|cut down|finish|butcher)\w*\b[^.!?]{0,24}\b(?:every|all|each|the rest|them all|everything|the (?:little|small|tiny) ones|the young|the spiderlings)\b/i.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' '));
+/** Ele abriu o saco de ovos, e a história mostrou. */
+const OVOS = '(?:egg[ -]?sacs?|sacs?|eggs?|clutch|brood (?:sac|chamber))';
+export const abriuOvos = (pedido, prosa) => new RegExp(`\\b(?:destroy|crush|cut|slash|rip|tear|burn|smash|break|stab|pop|open|pierce|slice)\\w*\\b[^.!?]{0,40}\\b${OVOS}\\b`, 'i').test(String(pedido || '')) && semFala(prosa).split(/(?<=[.!?…])\s+/).some((f, i, l) => /\b(?:tear|tore|torn|ruptur|slash|burst|split|spill|breach|ruin|broken|collaps|open)\w*/i.test(f) && new RegExp(`\\b(?:${OVOS}|membrane)\\b`, 'i').test(`${l[i - 1] || ''} ${f}`));
 /** Quantos caem nesta resposta, pelo dado. guarda: um bicho bem mais forte do que ele (três níveis ou mais) cai um por vez, mesmo com a luta já começada. */
 export function lote(c, res, el, rnd) {
     if (el.guarda) return res === 'ruim' ? 0 : 1; const [a, b] = { otimo: [4, 6], bom: [3, 4], misto: [2, 2], ruim: [0, 0] }[res] || [3, 4]; return Math.min(Math.max(1, el.resta), a + Math.floor(rnd() * (b - a + 1))) * (res === 'ruim' ? 0 : 1);

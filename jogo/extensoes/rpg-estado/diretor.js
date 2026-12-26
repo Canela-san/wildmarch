@@ -132,6 +132,10 @@ const CONVERSA = /\b(?:tell (?:her|him|them|[A-Z]\w+) (?:the truth|everything|ab
 // cena leve que o jogador pediu: sem trama, sem surpresa, sem armadilha
 const CALMA = /\b(?:calm|quiet|peaceful|light|slow|cozy|cosy|domestic) (?:scene|day|afternoon|evening|morning|moment)\b|\bno (?:fights?|fighting|mystery|danger|drama|violence)\b|\bcena (?:calma|leve|tranquila)\b/i;
 // baixar a guarda com quem não conhece
+/** "I stay alone in the woods": ele quis ficar só, e ninguém aparece. */
+const SOZINHO = /\b(?:alone|by myself|on my own|sozinh[oa])\b(?! in this world)/i;
+const VOLTA = /\b(?:walk|go|head|return|run|ride|come|carry|bring|make my way|get)\b(?:(?!\b(?:not|never)\b)[^.!?]){0,40}\b(?:camp|town|village|city|guild|inn|tavern|gates?|others|them|Greywater|Mira|Sela)\b/i;
+const voltaParaGente = (p) => String(p || '').split(/(?<=[.!?;])\s+|,\s+/).some(f => VOLTA.test(f) && !/\b(?:not|never|n't|don't|before I|until)\b/i.test(f.slice(0, f.search(VOLTA) + 1)));
 const EXPOE = /\b(?:nobody|no ?one|not a soul)\b.{0,20}\b(?:knows?|miss(?:es)?|wait(?:s|ing)|look(?:s|ing) for)\b|\b(?:travel\w*|came|come|am|I'm|here|all) alone\b|\bby myself\b|\bningu[eé]m sabe\b|\bsozinh[oa]\b/i;
 const ACEITA = /\b(?:accept|drink|take (?:it|the|her|his)|eat|follow|go with|let (?:him|her|them)|tell (?:him|her|them)|trust|show (?:him|her|them)|sleep|aceit\w*|beb\w*|sigo)\b/i;
 const ESTRANHO = /\b(?:strangers?|an? (?:[\w-]+ ){0,3}(?:woman|man|girl|boy|merchant|sailor|travell?er|lady|guy|figure|fellow|beggar|priest|monk|couple)|somebody|someone|desconhecid[oa]|estranh[oa])\b/i;
@@ -187,8 +191,9 @@ export function notas(e, op) {
         escolhas.cartas[nome] = { i, max: Math.floor(baralho.length * 0.7) }; return baralho[i];
     };
     const papo = !e.luta && e.com.length > 0 && CONVERSA.test(pedido) && !/\b(?:attack|kill|fight|stab|interrogat\w*|tortur\w*)\b/i.test(pedido);
-    const eu = EF.emMim(e, pedido, op.tabela || {}); if (eu) escolhas.eu = eu; if (eu || e.dose) linhas.push(EF.notaEmMim(eu || e.dose));
-    const daMente = !e.luta && MT.usadas(e, pedido, op.tabela || {}).length > 0;   // o dado de quem mexe numa mente é o do mente.js
+    const usa = EF.semFusao(pedido);   // citar uma skill para fundir não é usá-la
+    const eu = EF.emMim(e, usa, op.tabela || {}); if (eu) escolhas.eu = eu; if (eu || e.dose) linhas.push(EF.notaEmMim(eu || e.dose));
+    const daMente = !e.luta && MT.usadas(e, usa, op.tabela || {}).length > 0;   // o dado de quem mexe numa mente é o do mente.js
     // perigo e sossego se revezam (ritmo.js). Dentro de um ninho com bicho vivo não há sossego, a não ser que ele pare para descansar
     const aqui0 = C.terreno(e.lugar, e.terr); const noNinho = !e.covil?.x && !RT.pacato(pedido) && !!CV.achar(e, { pedido, ultima, B: op.B, terr: aqui0, bravo: C.BRAVO.has(aqui0), sorteio: C.sorteio, vive: () => true, semente });
     const cacando = C.querCacar(pedido, op.tabela || {}, op.B);
@@ -196,15 +201,15 @@ export function notas(e, op) {
             || DORME.test(pedido) && C.BRAVO.has(aqui0) && !e.com.length || e.condicoes.some(c => /^Wanted in /.test(c) && (op.povoado === c.slice(10) || (e.lugar || '').toLowerCase().includes(c.slice(10).toLowerCase()))), sorteio: C.sorteio(`${semente}pausa${e.dia}${e.hora}${e.exp}`) });
     // ele mesmo puxou um mistério no meio do sossego: a cena é a investigação, sem ataque e sem surpresa, e o sossego que falta continua devido
     const investiga = !!pausa && tramasDe(e, dados, reg).some(f => f.conta(pedido)) && (pausa.motivo === 'pedido' || INVESTIGA.test(pedido)); if (investiga) pausa = null;
-    const varre = SE.usadas(e, pedido, op.tabela || {}).length > 0;   // quem abre os sentidos acha o bicho antes, e o bicho não o viu
+    const varre = SE.usadas(e, usa, op.tabela || {}).length > 0;   // quem abre os sentidos acha o bicho antes, e o bicho não o viu
     const vem = varre || cacando || RT.podeAparecer(e, pedido, C.sorteio(`${semente}vem${e.dia}${e.hora}${e.exp}${String(pedido).length}`));
-    const luta = C.notas(e, { ...op, eu, carta, podeAparecer: vem, varre, paz: papo || !!viagem || daMente || !!pausa || investiga || CALMA.test(pedido) }); Object.assign(escolhas, luta.escolhas); escolhas.luta = luta.luta; if (luta.luta) pausa = null; if (pausa) escolhas.pausa = pausa; const manso = !vem && !luta.luta && !luta.casa && C.BRAVO.has(luta.terr) && !escolhas.oferta;
+    const so = !e.com.length && !papo && !viagem && !voltaParaGente(pedido) && (cacando || SOZINHO.test(pedido)); const luta = C.notas(e, { ...op, pedido: usa, fundindo: EF.frasesDaFusao(pedido).join(' ').toLowerCase(), so, eu, carta, podeAparecer: vem, varre, paz: papo || !!viagem || daMente || !!pausa || investiga || CALMA.test(pedido) }); Object.assign(escolhas, luta.escolhas); escolhas.luta = luta.luta; if (luta.luta) pausa = null; if (pausa) escolhas.pausa = pausa; const manso = !vem && !luta.luta && !luta.casa && C.BRAVO.has(luta.terr) && !escolhas.oferta;
     const terr = luta.terr; const povoado = ['cidade', 'corte'].includes(terr);
     linhas.push(...luta.linhas);
     if (!luta.luta) { const of = OF.notas(e, pedido, op.tabela || {}, dinheiro, C.sorteio(`${semente}oficio${e.dia}${pedido}`)); linhas.push(...of.linhas); if (of.oficio) escolhas.oficio = of.oficio; }
-    const mt = MT.notas(e, { ...op, pedido, rnd, sorteio: C.sorteio, brigando: !!luta.luta, conversa: papo || FALOU.test(pedido) && e.com.length > 0 }); linhas.push(...mt.linhas); if (mt.mente) escolhas.mente = mt.mente; const alerta = 1 - (1 - MT.alerta(e, op.tabela || {})) * (1 - SB.presenca(e, op.tabela || {}) * 0.7);
-    const sb = SB.notas(e, { pedido, ultima, tabela: op.tabela || {}, lista: SB.usadas(e, pedido, op.tabela || {}), dado: escolhas.dado, luta: luta.luta, rk: luta.luta && C.rankDoNivel(luta.luta.lv), facil: !!luta.luta && !escolhas.dado }); linhas.push(...sb.linhas); if (sb.furto) escolhas.sombra = sb.furto;
-    const procura = SE.usadas(e, pedido, op.tabela || {}); const gente = Object.entries(e.elenco || {}).filter(([n]) => e.com.some(c => prim(c) === prim(n))).map(([n, c]) => ({ n, i: c.i }));
+    const mt = MT.notas(e, { ...op, pedido: usa, rnd, sorteio: C.sorteio, brigando: !!luta.luta, conversa: papo || FALOU.test(pedido) && e.com.length > 0 }); linhas.push(...mt.linhas); if (mt.mente) escolhas.mente = mt.mente; const alerta = 1 - (1 - MT.alerta(e, op.tabela || {})) * (1 - SB.presenca(e, op.tabela || {}) * 0.7);
+    const sb = SB.notas(e, { pedido: usa, ultima, tabela: op.tabela || {}, lista: SB.usadas(e, usa, op.tabela || {}), dado: escolhas.dado, luta: luta.luta, rk: luta.luta && C.rankDoNivel(luta.luta.lv), facil: !!luta.luta && !escolhas.dado }); linhas.push(...sb.linhas); if (sb.furto) escolhas.sombra = sb.furto;
+    const procura = SE.usadas(e, usa, op.tabela || {}); const gente = Object.entries(e.elenco || {}).filter(([n]) => e.com.some(c => prim(c) === prim(n))).map(([n, c]) => ({ n, i: c.i }));
     const se = SE.notas(e, { tabela: op.tabela || {}, lista: procura, luta: luta.luta, bicho: luta.luta && op.B?.porNome.get(luta.luta.id), covil: luta.casa, oferta: escolhas.oferta, invento: luta.invento, B: op.B, lugar: e.lugar, terr, calmo: !!pausa, sorteio: C.sorteio, semente, gente, arteDeSombra: (n) => SB.artesDe({ nome: n }, op.tabela || {}).some(a => ['hide', 'blend', 'veil', 'strike'].includes(a)) });
     linhas.push(...se.linhas); if (se.sentido) escolhas.sentido = se.sentido;
     const cilada = (oque) => SE.alerta(e, op.tabela || {}, oque);   // o que os sentidos dele percebem antes
@@ -238,7 +243,7 @@ export function notas(e, op) {
     // companheira que ele deixou num canto da cidade: continua existindo, e às vezes aparece
     if (e.ficou?.length && !brigando && !viagem && !forte) {
         const pediu = e.ficou.find(x => new RegExp(`\\b${x.n.split(' ')[0]}\\b`, 'i').test(pedido)); const x = pediu || (/\b(?:inn|room|sleep|rest|camp|supper|dinner|evening|night)\b/i.test(`${pedido} ${e.hora || ''}`) ? rnd() < 0.6 : rnd() < 0.2) && e.ficou[0];
-        if (x) linhas.push(`${x.n} travels with {{user}} and was last with him at ${x.l}, ${e.dia === x.d ? `earlier today` : `on day ${x.d}`}. ${x.n.split(' ')[0]} did not vanish: ${pediu ? 'he can find or meet that person now, busy with something of their own' : 'if the scene allows it, that person turns up here or left word, busy with something of their own'}, with an opinion about being left. If they parted for good, respect that.`);
+        if (x && (!so || pediu)) linhas.push(`${x.n} travels with {{user}} and was last with him at ${x.l}, ${e.dia === x.d ? `earlier today` : `on day ${x.d}`}. ${x.n.split(' ')[0]} did not vanish: ${pediu ? 'he can find or meet that person now, busy with something of their own' : 'if the scene allows it, that person turns up here or left word, busy with something of their own'}, with an opinion about being left. If they parted for good, respect that.`);
     }
     // a cabeça dele tem preço nesta cidade: quem anda de cara limpa acaba reconhecido
     const caca = (e.condicoes || []).find(c => /^Wanted in /.test(c) && (op.povoado === c.slice(10) || (e.lugar || '').toLowerCase().includes(c.slice(10).toLowerCase())));
@@ -323,7 +328,9 @@ export function notas(e, op) {
         }
     }
     if (!luta.luta && !calma && !naEstrada && !pausa && !papo && RT.horaDeVoltar(e, C.BRAVO.has(terr), rnd)) linhas.push('The quiet has lasted a while: before this reply ends, one first small sign of trouble at the edge of it, far enough away that {{user}} can follow it, get ready or leave it alone. It does not reach him in this reply.');
-    linhas.push((calma && pausa || manso ? 'The last lines before the [Scene] show something small and ordinary still going on: a cup, a question somebody asked him, work half done. No threat in them.' : 'The last lines before the [Scene] show something seen, said or done, still in motion, and the next move is {{user}}\'s: a fight, a price, an offer or a way out that came up in this reply is still open, not settled for him by the others.') + ' No closing reflection, no summary, no "you realize", no sentence about what the town, the night or the mystery is.');
+    if (so) linhas.push('{{user}} is out here alone, by his own choice, and stays alone for the whole reply: no person steps out, speaks, watches or shoots at him, nobody is seen or heard from afar, and he does not walk off after a sound, a light or a road. What he meets is only what he went looking for. The room left in the reply goes to that: the tracks, the wait, the ground, how the creature lives, the kill, what he does with the body, the quiet after.');
+    if (so && !luta.escolhas?.dado?.vive && !luta.escolhas?.vive) linhas.push('The last lines before the [Scene] show {{user}} still alone where the last thing he did left him, with something small in his hands or under his eyes: a blade being wiped, a track, the weather turning. No stranger, no voices, no threat in them.');
+    else linhas.push((calma && pausa || manso ? 'The last lines before the [Scene] show something small and ordinary still going on: a cup, a question somebody asked him, work half done. No threat in them.' : 'The last lines before the [Scene] show something seen, said or done, still in motion, and the next move is {{user}}\'s: a fight, a price, an offer or a way out that came up in this reply is still open, not settled for him by the others.') + ' No closing reflection, no summary, no "you realize", no sentence about what the town, the night or the mystery is.');
     return { escolhas, texto: `[Director's notes, secret, for this reply only. Obey them, never quote them, never reveal or hint at more than they say.\n- ${linhas.join('\n- ')}]` };
 }
 

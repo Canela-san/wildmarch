@@ -160,6 +160,8 @@ export function usarMundo(M) {
 const FUNDURA = /\b(?:barrow|crypt|tomb|catacombs?|dungeon|labyrinth|maze|warren|necropolis|lair|undercroft|mines?|sewers?|catacomb)\b/i;
 const RUINARIA = /\b(?:sunken|drowned|buried|ruined|abandoned|forgotten|cursed|haunted|collapsed|lost|overgrown|burned.out) (?:\w+ )?(?:temple|shrine|chapel|hall|fort|keep|tower|manor|city|monastery|abbey|library|village|mill)\b/i;
 export function terreno(lugar, anterior = '') {
+    // "Amidst the ruins of the Nest Mother" é onde ela caiu, e não uma ruína de pedra
+    lugar = String(lugar || '').replace(/\b(?:ruins?|remains|wreck(?:age)?) of (?:the |an? )?(?:[\w'’-]+ )?(?:nests?|mothers?|broodmother|beasts?|spiders?|creatures?|monsters?|nursery|hives?|webs?|queen|camp|corpses?|bod(?:y|ies)|battle|fight)(?: mother)?\b/gi, 'spot');
     const [regiao, ...resto] = String(lugar || '').split(/,|:| - /);
     for (const p of [regiao, resto.join(' ')]) {
         if (!p.trim() || TERRAS.some(x => x.re.test(p)) || !(FUNDURA.test(p) || RUINARIA.test(p)) || /\b(?:inn|tavern|streets?|gates?|market|square|outside|near|above|road to|entrance to)\b/i.test(lugar)) continue;
@@ -330,8 +332,10 @@ export function caca(pedido, tabela, B) {
     const p = String(pedido || '').replace(/\(?\s*OOC\b[\s\S]*/i, '').replace(/["“][^"”]*["”]/g, ' '); if (!PROCURA.test(p)) return null;
     const alvo = p.slice(p.search(PROCURA)); const pelaMao = /\b(?:us(?:e|ing)|with my|my)\b[^.!?,]{0,14}$/i;   // "I use Night Vision to hunt": essa é dele
     const nomes = Object.keys(tabela).filter(n => { const i = alvo.search(new RegExp(`\\b${esc(n)}\\b`, n.includes(' ') ? 'i' : '')); return i >= 0 && !tabela[n].unica && !tabela[n].faz && !pelaMao.test(alvo.slice(0, i)); });
-    const tipo = TIPO_DE_BICHO.find(([re]) => re.test(alvo)); const sente = !nomes.length && SENTE.find(([re, a]) => re.test(alvo) && (a || /\b(?:creatures?|beasts?|monsters?|something|anything|things?|animals?|criaturas?|monstros?|algo|bichos?)\b/i.test(alvo)));
-    const certo = (B ? achar(alvo, B) : []).map(x => x.b).filter(b => !b.p && !b.miudo && b.corpo !== 'humano' && !(tipo && !tipo[1].test(b.nome))); for (const n of RS.pedidas(alvo, tabela)) if (!nomes.includes(n) && !certo.length) nomes.push(n);   // "something with mental resistance"
+    // "a liar's magpie, then a jay, then a mirage fox": com o nome inteiro, vale o primeiro que ele disse, e não o tipo de um dos outros
+    const primeiro = !B ? null : B.bichos.filter(b => !b.p && !b.miudo && b.corpo !== 'humano' && alvo.toLowerCase().includes(b.nome.toLowerCase().replace(/^the /, ''))).sort((x, y) => alvo.toLowerCase().indexOf(x.nome.toLowerCase().replace(/^the /, '')) - alvo.toLowerCase().indexOf(y.nome.toLowerCase().replace(/^the /, '')) || y.nome.length - x.nome.length)[0];
+    const tipo = primeiro ? null : TIPO_DE_BICHO.find(([re]) => re.test(alvo)); const sente = !nomes.length && SENTE.find(([re, a]) => re.test(alvo) && (a || /\b(?:creatures?|beasts?|monsters?|something|anything|things?|animals?|criaturas?|monstros?|algo|bichos?)\b/i.test(alvo)));
+    const certo = primeiro ? [primeiro] : (B ? achar(alvo, B) : []).map(x => x.b).filter(b => !b.p && !b.miudo && b.corpo !== 'humano' && !(tipo && !tipo[1].test(b.nome))); for (const n of RS.pedidas(alvo, tabela)) if (!nomes.includes(n) && !certo.length) nomes.push(n);   // "something with mental resistance"
     const temSkill = nomes.length ? (b) => nomes.some(n => b.skills[n]) : sente ? (b) => Object.keys(b.skills).some(n => (tabela[n]?.sente || []).some(a => !sente[1] || a === sente[1])) : null;
     const ehBicho = certo.length ? (b) => certo.includes(b) : tipo ? (b) => tipo[1].test(b.nome) : null; if (!temSkill && !ehBicho) return null;
     return { exato: certo.some(b => alvo.toLowerCase().includes(b.nome.toLowerCase())), serve: (b) => (!temSkill || temSkill(b)) && (!ehBicho || ehBicho(b)), folga: temSkill, alvo: nomes.length || sente && sente[1] ? { n: nomes, ...(sente && sente[1] ? { a: sente[1] } : {}) } : null, nome: nomes[0] || certo[0]?.nome || alvo.match((tipo || sente)[0])?.[0] || '' };
@@ -360,7 +364,7 @@ function notaDoNinho(c, casa, mae) {
 export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narração), semente, rnd, carta }
     const { pedido, ultima, tabela, B, N, semente, rnd, carta } = op;
     const linhas = []; const escolhas = {};
-    const terr = terreno(e.lugar, e.terr); estamosEm(B, e);
+    const terr0 = terreno(e.lugar, e.terr); const terr = ['ruina', 'campo', 'estrada', 'pantano'].includes(terr0) && /\b(?:in|into|through|back to|enter)\w* (?:the )?(?:deep |dark |thick )?(?:woods?|forest|trees)\b/i.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) ? 'mata' : terr0; estamosEm(B, e);   // ele disse que entra na mata: é lá que ele caça
     // "(OOC: skip ahead 3 days)": o inimigo de antes ficou para trás
     const pulou = /\(\s*OOC\b[^)]*\b(?:skip|later|ahead|pass(?:es|ed)?|days?|weeks?|months?)\b/i.test(pedido || '');
     let luta = e.luta && !pulou ? { ...e.luta } : null;
@@ -446,13 +450,13 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         if (preso && luta && d.dano) { d.dano = Math.max(0, Math.min(d.dano, e.hp - 1, Math.round(e.hpMax * 0.2))); d.preso = true; }   // surra em mercadoria não mata
         if (bando && tipo === 'luta' && !d.mata) { caem = CV.lote(covil, d.res, { ...casa, guarda: luta.lv >= e.lv + 3 }, rnd); if (caem && derruba) caem = Math.max(caem, Math.min(casa.resta, caem * 2)); if (caem) d.lote = caem; }
         if (luta) {
-            const so = tipo === 'luta' && skillSozinha(e, luta, pedido, ultima, tabela, B, semente); if (so) escolhas.sozinha = so.k.nome;
+            const so = tipo === 'luta' && skillSozinha(op.fundindo ? { ...e, skills: e.skills.filter(k => !op.fundindo.includes(k.nome.toLowerCase())) } : e, luta, pedido, ultima, tabela, B, semente); if (so) escolhas.sozinha = so.k.nome;
             const ap = EF.aplicar(luta.ef, d.res === 'ruim' ? [] : EF.usadas(e, so ? so.k.nome : pedido, tabela).filter(x => !(op.eu && x.t === op.eu.t && (x.s === op.eu.s || x.s === 'what is at hand'))), bicho, rk);
             d.ef = ap.lista; if (ap.texto) linhas.push(ap.texto);
         }
         // quem vende gente não mata a mercadoria; os outros que prendem, na maioria das vezes
         const cai = luta && d.dano >= e.hp; if (cai && bicho?.leva) d.leva = bicho.nome === 'Slaver' || sorteio(`${semente}leva${e.dia}${e.lugar}${pedido}`) % 10 < 7;
-        let t = `The dice have fallen for what {{user}} is trying to do, and they are final: ${carta(`dado_${tipo}_${d.res}`, N.dado[tipo][d.res])}`;
+        let t = `The dice have fallen for what {{user}} is trying to do, and they are final: ${op.so ? carta(`dado_${tipo}_${d.res}_so`, N.dado[tipo][d.res].filter(x => !/\b(?:somebody|someone)\b/i.test(x))) : carta(`dado_${tipo}_${d.res}`, N.dado[tipo][d.res])}`;
         if (escolhas.sozinha) t += ` He named no weapon, so he fights with his own ${escolhas.sozinha}: show it at work.`;
         if (d.dano) t += ` He loses ${d.dano} HP: write **[System] HP -${d.dano}.** right where the blow lands.${d.dano >= e.hp ? d.leva ? ' It puts him on the ground for good, and they take him ALIVE: bound, searched, carried off. No rescue, no lucky escape.' : ' It is a killing blow. Do not save him: no rescue, no lucky escape.' : ''}`;
         if (tipo === 'fuga') t += ['otimo', 'bom'].includes(d.res) ? ' He gets away: before this reply ends the enemy has lost him, and he is somewhere else, breathing. It does not find him again here.' : d.res === 'misto' ? ' He gets out of its reach, not out of its mind: it is still hunting him when this reply ends, and he has a moment to use.' : ' He does not get away: it is on him again.';
@@ -480,7 +484,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     } else if (trivial && tipo === 'luta') {
         if (bando) { caem = Math.min(Math.max(1, casa.resta), 5 + Math.floor(rnd() * 4)); linhas.push(`${caem} of them die in this reply, on one line: **[System] ${b0(luta, B)} killed (x${caem}).**`); }
         if (luta.porte === 'enxame') linhas.push('They come many at a time and one blow or stomp can kill several. Count them on one line: **[System] NAME killed (xN).**');
-        linhas.push(`These are no match for {{user}}: two or three sentences for all of them, no blow-by-blow, then move on to something that matters. If one death is shown: ${carta(`morte_${corpoDe(luta, B)}`, N.mortes[corpoDe(luta, B)] || N.mortes.humano)}.`);
+        linhas.push(`These are no match for {{user}}: two or three sentences for all of them, no blow-by-blow, then ${op.so ? 'on to the next thing he set out to do' : 'move on to something that matters'}. If one death is shown: ${carta(`morte_${corpoDe(luta, B)}`, N.mortes[corpoDe(luta, B)] || N.mortes.humano)}.`);
     }
     if (covil && !luta) {
         if (casa.limpo) linhas.push(`The nest of ${CV.nomeDe(covil).nome} here is dead and silent: nothing more comes out of it, and nothing else has moved in. What it caught is still here, with whatever the victims carried.`);
@@ -499,7 +503,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     if (!luta && !covil && BRAVO.has(terr) && !op.paz && vem) {
         const m = moradores(e, terr, B, rnd);
         // "I look for venomous things": o que ele procura existe aqui, e ele acha
-        const quer = PROCURA.test(pedido || '') && QUER.find(([re, q]) => re.test(pedido) && (q !== 'sombra' || cacaSombra)); const soBicho = /\b(?:animals?|critters?|bugs?|insects?|birds?|rodents?|prey|vermin|animais|bichinhos?|insetos?)\b/i.test(pedido || ''); const achou = quer ? B.bichos.filter(b => b.onde.includes(terr) && !(soBicho && (!['inseto', 'fera', 'escamoso'].includes(b.corpo) || /kobold/i.test(b.nome))) && vive(b, e.regiao) && !['chefe', 'apice'].includes(b.porte) && b.lv[0] <= e.lv + 6 && Object.keys(b.skills).some(s => (quer[1] === 'sombra' ? SB.artesDe({ nome: s }, tabela).length > 0 : quer[1].test(s)))) : [];
+        const semMao = String(pedido || '').replace(/\b(?:with|using) my [^.!?,;]*/gi, ' '); const quer = PROCURA.test(semMao) && QUER.find(([re, q]) => re.test(semMao) && (q !== 'sombra' || cacaSombra)); const soBicho = /\b(?:animals?|critters?|bugs?|insects?|birds?|rodents?|prey|vermin|animais|bichinhos?|insetos?)\b/i.test(pedido || ''); const achou = quer ? B.bichos.filter(b => b.onde.includes(terr) && !(soBicho && (!['inseto', 'fera', 'escamoso'].includes(b.corpo) || /kobold/i.test(b.nome))) && vive(b, e.regiao) && !['chefe', 'apice'].includes(b.porte) && b.lv[0] <= e.lv + 6 && Object.keys(b.skills).some(s => (quer[1] === 'sombra' ? SB.artesDe({ nome: s }, tabela).length > 0 : quer[1].test(s)))) : [];
         if (achou.length) {   // quem quer pisar em bichinho acha bichinho; quem só procura acha no máximo um que dê trabalho
             const tipos = [...EF.tiposPedidos(pedido), ...MT.artesPedidas(pedido), ...SB.artesPedidas(pedido)]; const serve = (b) => tipos.length && Object.keys(b.skills).some(n => EF.tiposDaSkill({ nome: n }, tabela).some(t => tipos.includes(t)));   // "something whose venom brings sleep"
             const sorte = (l) => l.map(b => ({ b, x: rnd() + ((e.vistos || []).includes(b.nome) ? 0.6 : 0) - (serve(b) ? 2 : 0) })).sort((p, q) => p.x - q.x).map(x => x.b); const fracos = sorte(achou.filter(b => b.lv[0] <= Math.max(3, e.lv - 2))), duros = sorte(achou.filter(b => !fracos.includes(b)));
@@ -542,6 +546,15 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
             if (l.length) linhas.push(`If trouble finds {{user}} here, and only if the scene leads there, it has a face: ${l.map(b => `${nomeCurto(b)} Lv ${nivelDe(b, e, semente)} (${listaDe(b, e, semente)}${b.sinal ? `; first sign: ${b.sinal}` : ''})`).join(' | ')}.`);
         }
     }
+    // "I hunt a thought louse, then a sorrow finch and a liar's magpie": as outras, se a primeira caiu e estão ao alcance dele
+    const primeira = escolhas.alvo?.id; const caiu = primeira && luta?.id === primeira && !escolhas.dado?.vive && escolhas.dado?.res !== 'ruim' && escolhas.dado?.tipo !== 'fuga';
+    if (caiu) {
+        const trecho = String(pedido || '').replace(/["“][^"”]*["”]/g, ' ').toLowerCase(); const mais = B.bichos.filter(b => b.nome !== primeira && !b.p && b.corpo !== 'humano' && !['chefe', 'apice'].includes(b.porte) && trecho.includes(b.nome.toLowerCase()) && b.onde.includes(terr) && vive(b, e.regiao) && b.lv[0] <= e.lv + 4).sort((p, q) => trecho.indexOf(p.nome.toLowerCase()) - trecho.indexOf(q.nome.toLowerCase())).slice(0, 3);
+        const vai = mais.map(b => { const l = novaLuta(b, nivelDe(b, e, semente), e, semente); return { b, id: b.nome, lv: l.lv, ok: l.lv <= e.lv - 5 || rnd() < limita(chance(e, l, pedido) + 0.15, 0.1, 0.97) }; }); const sim = vai.filter(x => x.ok), nao = vai.filter(x => !x.ok);
+        if (sim.length) { escolhas.presas = sim.map(({ id, lv }) => ({ id, lv })); linhas.push(`The hunt goes on in this same reply. After the ${nomeSimples(primeira)}, {{user}} finds and kills each of these, in this order, one short paragraph for each, all of them different in place and in death: ${sim.map(x => `${nomeCurto(x.b)} Lv ${x.lv}, knows ${Object.entries(x.b.skills).map(([s, r]) => `${s} (${r})`).join(', ')}${x.b.sinal ? ` (first sign: ${x.b.sinal})` : ''}`).join(' | ')}. After each one, its own line and no other: **[System] NAME killed.** What they knew is added to {{user}} by the game: no skill lines for them. Nothing else hunts him tonight, and he is still alone in the woods when the reply ends.`); }
+        if (nao.length) linhas.push(`He also looks for the ${nao.map(x => nomeSimples(x.id)).join(' and the ')}, and this time finds only where it was: it is still out there.`);
+        if (sim.length && escolhas.fim) escolhas.fim = escolhas.fim.replace(/\]\s*$/, ` Then you go on and also kill, one after the other: the ${sim.map(x => nomeSimples(x.id)).join(', the ')}.]`);
+    }
     return { linhas, escolhas, luta, terr, casa: covil ? { resta: casa.resta, mae: !!casa.mae } : null, invento };
 }
 
@@ -552,7 +565,7 @@ export function parMata(p, nome, bicho) {   // bicho: não é gente, e "he does 
     const s = String(p).replace(/[*_]/g, '');
     if (/^\s*\[?System\]?/i.test(s)) return /\b(?:killed|slain|defeated|dies|dead|vanquished|destroyed|stolen|acquired|level up|gains? (?:a )?level)\b|\+\s*[\d,]+\s*E?XP/i.test(s) && !/vital signs|\bquest\b/i.test(s);
     const n = esc(String(nome).toLowerCase().split(' ').at(-1)); const quem = `(?:the |its |this |that )?(?:\\w+ )?(?:${n}|creature|beast|monster|thing|brute|it${new RegExp(`\\b(?:${n}|creature|beast|brute)\\b`, 'i').test(s) && !bicho ? '|he|she' : ''}|body|carcass)`;   // ele/ela só quando o parágrafo fala do inimigo
-    const re = new RegExp([`${quem} (?:\\w+ )?(?:topples|crumples|collapses|dies|drops dead|falls dead|goes (?:still|limp|slack)|stops (?:moving|breathing|twitching)|falls (?:still|silent)|hits the ground and)`,
+    const re = new RegExp([`${quem} (?:\\w+ )?(?:\\w+(?: \\w+ly)?,? and )?(?:topples|crumples|collapses|dies|drops dead|falls dead|goes (?:still|limp|slack)|stops (?:moving|breathing|twitching)|falls (?:still|silent)|hits the ground and)`,
         `${quem} (?:does not|doesn't|never|will not|won't) (?:get (?:back )?up|rise|move|stir|breathe)(?: again)?(?! (?:toward|towards|to|away|from|closer|forward|back|at|against|for|past|aside|out|like|when|until)\\b)`, `${quem} (?:is|lies) (?:\\w+ )?(?:dead|still(?=\\s*(?:[.,;!]|now|$))|motionless|lifeless|finished)`, `${quem} (?:crashes|falls|pitches|goes) (?:down )?(?:face-first|face first|forward) (?:in|on)to`,
         `(?:dead|fallen|lifeless|slain) (?:${n}|creature|beast)`, `(?:${n}|creature|beast)(?:'s)? (?:corpse|carcass|dead body)`, `(?:${n}|creature|beast)'s remains`, `(?:then|and|finally) (?:goes|falls|lies|is) (?:still|limp|slack|silent)(?=\\s*(?:[.,;!]|$))`, `(?:last|final|dying) breath`, `life (?:leaves|drains|fades|goes out)`, `(?:check|checks|search|searches|over|beside) the (?:body|corpse|carcass)`, `(?:kill|finish)(?:s|ed)? (?:it|him|her|the ${n})\\b`].map(x => `\\b${x}`).join('|'), 'gi');
     for (const m of s.matchAll(re)) {

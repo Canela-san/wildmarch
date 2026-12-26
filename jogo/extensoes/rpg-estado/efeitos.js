@@ -106,6 +106,7 @@ export function usadas(e, pedido, tabela) {
     for (const { k } of com) if (k !== mestre && baixa.includes(k.nome.toLowerCase())) for (const t of tiposDaSkill(k, tabela).filter(t => !ehSombra(t) && !ehSentido(t)).slice(0, 3)) out.push({ s: k.nome, t, r: k.rank });
     if (mestre && (baixa.includes(mestre.nome.toLowerCase()) || /\b(?:venom\w*|poison\w*|toxin\w*|veneno\w*|brew\w*|dose)\b/i.test(out.reduce((t, o) => t.replaceAll(o.s, ' '), p)))) { out.push(...doses(mestre, p.replace(new RegExp(mestre.nome, 'gi'), ' '), tabela)); return seda(out, p, e, tabela).slice(0, 5); }
     let resto = p; for (const o of out) resto = resto.replace(new RegExp(o.s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
+    resto = resto.replace(/\b(?:among|amid|through|in|inside|under|on|over|from|of|past|between) (?:the|her|its|their|this|that|dead|old|broken|torn) (?:\w+ ){0,2}?(?:silk|webs?|webbing)\b/gi, ' ');   // "I sit among the dead silk" é o lugar, e não a skill dele
     for (const [t, re] of Object.entries(TIPOS)) {
         if (!re.test(resto) || out.some(o => o.t === t) || new RegExp(`\\b(?:avoid|dodge|against|from) (?:its |the |his |her )?(?:\\w+ )?${re.source}`, 'i').test(resto)) continue;
         const minha = com.filter(x => x.t === t).sort((a, b) => idx(b.k.rank) - idx(a.k.rank))[0];
@@ -190,3 +191,11 @@ export function skillsDaVez(e, pedido, ultima, tabela, limite = 12) {
     const dentro = new Set(ordem.slice(0, limite).map(x => x.k));
     return { inteiras: e.skills.filter(k => dentro.has(k)), nomes: e.skills.filter(k => !dentro.has(k)) };
 }
+
+// ------------------------------------------------------------------ a parte da mensagem em que ele funde
+const NOME_DADO = "\\bcall(?:ed)?\\s+(?:it\\s+|this\\s+|the result\\s+)?[\"'“‘]?[A-Z][\\w'’-]*(?: (?:of |the )?[A-Z][\\w'’-]*){0,3}[\"'”’]?";
+const FUSAO = new RegExp(`\\b(?:I\\s+)?(?:fus(?:e|ing)|merg(?:e|ing)|(?:combin(?:e|ing)|blend)(?=[^.!?;]*(?:${NOME_DADO}|\\binto (?:one|a new)\\b)))\\b(?:[^.!?;]*?${NOME_DADO}|(?:(?!,?\\s+(?:and\\s+)?then\\b)[^.!?;])*)`, 'g');
+/** "I fuse Web Shot and Web Prison, call it Silk Maker": cada fusão que ele pediu, sem o resto da mensagem. */
+export const frasesDaFusao = (pedido) => String(pedido || '').match(FUSAO) || [];
+/** O resto da mensagem: citar uma skill para fundir não é usá-la, não custa mana e não acerta ninguém. */
+export const semFusao = (pedido) => String(pedido || '').replace(FUSAO, ' ');
