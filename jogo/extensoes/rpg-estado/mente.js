@@ -100,10 +100,12 @@ const GENTE = [   // [palavra, nível]: quem não tem ficha
 ];
 const nivelDaFicha = (x) => +(String(x?.x || '').match(/\bLv\.? (\d+)/)?.[1] || 0);
 /** Em quem ele mirou: { nome, lv, ficha?, carta?, varios }. null = ninguém dá para saber. */
+/** Nome que também é palavra comum: "i will read his mind" não é o Will. Esses só valem com maiúscula. */
+const PALAVRA = /^(?:will|may|hope|grace|mark|rose|gap|faith|joy|art|rich|pat|dawn|sage|hunter|group|bran|wren|reed|ash|cole|drew|bill|jack|robin|ivy|iris|pearl|ruby)$/i;
 export function alvo(e, pedido, { M, N, semente = '', sorteio }) {
     const p = semFala(pedido); const lvDe = (n) => Object.entries(e.npcs || {}).find(([k]) => mesmaPessoa(k, n))?.[1]?.lv || nivelDaFicha(M?.entradas?.find(x => x.y === 'gente' && x.k.some(k => mesmaPessoa(k, n)))) || 3 + sorteio(`${semente}mente${n}`) % 6;
     const cartaDe = (n) => { const k = Object.keys(e.elenco || {}).find(x => primeiro(x) === primeiro(n)); return k && N ? e.elenco[k] : null; };
-    const onde = (n) => { const w = String(n).split(' ').find(x => primeiro(x) === primeiro(n)) || n; return p.search(new RegExp(`\\b${esc(w)}\\b`)); };
+    const onde = (n) => { const w = String(n).split(' ').find(x => primeiro(x) === primeiro(n)) || n; return p.search(new RegExp(`\\b${esc(w)}\\b`, !PALAVRA.test(w) && (e.com || []).includes(n) ? 'i' : '')); };   // quem está na cena vale também em minúscula: "i read sela's mind"
     const nomes = [...new Set([...(e.com || []), ...Object.keys(e.npcs || {}), ...(M?.entradas || []).filter(x => x.y === 'gente' && (!e.regiao || x.r.includes(e.regiao))).flatMap(x => x.k.filter(k => /^[A-Z]/.test(k)))])];
     const dito = nomes.map(n => ({ n, i: onde(n) })).filter(x => x.i >= 0).sort((a, b) => a.i - b.i)[0]; const inteiro = dito && ((e.com || []).find(c => mesmaPessoa(c, dito.n)) || dito.n);
     if (dito) return { nome: inteiro, lv: lvDe(inteiro), carta: cartaDe(inteiro) };
@@ -146,12 +148,13 @@ function juntos(e, pedido, a0) {
 const PRA_SEMPRE = /\b(?:always|forever|from now on|permanent\w*|for good|for the rest of (?:his|her|their) (?:life|lives)|para sempre|sempre|permanente\w*)\b/i;
 /** Como a presa aparece no pedido: "Mira", "one on watch". */
 const chama = (n) => { const x = n.replace(/^the /, ''); return /^[A-Z]/.test(x) ? x.split(' ')[0] : x; };
+const citou = (p, n) => new RegExp(`\\b${esc(chama(n))}\\b`, PALAVRA.test(chama(n)) ? '' : 'i').test(p);
 /** Solta quem ele mandar soltar. Devolve os nomes. */
 export function soltar(e, pedido) {
-    const p = semFala(pedido); if (!e.mentes?.length || !/\b(?:release|let go of|set free|free|undo|lift|end|stop controlling|liberto|solto|desfa[çc]o)\b/i.test(p) || !(MENTAL.test(p) || /\b(?:control|hold|command|spell|order)\b/i.test(p) || e.mentes.some(x => p.includes(chama(x.n))))) return [];
+    const p = semFala(pedido); if (!e.mentes?.length || !/\b(?:release|let go of|set free|free|undo|lift|end|stop controlling|liberto|solto|desfa[çc]o)\b/i.test(p) || !(MENTAL.test(p) || /\b(?:control|hold|command|spell|order)\b/i.test(p) || e.mentes.some(x => citou(p, x.n)))) return [];
     // "I let go of Mira's hand", "at the end I walk with Mira": o que foi posto para sempre só sai se ele falar da mente
     const daMente = MENTAL.test(p) || /\b(?:control|hold|command|spell|order|influence|belie\w+|ideas?|suggestion)\b/i.test(p); if (!daMente && !/\b(?:release|set free|undo|liberto|solto|desfa[çc]o)\b/i.test(p)) return [];
-    const citados = e.mentes.filter(x => p.includes(chama(x.n)) && (daMente || !x.sempre)); const vai = citados.length ? citados : /\b(?:all|every\w*|them|todos)\b/i.test(p) || e.mentes.length === 1 ? e.mentes : []; return [...new Set(vai.map(x => x.n))];
+    const citados = e.mentes.filter(x => citou(p, x.n) && (daMente || !x.sempre)); const vai = citados.length ? citados : /\b(?:all|every\w*|them|todos)\b/i.test(p) || e.mentes.length === 1 ? e.mentes : []; return [...new Set(vai.map(x => x.n))];
 }
 /** O que ele deixou dentro da cabeça de quem está em cena, dito em toda resposta: é isto que impede o modelo de esquecer. */
 function presos(e, pedido, solta) {
