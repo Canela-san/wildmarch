@@ -129,6 +129,7 @@ Na `skills.py`, dois campos ligam uma skill ao sistema de efeitos:
   `META_MESTRE` (também no `efeitos.js`), mais longa que a das outras.
 
 - `arte="hide strike"`: o que ela faz por quem não quer ser visto. As artes e a conta de cada uma ficam no topo do `sombra.js`, na mesma pasta.
+- `sente="heat"`: o que ela percebe. Os sentidos e a conta de cada um ficam no topo do `sentidos.js`. Uma skill nova com `sente=` já entra na Argus.
 
 Um ninho reconhece o dono pelo nome dos bichos do bestiário: uma aranha nova já entra no ninho de aranhas. Para outra família (escorpiões, por
 exemplo), acrescente uma linha em `FAMILIAS`, no topo do `covil.js`: as palavras que dizem o nome dela, os sinais que ela deixa e quais bichos são dela.

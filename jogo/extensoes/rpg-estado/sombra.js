@@ -1,6 +1,7 @@
 // Não ser visto, ferir sem ser visto e sumir. O código decide se ele está escondido, quanto vale o golpe que ninguém espera e se a fuga deu certo;
 // o modelo só mostra. O que cada skill alcança em cada rank está em mundo/skills.py (arte="hide", "strike", "vanish"...).
 import { RANKS, NIVEL_MIN, PCT } from './regras.js';
+import * as SE from './sentidos.js';
 
 // n: nome para a tela
 export const ARTES = {
@@ -113,7 +114,7 @@ export function ajuste(e, op) {
     const tem = [...new Set([...lista.map(x => x.a), ...passivas])]; const forca = (x) => (x.k || 1) * (0.1 + 0.05 * (idx(x.r) + 1)) * (idx(rk) > idx(x.r) ? Math.pow(0.5, idx(rk) - idx(x.r)) : 1);
     if (tipo === 'luta') {
         const golpe = lista.filter(x => FERE.has(x.a)).sort((a, b) => (b.a === 'kill') - (a.a === 'kill') || idx(b.r) - idx(a.r))[0]; const vira = golpe && lista.find(x => ['step', 'decoy', 'veil', 'vanish'].includes(x.a) && idx(x.r) >= idx('D') && idx(x.r) >= idx(rk) - 1);   // sai da sombra atrás dele
-        const desatento = luta && !luta.r && !e.luta && DISTRAIDO.test(semFala(pedido)) || e.oculto || vira || golpe && idx(golpe.r) >= idx('S');
+        const desatento = luta && !luta.r && !e.luta && DISTRAIDO.test(semFala(pedido)) || e.oculto || luta && !luta.r && e.achei?.id === luta.id || vira || golpe && idx(golpe.r) >= idx('S');
         const defesa = lista.filter(x => ['decoy', 'step', 'veil', 'slip', 'vanish', 'hide'].includes(x.a)).sort((a, b) => forca(b) - forca(a))[0]; if (defesa) { r.chance += forca(defesa) * 0.5; r.golpe *= 0.75; }
         if (!desatento && luta && !luta.r) { const s = espreita(e, bicho, tabela); if (s) { linhas.push(s.t); r.chance -= s.c; r.golpe *= 1 + s.c * 2; } }
         if (!desatento) { if (golpe) linhas.push(`${golpe.s} needs a victim that is not looking, and ${luta && !luta.r && !e.luta ? 'this one may already have heard him' : 'this one is watching him'}: it is a plain blow this time. He would have to break away, hide or distract it first.`); return r; }
@@ -132,7 +133,7 @@ const VE = /^(?:Echo Sight|Echo Call|Keen Nose|Keen Eyes|Life Sense|Mind Sense|I
 /** Um inimigo que também se esconde: o primeiro golpe dele vem de onde ele não olhava, a não ser que uma skill de sentido o entregue. */
 function espreita(e, bicho, tabela) {
     const s = Object.entries(bicho?.skills || {}).filter(([n]) => (tabela[n]?.arte || []).some(a => COBRE.has(a) || FERE.has(a))).sort((a, b) => idx(b[1]) - idx(a[1]))[0]; if (!s) return null;
-    const meu = (e.skills || []).filter(k => VE.test(k.nome)).sort((a, b) => idx(b.rank) - idx(a.rank))[0];
+    const v = SE.vigia(e, tabela); const meu = [...(e.skills || []).filter(k => VE.test(k.nome)), ...(v ? [{ nome: v.s, rank: v.r }] : [])].sort((a, b) => idx(b.rank) - idx(a.rank))[0];
     return meu && idx(meu.rank) >= idx(s[1]) - 1 ? { t: `It was hidden (${s[0]} ${s[1]}), and {{user}}'s ${meu.nome} gave it away a breath too early for its liking.`, c: 0 } : { t: `It hides better than {{user}} looks (${s[0]} ${s[1]}): it moves first, from where he was not watching.`, c: 0.06 };
 }
 /** O que a arte alcança neste rank, com as palavras da tabela. */

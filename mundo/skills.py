@@ -10,10 +10,10 @@ SKILLS = {}
 
 # ef="poison paralysis": os efeitos que ela põe no inimigo (efeitos.js), quando o nome não basta para saber. faz="veneno" ou "teia": skill que cria e
 # aprende ("mente" é a das skills da mente): guarda os tipos do que foi fundido nela e absorve os novos que ele roubar depois.
-# arte="hide": o que ela faz por quem não quer ser visto (sombra.js). unica=True, dado, em, dono: ver singulares.py.
-def sk(nome, tipo, base, uso="", funde="", ef="", faz="", arte="", unica=False, dado="", em="", dono="", **ranks):
+# arte="hide": o que ela faz por quem não quer ser visto (sombra.js). sente="heat": o que ela percebe (sentidos.js). unica=True, dado, em, dono: ver singulares.py.
+def sk(nome, tipo, base, uso="", funde="", ef="", faz="", arte="", sente="", unica=False, dado="", em="", dono="", **ranks):
     ranks = {("S+" if r == "SS" else r): t for r, t in ranks.items()}
-    SKILLS[nome] = {"tipo": tipo, "base": base, "uso": uso, "funde": funde, "ranks": ranks, **({"ef": ef.split()} if ef else {}), **({"faz": faz} if faz else {}), **({"arte": arte.split()} if arte else {}), **({"unica": True} if unica else {}), **{k: v.split() for k, v in (("dado", dado), ("em", em)) if v}, **({"dono": dono} if dono else {})}
+    SKILLS[nome] = {"tipo": tipo, "base": base, "uso": uso, "funde": funde, "ranks": ranks, **({"ef": ef.split()} if ef else {}), **({"faz": faz} if faz else {}), **({"arte": arte.split()} if arte else {}), **({"sente": sente.split()} if sente else {}), **({"unica": True} if unica else {}), **{k: v.split() for k, v in (("dado", dado), ("em", em)) if v}, **({"dono": dono} if dono else {})}
 
 
 sk("Hard Carapace", "passive, defense", "takes {p}% less physical damage; skin hardens like beetle shell under a blow",
@@ -58,9 +58,9 @@ sk("Charge", "active, attack", "a full-body charge for {d}x damage; 8 MP", D="kn
 sk("Light Lure", "active, utility", "a floating light that draws the will; 5 MP", F="animals follow it", D="people walk toward it, curious", B="weak minds follow it into traps",
    S="whole crowds follow", funde="Bioluminescence -> Siren Light")
 sk("Spirit Body", "passive, defense", "{p}% chance that a physical attack passes through; magic hits normally", B="walks through thin walls for 1 second, 20 MP")
-sk("Keen Nose", "passive, sense", "tracks by smell", F="blood at 10 m", D="a day-old trail", B="the smell of fear: tells lies", S="across a city, a week later")
+sk("Keen Nose", "passive, sense", "tracks by smell", F="blood at 10 m", D="a day-old trail", B="the smell of fear: tells lies", S="across a city, a week later", sente="scent")
 sk("Pack Tactics", "passive, support", "hits {p}% harder beside an ally on the same target", C="allies feel where he will move")
-sk("Night Vision", "passive, sense", "sees in the dark", F="moonlight is enough", D="starlight is enough", B="total darkness, 20 m", S="in color, even through magic darkness")
+sk("Night Vision", "passive, sense", "sees in the dark", F="moonlight is enough", D="starlight is enough", B="total darkness, 20 m", S="in color, even through magic darkness", sente="dark")
 sk("Sneak", "active, stealth", "{p}% chance that an alert guard misses him; double if distracted", C="no sound on gravel or dry leaves", arte="hide")
 sk("Silent Step", "passive, stealth", "footsteps make no sound", F="on soft ground", D="running indoors", B="in armor", S="sprinting on dry leaves", arte="mute")
 sk("Dirty Fighting", "active, attack", "a mean trick (sand, thumb, knee) for {d}x damage on a surprised enemy", D="leaves them blinking or limping for 3 seconds")
@@ -81,10 +81,10 @@ sk("War Cry", "active, support", "a roar: allies hit {p}% harder for 30 seconds;
 sk("Terrifying Roar", "active, control", "{p}% chance to freeze weaker enemies for 2 seconds; 10 MP", S="weak creatures simply flee")
 sk("Maul", "active, attack", "a heavy swipe for {d}x damage; 6 MP", D="causes bleeding")
 sk("Shock", "active, attack", "an electric touch for {d}x damage; 6 MP", D="stuns for 1 second", B="jumps to a second target")
-sk("Keen Eyes", "passive, sense", "sharp sight", F="reads a sign at 100 m", D="spots hidden enemies", B="sees weak points in armor", S="sees the wind and the path of arrows")
+sk("Keen Eyes", "passive, sense", "sharp sight", F="reads a sign at 100 m", D="spots hidden enemies", B="sees weak points in armor", S="sees the wind and the path of arrows", sente="far")
 sk("Flight", "active, movement", "flies", F="glides down from heights", D="short hops of 10 m", B="minutes at a time", S="hours, as fast as a galloping horse")
 sk("Spawn Larva", "active, summon", "makes larvae that fight for him", F="one a day (Lv 1)", D="three", B="ten, and they grow into beetles", S="a swarm")
-sk("Tracking", "active, sense", "reads tracks", F="fresh prints in mud", E="a trail a few hours old", D="a day-old trail, and how many passed", C="three days old", B="over stone", A="a week old, in rain", S="any trail at all")
+sk("Tracking", "active, sense", "reads tracks", F="fresh prints in mud", E="a trail a few hours old", D="a day-old trail, and how many passed", C="three days old", B="over stone", A="a week old, in rain", S="any trail at all", sente="track")
 sk("Quick Shot", "active, attack", "a fast arrow for {d}x damage; 5 MP", D="two arrows at once", B="four arrows at once")
 sk("Camouflage", "active, stealth", "{p}% chance to go unseen while standing still in the wild; double in thick cover", arte="blend")
 sk("Light Step", "passive, movement", "walks without leaving clear tracks and {p}% faster", arte="trail")
@@ -126,12 +126,12 @@ sk("Royal Jelly", "active, recovery", "makes a sweet jelly that closes wounds; o
 sk("Brood Call", "active, summon", "a pulse no ear catches, and small crawling things nearby come to do one simple thing for him; 8 MP", F="a handful, for a minute", E="dozens: they search a room and come back", D="a carpet of them, for ten minutes: they bite, distract, carry something small", C="they keep watch all night", B="one grown beast of a nest obeys for an hour", A="a whole nest follows him for a day", S="everything that ever hatched in a valley",
    uso="cover a retreat, find a gap in a wall, frighten a room, wake up before the ambush", funde="Hive Command -> Swarm Crown")
 sk("Thread Sense", "passive, sense", "every thread he spins is a nerve: he feels what touches it, how heavy it is and where", F="one thread, 5 m", E="a room strung with silk", D="30 m of thread, and tells a man from a dog", C="several places at once; feels a breath on the silk", B="a whole house, asleep or awake", A="a street, a day after he left it", S="any thread he ever spun, anywhere",
-   uso="sleep safely behind three threads, know which door was opened, hunt with his eyes closed")
+   uso="sleep safely behind three threads, know which door was opened, hunt with his eyes closed", sente="thread")
 sk("Web Prison", "active, control", "wraps prey in silk; 10 MP", F="a dog", D="a man, until cut out", B="a horse and rider", S="a house")
 sk("Bog Breath", "active, control", "a belch of marsh gas; 6 MP", F="eyes water", D="people within 4 m retch", B="unconscious in ten breaths")
 sk("Stone Skin", "passive, defense", "takes {p}% less damage from blades, but bells and hammers hurt", C="can pass for a statue")
 sk("Shriek", "active, control", "a scream that breaks concentration; 6 MP", F="ears ring", D="{p}% chance to stagger everyone near", B="shatters glass, stuns 2 seconds")
-sk("Life Sense", "passive, sense", "feels living things nearby", F="5 m", D="20 m, through walls", B="100 m, and how badly they are hurt", S="a whole town")
+sk("Life Sense", "passive, sense", "feels living things nearby", F="5 m", D="20 m, through walls", B="100 m, and how badly they are hurt", S="a whole town", sente="life")
 sk("Frost Touch", "active, attack", "cold that bites for {d}x damage; 6 MP", D="slows the limb", B="freezes a pond")
 sk("Phase Step", "active, movement", "is suddenly a little to the left; 10 MP", F="half a step", D="3 m", B="10 m, through a wall", S="as far as he can see", arte="step")
 sk("Mimicry", "active, utility", "copies sounds and voices", F="animal calls", D="a voice he has heard", B="a voice and a face, in poor light", S="a person, perfectly")
@@ -147,7 +147,7 @@ sk("Spear", "passive, attack", "spear thrusts hit {p}% harder and keep foes at a
 sk("Dual Daggers", "passive, attack", "two quick cuts instead of one, each {p}% stronger than a plain stab", C="cannot be disarmed by force")
 sk("Pickpocket", "active, stealth", "{p}% better odds of lifting a purse unnoticed; double in a crowd", C="takes rings off fingers")
 sk("Lockpick", "active, utility", "opens locks", F="a chest, in ten minutes", D="a house door in one", B="a vault", S="sealed magic")
-sk("Appraisal", "active, sense", "reads status windows", F="level only", E="level and class", D="also skills of rank D and lower", B="everything except Unique Skills", S="everything")
+sk("Appraisal", "active, sense", "reads status windows", F="level only", E="level and class", D="also skills of rank D and lower", B="everything except Unique Skills", S="everything", sente="appraise")
 sk("Holy Chains", "active, control", "chains of light bind; 15 MP", D="one man, 5 seconds", B="five men; burns demons", S="binds spirits")
 sk("Death Curse", "active, attack", "marks a victim who weakens {p}% until dawn; 20 MP", B="passes to whoever touches the body")
 sk("Slime Split", "passive, defense", "a wound that does not kill leaves half of him somewhere else", F="loses only a little blood", D="can slip out of ropes", B="a decoy body for a minute")
@@ -171,7 +171,7 @@ sk("Clicker", "active, sense", "clicks, hums and buzzes made in the throat: the 
    F="feels walls and bodies within 5 m in the dark; a burst makes a sound-hunter lose him for 2 seconds; other ears hear it too", E="15 m; copies the clicks and buzzes of beasts he has heard, to lure one or send it away; a burst staggers sound-hunters within 5 m for 2 seconds",
    D="30 m, and what is hollow; a low hum covers his own steps and breath; a burst stuns sound-hunters within 8 m for 3 seconds and leaves men's ears ringing", C="through walls: how many and how tall; a burst can go to one target only, 15 m away, unheard by the rest",
    B="60 m; finds the note that cracks glass, ice and thin bone; a burst drops sound-hunters within 15 m for 5 seconds", A="a whole valley, as clear as daylight; one hum turns a swarm or a pack", S="the note that breaks stone, or silence wherever he wants it",
-   uso="see in the dark, answer their signals, call one away from the pack, stun the ones that hunt by ear", funde="Echo Call -> Resonance; Mimicry -> Chorus; Terrifying Roar or Shriek -> Shatterscream")
+   uso="see in the dark, answer their signals, call one away from the pack, stun the ones that hunt by ear", funde="Echo Call -> Resonance; Mimicry -> Chorus; Terrifying Roar or Shriek -> Shatterscream", sente="sound")
 sk("Resonance", "active, control", "his sound starts from any point he can see and shakes what it touches; 8 MP", F="one point within 10 m: a hum behind an enemy, and what hunts by ear strikes there instead of at him",
    E="two points; where the sounds meet, sound-hunters are stunned for 2 seconds", D="20 m; loosens teeth, nails and grips", C="three points: a cage of noise that sound-hunters do not cross", B="shakes a door off its hinges, a rider off a horse", A="50 m; a bridge, a wall, given a minute", S="a hill hums back",
    uso="fight from where he is not, herd the blind, break what is brittle", funde="Shatterscream -> Dead Note")
@@ -181,7 +181,7 @@ sk("Shatterscream", "active, attack", "a scream in a cone in front of him that h
    A="25 m; brings down a ceiling", S="40 m; an army drops its weapons to cover its ears", uso="silence a singer, break a swarm, open a fight against the blind", funde="Resonance -> Dead Note")
 sk("Wet Step", "passive, movement", "moves through mud and shallow water without a sound", F="ankle deep, walking", E="knee deep, walking", D="running; mud does not hold him", C="leaves no print on a wet bank", B="stands on deep mud", S="runs on still water", uso="follow a river unseen, cross a bog, ambush from the bank", arte="mute")
 sk("Door Sense", "passive, sense", "feels ways through", F="knows a hidden door is near", E="knows on which wall", D="feels what a door was last used for", C="a maze has a direction", B="closes or opens a door he has walked through, from afar", S="walks in here, and out there, once a day",
-   uso="secret rooms, dungeons, never being lost, knowing when to leave")
+   uso="secret rooms, dungeons, never being lost, knowing when to leave", sente="ways")
 sk("Pain Ward", "passive, recovery", "pain stays outside: {p}% chance that a wound does not stop him from acting; the wound is still there", C="does not cry out", A="walks on a broken leg",
    uso="keep fighting, keep a secret under questioning, frighten the person asking")
 sk("Heat Drink", "active, recovery", "drinks warmth through the skin; 4 MP", F="puts out a candle", E="a campfire, for 5% of his HP", D="numbs the hand that holds him; 10% of HP", B="snuffs a burning room", S="a volcano notices",
@@ -190,11 +190,11 @@ sk("Pollen Dream", "active, control", "a breath of grey dust; 6 MP", F="yawning"
    uso="slip past guards, comfort the dying, ask a sleeping man where the key is")
 sk("Thorn Skin", "passive, defense", "takes {p}% less damage from bites, grabs and fists, and whoever deals them bleeds", C="can put the thorns away for a handshake", uso="grapple, be swallowed on purpose")
 sk("Memory Sap", "active, sense", "tastes the memory of what he holds or bites; 8 MP", F="a mood", E="the last hour of an object", D="one scene from a person", C="can choose which", B="can take it away with him", S="can give it to somebody else",
-   uso="question a knife, a bed, a letter, a corpse; keep a secret by handing it over")
+   uso="question a knife, a bed, a letter, a corpse; keep a secret by handing it over", sente="past")
 sk("Rust Breath", "active, attack", "a red breath that eats iron; 6 MP", F="nails, buckles", E="a cheap knife; hinges", D="a sword blade in five breaths", C="plate armor", B="a portcullis", S="an army's weapons",
    uso="open a cell, disarm a man politely, ruin a siege engine")
 sk("Echo Sight", "passive, sense", "sees by sound", F="walls, in the dark", E="moving things within 10 m", D="30 m, and what is hollow", C="through a door: how many, how tall", B="a heartbeat", S="a whole hill",
-   uso="fight blind, find hollow walls, know who is behind him")
+   uso="fight blind, find hollow walls, know who is behind him", sente="sound")
 sk("Scent Ghost", "active, stealth", "leaves his smell somewhere else; 4 MP", F="confuses a house dog", E="a false trail 50 m long", D="smells of someone else", B="no hound will follow", S="is remembered as another person",
    uso="shake off trackers, send the hunt to another man's door", arte="trail")
 sk("Wind Step", "active, movement", "one step on air; 5 MP", F="softens a fall", E="one extra jump", D="three steps", C="runs across a street above the heads", B="stands on the wind for a minute", S="walks up into the sky",
@@ -332,3 +332,31 @@ sk("Status Veil", "active, stealth", "writes what others read in his status wind
 sk("Nightwalker", "active, attack, stealth", "every art of not being there that he has taken, in one skill, and others he only imagines, at half strength until he has done them three times: he leaves no trail, melts, falls silent, strikes unseen and is gone; 6 MP an art, 15 MP to be invisible or to kill",
    F="one art at a time, for a few breaths", E="two at once; a dark street belongs to him", D="three at once; a guarded house is an open door", C="a crowd at noon; steps behind whoever he looks at", B="four at once; takes a companion along; the best guards alive find an open window", A="a palace, a war camp, a king's bedroom",
    S="he is where he is not, and is not where he is", uso="spy, steal, escape, end a war in one night", funde="every new stealth skill he steals feeds it", arte="hide", faz="sombra")
+
+# ---- os sentidos (26/12): perceber antes, e o que ninguém mais percebe. sente= diz qual; a conta fica no sentidos.js da extensão rpg-estado.
+_SENTE = "two or more other senses -> Argus"
+sk("Thermal Vision", "passive, sense", "sees warmth: living bodies glow, through smoke, leaves and total darkness", F="a warm body at 10 m; a hand print left a minute ago", E="25 m; tells a man from a beast, and an old fire from a new one", D="through cloth, thin wood and webs; a trail that was warm ten minutes ago", C="through a stone wall; sees a fever, a wound, a lie in the cheeks", B="200 m; what a body did an hour ago", A="the cold ones too: undead and things without blood are holes in the warmth", S="a whole valley, by its hearts",
+   uso="hunt at night, count the men in a house, follow prey that hides", funde=_SENTE, sente="heat")
+sk("Seismic Sense", "passive, sense", "feels every step and fall that the ground carries", F="footsteps within 10 m; blind to what flies", E="25 m: how many, how heavy, how fast", D="hollow places too: tunnels, cellars, hidden rooms", C="through rock; a digger before it breaks the floor", B="a whole dungeon floor, like a map in his feet", A="an army, a day away", S="the mountain turns in its sleep, and he knows first",
+   uso="sleep in the wild, find a secret passage, know what walks under the road", funde=_SENTE, sente="tremor")
+sk("Danger Sense", "passive, sense", "the skin of his neck knows first: ambushes, traps, poison, a follower, somebody who means to hurt him", F="something here is wrong", E="from which side", D="what kind: blade, trap, poison, a follower", C="who", B="how long he has", A="a whole town's bad intentions, like smoke", S="harm that was only decided a minute ago",
+   uso="sleep, drink, sign and shake hands without dying of it", funde=_SENTE, sente="danger")
+sk("Sixth Sense", "passive, sense", "his body moves before the blow exists: better odds to dodge what he has not seen", F="flinches the right way", E="the first blow of an ambush", D="an arrow from behind", C="knows which door not to open", B="a whole volley", A="a trap set for him next week", S="two futures, and he picks",
+   uso="live through the blow that nobody could have seen", funde=_SENTE, sente="omen")
+sk("Mana Sight", "passive, sense", "sees magic: in things, in people, in the air where a spell was cast", F="that something is enchanted", E="how strong, and the color of it", D="a ward or a magic trap before he steps in it; how much mana an enemy has left", C="the shape of a spell while it is cast, and when to break it", B="reads the formula: what an item or a construct does, and how to wake it or stop it", A="curses, pacts and hidden names tied to a person", S="the threads the world is sewn with",
+   uso="measure an enemy, understand a relic, see through illusions, never step in a rune", funde=_SENTE, sente="mana")
+sk("Flaw Sight", "passive, sense", "sees where things give way: a joint, a seam, an old wound", F="cracked wood, a worn rope", E="the thin place in a hide", D="the gap in an armor, while it moves", C="the one stone that holds the wall up", B="the habit a swordsman does not know he has", A="the weak word in a spell or a contract", S="everything has one, and it shines",
+   uso="hit where it counts, open what is locked, ruin a plan", funde=_SENTE, sente="flaw")
+sk("Whisker Sense", "passive, sense", "feels the air move on his skin", F="a body passing within 2 m in the dark", E="a draft: there is an opening somewhere", D="an arrow, a breath, an invisible thing within 5 m", C="the shape of a room without touching it", B="20 m; tomorrow's weather", A="wings, a mile up", S="a door opened on the other side of the city",
+   uso="fight what cannot be seen, find the way out of a cave", funde=_SENTE, sente="air")
+sk("Sharp Ears", "passive, sense", "hears what is said behind doors", F="whispers in the next room", E="a bowstring drawn at 30 m", D="a heart, in a quiet room", C="one voice in a crowded market", B="through a stone wall", A="a whole village at night", S="his own name, whoever says it",
+   uso="learn what they say when he leaves, count guards, know who lies awake", funde=_SENTE, sente="hear")
+sk("Static Sense", "passive, sense", "feels the small lightning of living nerves", F="a muscle about to move, within arm's reach, in water", E="3 m, in mist or rain", D="10 m on dry land; a hidden body, however still", C="which limb will strike", B="a thought about to become a blow", A="a storm, and where it will fall", S="a mind waking up in the next valley",
+   uso="fight in water, find who holds his breath, read a duel", funde=_SENTE, sente="spark")
+sk("Compass Sense", "passive, sense", "always knows where he is and which way he came", F="north", E="the way back, in the dark", D="how deep under the ground, and the shortest way out", C="any place he has been", B="a person or an object he has marked", A="mazes and false roads do not turn him", S="any place that somebody describes honestly",
+   uso="dungeons, deserts, the sea, a city at night", funde=_SENTE, sente="north")
+sk("Poison Taste", "passive, sense", "the tongue knows: a drop, a smell, the look of the foam", F="that it is not clean", E="which poison, after a drop on the tongue", D="by smell, without touching it", C="and who handled it", B="what a brew will do before anybody drinks it", S="in the air, across a hall",
+   uso="never be drugged, learn a venom, cook with strange mushrooms", funde=_SENTE, sente="taste")
+sk("Argus", "active, sense", "every sense he has taken, in one that never closes: by itself it warns him of ambushes, traps, poison and bad intent; opened on purpose (5 MP) it shows what is really there; it still calls, lures and stuns by sound if Clicker went into it",
+   F="a room, or 15 m of forest: how many, how big, where", E="30 m, through doors and thin walls; a hidden thing nearby itches", D="60 m, through stone; reads the skills and the weak point of what it touches; feels an ambush before it closes", C="a whole street or a dungeon floor; sees hurts, fear and magic on a body", B="half a mile; the blow before the arm moves; what an object was made for", A="a whole town; nothing that hides stays hidden", S="a hundred eyes, and one of them is always awake",
+   uso="hunt, sleep in the wild, search a dungeon, know who means harm", funde="every new sense he steals feeds it", faz="sentido")

@@ -251,8 +251,8 @@ progresso até o próximo rank, itens, dinheiro, missões e quem está com você
 O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta e:
 
 - soma o EXP e sobe o nível quando a conta fecha; os atributos só sobem com o nível;
-- confere cada inimigo com o bestiário (269 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
-- dá o efeito de cada skill pela régua de ranks (233 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
+- confere cada inimigo com o bestiário (294 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
+- dá o efeito de cada skill pela régua de ranks (245 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
   (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);
@@ -270,7 +270,8 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
   como pagar: procure a guilda, um colecionador ou um mestre armeiro, que também pode trocar por equipamento;
 - **reveza perigo e sossego**: depois de cinco respostas tensas seguidas, ou de um chefe, vêm de quatro a sete respostas em que nada ataca,
   nada espreita e a noite anda. Ir ao ferreiro, dormir, comer, tratar feridas, treinar ou comprar também é sossego, a qualquer hora, desde
-  que ninguém esteja lutando com você. Para voltar à briga no meio da pausa, vá atrás (`I hunt a wolf`), ou siga um mistério;
+  que ninguém esteja lutando com você. Para voltar à briga no meio da pausa, vá atrás (`I hunt a wolf`), ou siga um mistério. Fora dela, no
+  mato, um inimigo só pode aparecer quando você anda, procura ou caça, e a chance cresce aos poucos conforme a calma dura;
 - deixa o modelo inventar: em cerca de 1 a cada 3 explorações em lugar selvagem, se houver encontro, ele cria um bicho que não está na
   lista, no nível do lugar. O nível, o HP e o rank das skills são conferidos, e a criatura fica guardada e pode voltar;
 - joga os dados antes de cada ação arriscada e manda o resultado pronto para o modelo narrar;
@@ -450,6 +451,32 @@ venom"), e o código guarda o efeito no inimigo por algumas respostas:
 - **Eles também se escondem de você.** Um inimigo furtivo ataca primeiro, a não ser que uma skill de sentido sua o entregue (Keen Nose, Echo Sight, Life Sense).
 - **Nightwalker:** funda duas ou mais (`I fuse all my stealth skills, call it Nightwalker`). Cresce como a Poison Maker e aprende sozinha, na terceira tentativa, uma arte que você nunca roubou.
 - Para achar esses bichos: `I look for a creature that hides in the shadows`.
+
+**Sentidos.** O motor sabe o que há de verdade em volta: o bicho sorteado para aquele lugar, quantos restam no ninho, quem quer mal a você. Quem tem o sentido certo recebe isso; o modelo só descreve.
+
+- **Sozinhos, eles avisam:** emboscada durante o sono, traição, bebida envenenada e inimigo escondido viram um aviso antes de acontecer, e você decide o que fazer. A chance cresce com o rank e com o número de sentidos.
+- **De propósito, eles mostram:** `I use Argus`, `I press my palm against the ground`, `I sniff the air`, `I search for hidden doors`. Aparece uma linha do System com o que há ali. Se for um bicho, ele ainda não viu você, e o seu primeiro golpe pega de surpresa.
+- **Argus:** funda dois ou mais sentidos (`I fuse Clicker, Keen Nose and Night Vision and call it Argus`). Todo sentido roubado depois entra nela sozinho, e ela melhora. Um sentido que você nunca roubou vem pela metade, e na terceira tentativa ela aprende. Com outro nome ela funciona igual.
+- **Na luta:** Sixth Sense ajuda a desviar, Flaw Sight mostra o ponto fraco, e a Argus no rank D mostra os dois.
+
+| Skill | O que percebe | Onde conseguir cedo |
+| --- | --- | --- |
+| Clicker, Echo Sight | o eco: paredes, corpos, o que é oco | Bark-Skinned Crawler, morcego |
+| Keen Nose, Tracking | cheiro e rastros | lobo, raposa |
+| Night Vision, Keen Eyes | o escuro e o longe | coruja, corvo |
+| Thermal Vision | calor, através de folhas e fumaça | Marsh viper (Lv 8–12), Vein bat (Lv 3–6) |
+| Seismic Sense | passos no chão, túneis, salas escondidas | Quake mole (Lv 5–9), Trapdoor spider |
+| Danger Sense | emboscada, armadilha, quem quer mal a você | Watch hind (Lv 3–6), Nine-winter wolf |
+| Sixth Sense | o golpe antes de ele existir | Luck cat (Lv 6–10), Blink lynx |
+| Mana Sight | magia em objetos e pessoas; no rank B, as fórmulas | Mana moth (Lv 4–7), Rune hound |
+| Appraisal | nível, skills, valor das coisas | Pawn imp (Lv 9–13) |
+| Flaw Sight | onde tudo cede | Thorn shrike (Lv 5–9), Duel mantis |
+| Whisker Sense | o ar se mexendo: passagens, coisas invisíveis | Whisker rat (Lv 2–5) |
+| Sharp Ears | conversas atrás da porta | burro, Dish-eared fox |
+| Static Sense | nervos e músculos, sobretudo na água | Bog eel (Lv 6–10) |
+| Door Sense, Compass Sense, Poison Taste, Life Sense, Thread Sense, Memory Sap | passagens, o caminho de volta, veneno, vida, fios de teia, a memória dos objetos | Hinge rat, pombo, lesma, minhoca, mãe do ninho |
+
+**Escolher a caça.** Diga o bicho, a skill ou o sentido: `I hunt a snake with Thermal Vision`, `I look for a creature with Danger Sense`. Se vive ali e está ao seu alcance, você acha, quase sempre antes que ele veja você, e ninguém do grupo o mata no seu lugar. Se vive em outro lugar, descobre onde. **A presa que você escolheu dá todas as skills que tem**; bicho que só apareceu no caminho dá uma por morte.
 
 **Skills que só existem uma vez.** De vez em quando, mais ou menos um em cada quarenta, um bicho ou uma pessoa comum nasce com uma skill que mais ninguém no mundo tem. Ele é três níveis mais forte que os outros da
 espécie, e a barra da luta mostra uma estrela ao lado do nível. Se você o matar, a skill é sua, e ela nunca mais aparece em outro. Se ele fugir, pode aparecer de novo naquele dia. Como não há cópias, ela cresce quando você vence alguém

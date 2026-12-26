@@ -41,6 +41,13 @@ export function notas(e, x, quem = '') {
         fim: 'A quiet reply from the first line to the last: nothing attacks, nothing is coming, nothing watches, nobody bursts in with bad news. It ends on an open, restful moment, with time to spare, and the next step is his own choice.',
     };
 }
+/** Quem anda, entra, segue ou procura se arrisca. */
+const EXPLORA = /\b(?:walk\w*|go|going|head\w*|enter\w*|explor\w*|follow\w*|travel\w*|march\w*|climb\w*|descend\w*|cross\w*|continue\w*|keep (?:going|moving|walking)|move (?:on|forward|deeper|north|south|east|west)|leave|push on|search\w*|look (?:around|for)|investigat\w*|track\w*|scout\w*|wander\w*|run|ride|swim|step (?:into|inside)|open (?:the|a) (?:door|gate|chest|hatch|trapdoor)|and\w+ (?:até|para|pel[oa])|vou|entro|sigo|exploro|procuro)\b/i;
+/** Um inimigo pode aparecer nesta resposta? Sem isto o modelo recebia um em toda resposta no mato, e punha: até quem parava para fundir skills era atacado. */
+export function podeAparecer(e, pedido, dado) {
+    if (!e.ritmo || buscaPerigo(pedido)) return true; const r = e.ritmo; const p = semFala(pedido); if (!EXPLORA.test(p)) return r.t >= 2 && dado % 100 < 40;   // parado, conversando, arrumando a mochila: só se o perigo já rondava
+    return dado % 100 < (r.t >= 1 ? 60 : Math.min(75, 20 + 13 * (r.c || 0)));   // andando: pouco logo depois do sossego, cada vez mais com a calma
+}
 /** Palavras de susto que o gerador não usa durante a pausa. */
 export const sustos = (pedido) => SUSTO.filter(w => !String(pedido).toLowerCase().includes(w));
 /** O fim do texto deixou ameaça no ar? */

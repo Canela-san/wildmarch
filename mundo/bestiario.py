@@ -110,8 +110,8 @@ b("Silk caterpillar", "silk caterpillar, silk caterpillars, silkworm, silkworms"
   "eats; when it is scared it wraps itself and hopes", "everything", "a tree dressed in white", "enxame", "a hundred on one tree")
 b("Weaver spider", "weaver spider, weaver spiders, orb weaver, orb weavers", (9, 12), "inseto", "mata", {"Silk Weaving": "E", "Web Shot": "E"},
   "builds doors, nets and bells of silk and fights from inside them; cuts one thread and the whole trap falls", "fire, and its own iron thread: it cannot cut it", "a perfect round web with a path left open", "normal", "alone, in a palace of webs")
-b("Marsh viper", "marsh viper, marsh vipers, pit viper, pit vipers", (8, 12), "escamoso", "mata pantano", {"Blood Venom": "E", "Poison Bite": "E"},
-  "one strike from below, then it follows, without hurry, whatever is dying", "cold mornings; it cannot bite what it cannot smell", "no frogs singing", "normal", "alone or a pair")
+b("Marsh viper", "marsh viper, marsh vipers, pit viper, pit vipers", (8, 12), "escamoso", "mata pantano", {"Blood Venom": "E", "Poison Bite": "E", "Thermal Vision": "E"},
+  "waits under leaves for something warm; one strike from below, then it follows, without hurry, whatever is dying", "cold mornings; it strikes at the warmest thing near it, and a torch is warmer than a man", "no frogs singing", "normal", "alone or a pair")
 b("Bark scorpion", "bark scorpion, bark scorpions", (9, 13), "inseto", "mata ruina", {"Rot Venom": "E", "Hard Carapace": "E"},
   "holds with the claws and lets the tail melt a way in", "the joints of the tail; flip it", "a tree weeping black", "normal", "a pair")
 b("Winter widow", "winter widow, winter widows", (10, 14), "inseto", "mata neve subsolo", {"Frost Venom": "E", "Widow Venom": "E"},
@@ -478,6 +478,51 @@ if __name__ == "__main__":
     ch = Counter(c.lower() for x in BICHOS for c in x["chaves"]); print("chaves repetidas:", [c for c, n in ch.items() if n > 1] or "nenhuma")
 
 
+# ------------------------------------------------------------------ os que percebem antes (26/12): de onde saem os sentidos
+b("Vein bat", "vein bat, vein bats", (3, 6), "fera", "mata subsolo ruina", {"Thermal Vision": "F", "Blood Drain": "F"},
+  "lands far away and walks the last steps on its elbows, toward the warmest skin", "mud or a wet cloak over the skin: it goes looking for somebody warmer", "a sleeping cow with a thin red line on its neck", "pequeno", "three or four")
+b("Ember boa", "ember boa, ember boas, boa", (14, 20), "escamoso", "mata subsolo ruina", {"Thermal Vision": "D", "Iron Grip": "D"},
+  "hangs above a path that warm things use, drops, and lets the prey breathe out", "it holds on to the warmest body: throw it a burning cloak and it embraces that", "a branch that is too thick, and dry in the rain", "bruto", "alone")
+b("Ash python", "ash python, ash pythons, python", (28, 36), "escamoso", "montanha subsolo deserto ruina", {"Thermal Vision": "C", "Iron Grip": "C", "Ember Skin": "D"},
+  "sees through walls who is asleep, and comes through the floor", "cold water makes it slow and stupid", "a warm stone where no sun has been", "bruto", "alone")
+b("Quake mole", "quake mole, quake moles", (5, 9), "fera", "mata campo subsolo", {"Seismic Sense": "E", "Dig": "E"},
+  "comes up under whoever walks heavily, takes a boot or a foot, goes down again", "stand still, or throw stones: it bites where the ground shakes; blind in the open", "a line of fresh earth that turns toward him", "pequeno", "a pair")
+b("Trapdoor spider", "trapdoor spider, trapdoor spiders", (10, 15), "inseto", "mata subsolo deserto", {"Seismic Sense": "D", "Ambush": "D"},
+  "one lid, one leap, one pull; it never follows", "step on the lid; it will not come out for what does not walk", "a round place where no leaf lies", "normal", "alone, with others all around")
+b("Deep listener", "deep listener, deep listeners", (30, 38), "demonio", "subsolo ruina", {"Seismic Sense": "B", "Echo Sight": "C"},
+  "keeps an ear the size of a door against the rock and knows every step of the floor", "a great noise far away: it cannot help going", "somebody breathes in when he stops walking", "bruto", "alone")
+b("Watch hind", "watch hind, watch hinds", (3, 6), "fera", "mata campo", {"Danger Sense": "F", "Wind Step": "F"},
+  "harmless, and already looking at whoever thought of killing it; one bark and the whole forest knows", "it does not fear what does not mean harm: pass by, sit down, wait", "a deer that stares at exactly the right bush", "pequeno", "a few")
+b("Nine-winter wolf", "nine-winter wolf, nine-winter wolves", (13, 18), "fera", "mata neve montanha", {"Danger Sense": "D", "Keen Nose": "D"},
+  "outlived every trap; circles, tests, leaves, and comes back at the hour he is tired", "old pride: it will not let a wounded rival walk away", "his own snares, sprung and piled in a neat heap", "normal", "alone")
+b("Luck cat", "luck cat, luck cats", (6, 10), "fera", "cidade ruina mata", {"Sixth Sense": "E", "Light Step": "E"},
+  "is never where the stone lands; scratches the eyes and sits down to wash", "it is curious about a string, a feather, a small closed box", "a cat asleep on the only dry step of the street", "pequeno", "alone")
+b("Blink lynx", "blink lynx, blink lynxes", (17, 23), "fera", "mata montanha neve", {"Sixth Sense": "D", "Maul": "D"},
+  "moves aside before the blow is thought, and lets the enemy tire himself", "attack without choosing where: chance is the one thing it cannot foresee", "tracks that step around a trap nobody has set yet", "normal", "alone")
+b("Mana moth", "mana moth, mana moths", (4, 7), "inseto", "mata ruina subsolo", {"Mana Sight": "E"},
+  "drinks from whoever has the most mana and grows bright with it", "an empty man does not exist for it; a glowing skill in the other hand draws it away", "a blue light that follows spells", "pequeno", "a slow cloud")
+b("Rune hound", "rune hound, rune hounds", (16, 23), "fera", "ruina subsolo cidade", {"Mana Sight": "D", "Tracking": "D"},
+  "bred by mages to find what was hidden from them; follows a spell like a scent, bites the hand that casts", "it was trained: a calm order in an old tongue makes it sit for a moment", "dogs with writing shaved into the fur", "normal", "two on one chain")
+b("Thorn shrike", "thorn shrike, thorn shrikes, shrike, shrikes", (5, 9), "fera", "mata campo", {"Flaw Sight": "E", "Flight": "E"},
+  "picks the eye, the wrist, the loose buckle; hangs what it kills on thorns", "it comes back for what it has already chosen: guard that spot and wait", "mice and one finger, neatly spiked on a hawthorn", "pequeno", "a pair")
+b("Duel mantis", "duel mantis, duel mantises, mantis, mantises", (15, 21), "inseto", "mata campo", {"Flaw Sight": "D", "Ambush": "D"},
+  "bows its head, sways, and waits for the one mistake", "it answers only what moves: a thrown cloak wastes its blow, and it needs a breath to fold the arms again", "a dead knight with one small hole in him", "normal", "alone")
+b("Whisker rat", "whisker rat, whisker rats", (2, 5), "fera", "cidade subsolo ruina", {"Whisker Sense": "F", "Silent Step": "F"},
+  "fights only in the dark, and in the dark it is never touched", "a bellows, a fan, a shout: moving air blinds it", "a candle that leans the wrong way", "pequeno", "four or five")
+b("Blind cricket", "blind cricket, blind crickets, cave cricket, cave crickets", (7, 11), "inseto", "subsolo ruina", {"Whisker Sense": "E", "Leap": "E"},
+  "feels a hand coming through the air and is somewhere else; lands on faces", "still air and a slow hand", "feelers as long as reins, coming out of a crack", "pequeno", "a dozen on the ceiling")
+b("Dish-eared fox", "dish-eared fox, dish-eared foxes", (3, 6), "fera", "mata campo deserto", {"Sharp Ears": "F", "Dig": "F"},
+  "hears a purse being opened two fields away; steals and does not fight unless it is cornered", "a loud noise near those ears knocks it down", "a fox sitting with its head on one side, listening to the ground", "pequeno", "a pair")
+b("Bog eel", "bog eel, bog eels", (6, 10), "fera", "pantano mar", {"Static Sense": "E", "Shock": "E"},
+  "knows every leg in the water; touches one of them, once", "dry land, or a copper pan thrown in as a decoy", "frogs floating on their backs", "normal", "two or three in one pool")
+b("Hinge rat", "hinge rat, hinge rats", (4, 8), "fera", "cidade ruina subsolo", {"Door Sense": "F", "Lockpick": "F"},
+  "lives inside walls and opens them; bites fingers that feel for a latch", "cheese is a legend: it wants keys", "a door that was locked last night", "pequeno", "a family")
+b("Pawn imp", "pawn imp, pawn imps", (9, 13), "demonio", "cidade ruina estrada", {"Appraisal": "E", "Pickpocket": "E"},
+  "tells everybody the price of what they carry, takes the best of it and runs along the gutters", "it cannot leave a thing of real value lying on the ground", "a small voice says a number", "pequeno", "alone or with a rival")
+b("The Hundred-Eyed", "Hundred-Eyed, the Hundred-Eyed", (56, 56), "demonio", "ruina subsolo", {"Sixth Sense": "S", "Danger Sense": "A", "Mana Sight": "A", "Thermal Vision": "A"},
+  "a shepherd of nothing, eyes to the soles of its feet; has already seen this fight and is a little sorry; closes fifty eyes and kills with the other fifty open", "music: it has not slept in a thousand years, and it wants to", "sheep skulls set in rows, all facing the road", "chefe", "alone", trofeu="unsleeping eye")
+
+
 # ------------------------------------------------------------------ bichinhos comuns
 # Não lutam, nunca são sorteados como inimigo e soltos no texto não contam ("a crow caws" é só um corvo).
 # Servem para quem rouba skill: matar um rato do campo rende o passo dele, sempre no rank F.
@@ -489,7 +534,7 @@ miudo("Field mouse", "mouse, mice, field mice, vole, shrew", "Silent Step", "cam
 miudo("Squirrel", "squirrel, squirrels, chipmunk", "Light Step", "mata")
 miudo("Hare", "hare, hares, rabbit, rabbits", "Leap", "campo mata estrada neve")
 miudo("Crow", "crow, crows, raven, ravens, magpie, jay", "Keen Eyes", "campo cidade mata estrada montanha")
-miudo("Sparrow", "sparrow, sparrows, finch, thrush, pigeon, pigeons, dove", "Light Body", "cidade campo mata corte")
+miudo("Sparrow", "sparrow, sparrows, finch, thrush", "Light Body", "cidade campo mata corte")
 miudo("Frog", "frog, frogs, toad, toads", "Swim", "pantano mata")
 miudo("Trout", "trout, carp, minnow, minnows, perch, fish", "Water Breath", "mar pantano mata")
 miudo("Snail", "snail, snails, tortoise, turtle", "Hard Shell", "mata cidade pantano")
@@ -513,3 +558,7 @@ miudo("Pig", "pigs, piglet, hog", "Thick Hide", "campo cidade")
 miudo("Skink", "skink, skinks, slow worm, blindworm", "Slip Free", "mata campo ruina deserto", "escamoso")
 miudo("Cuttlefish", "cuttlefish, small squid", "Vanish", "mar")
 miudo("Crab", "crabs, crayfish", "Iron Grip", "mar")
+miudo("Pigeon", "pigeon, pigeons, dove, doves", "Compass Sense", "cidade campo corte estrada mata")
+miudo("Slug", "slug, slugs", "Poison Taste", "mata cidade pantano ruina")
+miudo("Catfish", "catfish, barbel", "Whisker Sense", "pantano mar")
+miudo("Donkey", "donkey, donkeys, mule, mules", "Sharp Ears", "estrada campo cidade")

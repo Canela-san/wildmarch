@@ -20,7 +20,7 @@ const PELO_NOME = [
     [/\b(?:telepath\w*|(?:mind|thought)[- ]?read\w*|thoughts?)\b/i, 'read'], [/\b(?:hypno\w*|mesmer\w*|trance)\b/i, 'trance'], [/\b(?:illusion\w*|phantasm\w*|phantom\w*|mirage\w*)\b/i, 'mirage'],
     [/\b(?:mind[- ]?control\w*|dominat\w*|dominion|puppet\w*|enthrall\w*|brainwash\w*)\b/i, 'charm'], [/\b(?:nightmare\w*|torment\w*|(?:mind|mental|psychic) (?:tortur\w*|agony))\b/i, 'agony'], [/\b(?:mind|mental|will)[- ]?(?:break\w*|shatter\w*|breaker)\b/i, 'shatter'],
     [/\b(?:empath\w*|emotion sense|heart sense)\b/i, 'emotion'], [/\b(?:emotion\w*|mood)\b/i, 'mood'], [/\b(?:memor(?:y|ies)|amnesia|oblivion)\b/i, 'memory'], [/\b(?:suggest\w*|whispered thought)\b/i, 'plant'], [/\b(?:lull\w*|dream weav\w*|dream walk\w*)\b/i, 'lull'],
-    [/\b(?:danger sense|sixth sense|premonition|intent)\b/i, 'intent'], [/\b(?:truth sense|lie detect\w*|lie sense)\b/i, 'verity'], [/\b(?:mind (?:sense|radar)|presence sense)\b/i, 'detect'], [/\bmind[- ]?link\b/i, 'link'], [/\b(?:psychic|psionic|psycho\w*|mental|mind|brain)\b/i, 'spike'],
+    [/\bintent\b/i, 'intent'], [/\b(?:truth sense|lie detect\w*|lie sense)\b/i, 'verity'], [/\b(?:mind (?:sense|radar)|presence sense)\b/i, 'detect'], [/\bmind[- ]?link\b/i, 'link'], [/\b(?:psychic|psionic|psycho\w*|mental|mind|brain)\b/i, 'spike'],
 ];
 /** As artes da mente de uma skill: as que ela guardou, as da tabela, ou a que o nome diz. [] = não é da mente. */
 export function artesDe(skill, tabela) {

@@ -10,6 +10,7 @@ import * as OF from './oficio.js';
 import * as EF from './efeitos.js';
 import * as MT from './mente.js';
 import * as SB from './sombra.js';
+import * as SE from './sentidos.js';
 import * as CV from './covil.js';
 import * as RT from './ritmo.js';
 
@@ -190,16 +191,23 @@ export function notas(e, op) {
     const daMente = !e.luta && MT.usadas(e, pedido, op.tabela || {}).length > 0;   // o dado de quem mexe numa mente é o do mente.js
     // perigo e sossego se revezam (ritmo.js). Dentro de um ninho com bicho vivo não há sossego, a não ser que ele pare para descansar
     const aqui0 = C.terreno(e.lugar, e.terr); const noNinho = !e.covil?.x && !RT.pacato(pedido) && !!CV.achar(e, { pedido, ultima, B: op.B, terr: aqui0, bravo: C.BRAVO.has(aqui0), sorteio: C.sorteio, vive: () => true, semente });
-    let pausa = noNinho || CENA_FORTE.test(pedido) ? null : RT.pausa(e, { pedido, ultima, luta: e.luta, preso: e.condicoes.includes('Captive'), povoado: ['cidade', 'corte'].includes(aqui0), arrisca: ACEITA.test(pedido) && ESTRANHO.test(pedido) || CONFIA.test(pedido) && Object.entries(e.elenco || {}).some(([n, c]) => c.i >= 2 && c.n >= 3 && e.com.some(x => prim(x) === prim(n)))   // confiar em quem não conhece, dormir sozinho no mato: o risco é dele
+    const cacando = C.querCacar(pedido, op.tabela || {}, op.B);
+    let pausa = noNinho || cacando || CENA_FORTE.test(pedido) ? null : RT.pausa(e, { pedido, ultima, luta: e.luta, preso: e.condicoes.includes('Captive'), povoado: ['cidade', 'corte'].includes(aqui0), arrisca: ACEITA.test(pedido) && ESTRANHO.test(pedido) || CONFIA.test(pedido) && Object.entries(e.elenco || {}).some(([n, c]) => c.i >= 2 && c.n >= 3 && e.com.some(x => prim(x) === prim(n)))   // confiar em quem não conhece, dormir sozinho no mato: o risco é dele
             || DORME.test(pedido) && C.BRAVO.has(aqui0) && !e.com.length || e.condicoes.some(c => /^Wanted in /.test(c) && (op.povoado === c.slice(10) || (e.lugar || '').toLowerCase().includes(c.slice(10).toLowerCase()))), sorteio: C.sorteio(`${semente}pausa${e.dia}${e.hora}${e.exp}`) });
     // ele mesmo puxou um mistério no meio do sossego: a cena é a investigação, sem ataque e sem surpresa, e o sossego que falta continua devido
     const investiga = !!pausa && tramasDe(e, dados, reg).some(f => f.conta(pedido)) && (pausa.motivo === 'pedido' || INVESTIGA.test(pedido)); if (investiga) pausa = null;
-    const luta = C.notas(e, { ...op, eu, carta, paz: papo || !!viagem || daMente || !!pausa || investiga || CALMA.test(pedido) }); Object.assign(escolhas, luta.escolhas); escolhas.luta = luta.luta; if (luta.luta) pausa = null; if (pausa) escolhas.pausa = pausa;
+    const varre = SE.usadas(e, pedido, op.tabela || {}).length > 0;   // quem abre os sentidos acha o bicho antes, e o bicho não o viu
+    const vem = varre || cacando || RT.podeAparecer(e, pedido, C.sorteio(`${semente}vem${e.dia}${e.hora}${e.exp}${String(pedido).length}`));
+    const luta = C.notas(e, { ...op, eu, carta, podeAparecer: vem, varre, paz: papo || !!viagem || daMente || !!pausa || investiga || CALMA.test(pedido) }); Object.assign(escolhas, luta.escolhas); escolhas.luta = luta.luta; if (luta.luta) pausa = null; if (pausa) escolhas.pausa = pausa; const manso = !vem && !luta.luta && !luta.casa && C.BRAVO.has(luta.terr) && !escolhas.oferta;
     const terr = luta.terr; const povoado = ['cidade', 'corte'].includes(terr);
     linhas.push(...luta.linhas);
     if (!luta.luta) { const of = OF.notas(e, pedido, op.tabela || {}, dinheiro, C.sorteio(`${semente}oficio${e.dia}${pedido}`)); linhas.push(...of.linhas); if (of.oficio) escolhas.oficio = of.oficio; }
     const mt = MT.notas(e, { ...op, pedido, rnd, sorteio: C.sorteio, brigando: !!luta.luta, conversa: papo || FALOU.test(pedido) && e.com.length > 0 }); linhas.push(...mt.linhas); if (mt.mente) escolhas.mente = mt.mente; const alerta = 1 - (1 - MT.alerta(e, op.tabela || {})) * (1 - SB.presenca(e, op.tabela || {}) * 0.7);
     const sb = SB.notas(e, { pedido, ultima, tabela: op.tabela || {}, lista: SB.usadas(e, pedido, op.tabela || {}), dado: escolhas.dado, luta: luta.luta, rk: luta.luta && C.rankDoNivel(luta.luta.lv), facil: !!luta.luta && !escolhas.dado }); linhas.push(...sb.linhas); if (sb.furto) escolhas.sombra = sb.furto;
+    const procura = SE.usadas(e, pedido, op.tabela || {}); const gente = Object.entries(e.elenco || {}).filter(([n]) => e.com.some(c => prim(c) === prim(n))).map(([n, c]) => ({ n, i: c.i }));
+    const se = SE.notas(e, { tabela: op.tabela || {}, lista: procura, luta: luta.luta, bicho: luta.luta && op.B?.porNome.get(luta.luta.id), covil: luta.casa, oferta: escolhas.oferta, invento: luta.invento, B: op.B, lugar: e.lugar, terr, calmo: !!pausa, sorteio: C.sorteio, semente, gente, arteDeSombra: (n) => SB.artesDe({ nome: n }, op.tabela || {}).some(a => ['hide', 'blend', 'veil', 'strike'].includes(a)) });
+    linhas.push(...se.linhas); if (se.sentido) escolhas.sentido = se.sentido;
+    const cilada = (oque) => SE.alerta(e, op.tabela || {}, oque);   // o que os sentidos dele percebem antes
     const falta = C.naoTem(pedido, e, op.tabela || {}); if (falta.length) linhas.push(`{{user}} does NOT have ${falta.join(' or ')}: no such power answers. Tell the attempt failing in one plain sentence and what it costs; the rest of the plan goes on with what he really has.`);
     if (op.conhecidos?.length && !luta.luta) linhas.push(`Already known in this town: ${op.conhecidos.map(([w, k]) => `"${w}" means ${k}`).join('; ')}. Use exactly the names, looks and prices of their entries; do not invent other names for them.`);
     const forte = !luta.luta && CENA_FORTE.test(pedido); const calma = !luta.luta && !forte && (CALMA.test(pedido) || !!pausa && !papo && !viagem);
@@ -265,8 +273,8 @@ export function notas(e, op) {
         for (const { f, n } of berco ? [] : vivas.slice(0, 2)) {   // a chegada já é muita coisa: nenhuma trama na primeira resposta
             if (linhas.length && f !== vivas[0].f && n < 4) continue;
             const s = abrir(e, f.id, semente, f.variantes.length); const v = f.variantes[s.v]; const passo = f.estagios[s.p]; if (passo.o && reg && passo.o !== reg) continue;
-            const quer = INVESTIGA.test(pedido) && f.conta(`${pedido}\n${quests}`);
-            const dar = s.k < passo.p.length && (quer ? s.u >= 1 && rnd() < 0.75 : s.u >= 3 && rnd() < 0.3);
+            const quer = (INVESTIGA.test(pedido) || !!escolhas.sentido) && f.conta(`${pedido}\n${quests}`);
+            const dar = s.k < passo.p.length && (quer ? s.u >= 1 && rnd() < (escolhas.sentido ? 0.9 : 0.75) : s.u >= 3 && rnd() < 0.3);
             if (!dar && !quer && !f.conta(quests) && !f.conta(pedido) && (e.condicoes.includes('Captive') || C.BRAVO.has(C.terreno(e.lugar, e.terr)))) continue;   // preso ou no mato, e sem pista para dar: falar da trama aqui só faz o modelo entregá-la pela boca do primeiro que aparece
             if (dar) { escolhas.pistas.push(f.id); escolhas.frases = pedacos(variar(passo.p[s.k], v)); }
             linhas.push(`Thread "${f.titulo}". ${variar(passo.t, v)} ${dar
@@ -279,16 +287,16 @@ export function notas(e, op) {
         const aqui = Object.entries(e.elenco || {}).filter(([n]) => e.com.some(c => prim(c) === prim(n)));
         for (const [n, c] of aqui.slice(0, 2)) {
             linhas.push(cartaDe(N, n, c));
-            if (c.i >= 2 && c.n >= 3 && CONFIA.test(pedido) && rnd() < (c.i === 3 ? 0.6 : 0.3) * (1 - alerta) && (escolhas.traido = true)) { const golpe = carta(`traicao_${N.traicao[terr] ? terr : povoado ? 'cidade' : 'mata'}`, N.traicao[terr] || N.traicao[povoado ? 'cidade' : 'mata']); linhas.push(`This is the moment ${n} was waiting for. The betrayal happens now and it can succeed: ${golpe}.${custoDaTraicao(golpe)}`); }
+            if (c.i >= 2 && c.n >= 3 && CONFIA.test(pedido) && rnd() < (c.i === 3 ? 0.6 : 0.3) * (1 - alerta) && (escolhas.traido = true)) { const golpe = carta(`traicao_${N.traicao[terr] ? terr : povoado ? 'cidade' : 'mata'}`, N.traicao[terr] || N.traicao[povoado ? 'cidade' : 'mata']); const v = cilada('traicao'); if (v.p && rnd() < v.p) linhas.push(SE.avisado(v, `${n} is about to turn on him (${golpe})`)); else linhas.push(`This is the moment ${n} was waiting for. The betrayal happens now and it can succeed: ${golpe}.${custoDaTraicao(golpe)}`); }
         }
         // aceitou a bebida da estranha e contou que está sozinho: quase sempre isso custa
         const lugarRuim = C.BRAVO.has(terr) || povoado || terr === 'qualquer';
         if (lugarRuim && !enc && !escolhas.traido && ACEITA.test(pedido) && ESTRANHO.test(pedido) && rnd() < (EXPOE.test(pedido) ? 0.75 : 0.2) * (1 - alerta)) {
             const k = N.traicao[terr] ? terr : povoado ? 'cidade' : 'mata';
             const golpe = carta(`traicao_${k}`, N.traicao[k]);
-            aoFim(`This trust in a stranger costs you, already decided, and it happens in THIS reply: ${paraVoce(golpe)}. The one you trusted does it. Keep what comes before short: the kindness, one wrong detail, then it happens to "you", in the present tense, step by step. Nobody helps. The reply ends inside the consequence, never before it.${custoDaTraicao(golpe)}`);
+            const v = cilada('copo'); if (v.p && rnd() < v.p) linhas.push(SE.avisado(v, `the stranger means him harm (${golpe})`)); else aoFim(`This trust in a stranger costs you, already decided, and it happens in THIS reply: ${paraVoce(golpe)}. The one you trusted does it. Keep what comes before short: the kindness, one wrong detail, then it happens to "you", in the present tense, step by step. Nobody helps. The reply ends inside the consequence, never before it.${custoDaTraicao(golpe)}`);
         }
-        if (DORME.test(pedido) && C.BRAVO.has(terr) && rnd() < (CUIDADO.test(pedido) ? 0.1 : e.com.length >= 2 ? 0.18 : 0.4) * (1 - alerta)) linhas.push(`The night is not safe: ${carta('noite', N.noite)}. It interrupts the sleep and has consequences.`);
+        if (DORME.test(pedido) && C.BRAVO.has(terr) && rnd() < (CUIDADO.test(pedido) ? 0.1 : e.com.length >= 2 ? 0.18 : 0.4) * (1 - alerta)) { const mal = carta('noite', N.noite), v = cilada('noite'); linhas.push(v.p && rnd() < v.p ? `${SE.avisado(v, mal)} He wakes before it reaches him, with time for one decision.` : `The night is not safe: ${mal}. It interrupts the sleep and has consequences.`); }
         if (op.conv && !enc) { escolhas.morador = op.conv.nome; linhas.push(`If the scene needs one more person, it is ${op.conv.nome}, who lives here (see the entry), in the middle of a day of their own. {{user}} learns the name only when somebody says it. Nobody else new.`); }
         else if (!enc && (povoado || terr === 'estrada' || rnd() < (reg && reg !== 'greywater' ? 0.7 : 0.25)) && linhas.length < 5) {   // elfos e clãs moram no mato e na planície: nomes da terra, para o modelo não inventar os de sempre
             const g = M?.porId[reg]?.gente; const [nf, nm] = g?.f?.length ? [carta(`nomes_f_${reg}`, g.f), carta(`nomes_m_${reg}`, g.m)] : [carta('nomes_f', N.nomes.f), carta('nomes_m', N.nomes.m)];
@@ -298,7 +306,7 @@ export function notas(e, op) {
         if (M && reg && W.PEDE_NOVIDADE.test(pedido)) { const n = W.novidades(e, reg, M, dados, rnd); if (n.linhas.length) { escolhas.ouviu = n.ids; escolhas.gancho = true; linhas.push(`What people here are saying. Two or three of these come up in somebody's own words, half wrong, between other talk: ${n.linhas.join(' / ')}`); } }
         const calmo = povoado || terr === 'estrada' || reg === 'estradas';
         // surpresa: metade das vezes uma coisa que só acontece neste lugar
-        if (!enc && !investiga && (e.semSurpresa ?? 0) >= 2 && linhas.length < 6 && !escolhas.ouviu && rnd() < 0.4) {
+        if (!enc && !investiga && !manso && (e.semSurpresa ?? 0) >= 2 && linhas.length < 6 && !escolhas.ouviu && rnd() < 0.4) {
             const noite = ['dusk', 'evening', 'night', 'late night', 'midnight'].includes(e.hora); const usadas = e.usadas || [];
             const lugar = { neve: 'frio', montanha: 'frio', pantano: 'mata', campo: 'mata', ruina: 'subsolo' }[terr] || terr;
             const livres = (l) => l.filter(x => !usadas.includes(x.i) && (!x.em || x.em === op.povoado) && (x.o === 'qualquer' || x.o === terr || x.o === lugar || (x.o === 'noite' && noite)));
@@ -315,12 +323,13 @@ export function notas(e, op) {
         }
     }
     if (!luta.luta && !calma && !naEstrada && !pausa && !papo && RT.horaDeVoltar(e, C.BRAVO.has(terr), rnd)) linhas.push('The quiet has lasted a while: before this reply ends, one first small sign of trouble at the edge of it, far enough away that {{user}} can follow it, get ready or leave it alone. It does not reach him in this reply.');
-    linhas.push((calma && pausa ? 'The last lines before the [Scene] show something small and ordinary still going on: a cup, a question somebody asked him, work half done. No threat in them.' : 'The last lines before the [Scene] show something seen, said or done, still in motion, and the next move is {{user}}\'s: a fight, a price, an offer or a way out that came up in this reply is still open, not settled for him by the others.') + ' No closing reflection, no summary, no "you realize", no sentence about what the town, the night or the mystery is.');
+    linhas.push((calma && pausa || manso ? 'The last lines before the [Scene] show something small and ordinary still going on: a cup, a question somebody asked him, work half done. No threat in them.' : 'The last lines before the [Scene] show something seen, said or done, still in motion, and the next move is {{user}}\'s: a fight, a price, an offer or a way out that came up in this reply is still open, not settled for him by the others.') + ' No closing reflection, no summary, no "you realize", no sentence about what the town, the night or the mystery is.');
     return { escolhas, texto: `[Director's notes, secret, for this reply only. Obey them, never quote them, never reveal or hint at more than they say.\n- ${linhas.join('\n- ')}]` };
 }
 
 /** Grava na ficha o que foi usado: cartas, pistas e surpresas não se repetem. */
 export function marcar(e, x, texto = '') {
+    if (x?.achei) e.achei = { ...x.achei };
     if (!x?.pergunta) RT.contar(e, x, RT.deixouMedo(texto));
     e.semSurpresa = x?.surpresa === undefined ? (e.semSurpresa ?? 0) + 1 : 0;
     e.semEncontro = x?.encontro ? 0 : (e.semEncontro ?? 2) + 1;
