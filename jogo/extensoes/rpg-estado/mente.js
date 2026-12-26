@@ -136,23 +136,41 @@ const presaDe = (e, nome) => (e.mentes || []).filter(x => mesmaPessoa(x.n, nome)
 function ordem(pedido, a) {
     const f = String(pedido || '').replace(/\(?\s*OOC\b[\s\S]*/i, '').split(/(?<=[.!?;])\s+|\n+/).map(x => x.trim()).filter(Boolean); const x = f.find(t => PEDE[a]?.test(t)) || f.find(t => MENTAL.test(t)) || f[0] || ''; return x.length > 150 ? `${x.slice(0, 147).replace(/\s+\S*$/, '')}...` : x;
 }
+/** "in sela and Mira's minds": os outros que ele citou junto do primeiro, com ou sem maiúscula. */
+function juntos(e, pedido, a0) {
+    if (!a0) return []; const p = semFala(pedido); const nome = (n) => esc(chama(n)); const LIGA = "(?:['’]s)?(?:\\s*,\\s*(?:and\\s+|e\\s+)?|\\s+(?:and|&|e)\\s+)";
+    const gente = (e.com || []).filter(c => !mesmaPessoa(c, a0.nome)); const meio = `(?:(?:${[a0.nome, ...gente].map(nome).join('|')})${LIGA}){0,3}`;
+    return gente.filter(c => new RegExp(`\\b(?:${nome(a0.nome)}${LIGA}${meio}${nome(c)}|${nome(c)}${LIGA}${meio}${nome(a0.nome)})\\b`, 'i').test(p)).slice(0, 3);
+}
+/** "from now on", "always": da rank C para cima fica até ele soltar. */
+const PRA_SEMPRE = /\b(?:always|forever|from now on|permanent\w*|for good|for the rest of (?:his|her|their) (?:life|lives)|para sempre|sempre|permanente\w*)\b/i;
 /** Como a presa aparece no pedido: "Mira", "one on watch". */
 const chama = (n) => { const x = n.replace(/^the /, ''); return /^[A-Z]/.test(x) ? x.split(' ')[0] : x; };
 /** Solta quem ele mandar soltar. Devolve os nomes. */
 export function soltar(e, pedido) {
     const p = semFala(pedido); if (!e.mentes?.length || !/\b(?:release|let go of|set free|free|undo|lift|end|stop controlling|liberto|solto|desfa[çc]o)\b/i.test(p) || !(MENTAL.test(p) || /\b(?:control|hold|command|spell|order)\b/i.test(p) || e.mentes.some(x => p.includes(chama(x.n))))) return [];
-    const citados = e.mentes.filter(x => p.includes(chama(x.n))); const vai = citados.length ? citados : /\b(?:all|every\w*|them|todos)\b/i.test(p) || e.mentes.length === 1 ? e.mentes : []; return [...new Set(vai.map(x => x.n))];
+    // "I let go of Mira's hand", "at the end I walk with Mira": o que foi posto para sempre só sai se ele falar da mente
+    const daMente = MENTAL.test(p) || /\b(?:control|hold|command|spell|order|influence|belie\w+|ideas?|suggestion)\b/i.test(p); if (!daMente && !/\b(?:release|set free|undo|liberto|solto|desfa[çc]o)\b/i.test(p)) return [];
+    const citados = e.mentes.filter(x => p.includes(chama(x.n)) && (daMente || !x.sempre)); const vai = citados.length ? citados : /\b(?:all|every\w*|them|todos)\b/i.test(p) || e.mentes.length === 1 ? e.mentes : []; return [...new Set(vai.map(x => x.n))];
+}
+/** O que ele deixou dentro da cabeça de quem está em cena, dito em toda resposta: é isto que impede o modelo de esquecer. */
+function presos(e, pedido, solta) {
+    const aqui = (e.mentes || []).filter(x => !solta.includes(x.n) && ((e.com || []).some(c => mesmaPessoa(c, x.n)) || new RegExp(`\\b${esc(chama(x.n))}\\b`, 'i').test(pedido))); const grupos = [];
+    for (const x of aqui.slice(-6)) { const g = grupos.find(g => g[0].q === x.q && g[0].a === x.a && g[0].r === x.r && g[0].d === x.d && !!g[0].sempre === !!x.sempre); if (g) g.push(x); else grupos.push([x]); }
+    return grupos.slice(-4).map(g => { const x = g[0], n = g.map(y => y.n).join(' and '), v = g.length > 1; return `Still in ${v ? `the minds of ${n}` : `${n}'s mind`}, put there by {{user}}${x.d === e.dia ? ' today' : ` on day ${x.d}`}, ${ARTES[x.a].n} of rank ${x.r}: "${x.q}". ${x.sempre ? `It does not fade: it is part of who ${v ? 'they are' : `${n} is`} now, until {{user}} takes it back. ` : ''}It holds in this reply: ${v ? 'each of them acts' : `${n} acts`} on it${v ? ' in their own way' : ''}${idx(x.r) < idx('C') ? ', and once a small crack shows' : ' and finds good reasons for it'}.`; });
 }
 /** Fora de luta. op: { pedido, tabela, rnd, M, N, semente, sorteio, brigando, conversa }. Devolve { linhas, fim, mente }. */
 export function notas(e, op) {
     const { pedido = '', tabela, rnd } = op; const linhas = []; let fim = ''; let mente = null;
     const lista = op.brigando ? [] : usadas(e, pedido, tabela);
     if (lista.length) {
-        const mp = [...new Map(lista.map(x => [x.s + (mestreDaMente(e.skills.find(k => k.nome === x.s), tabela) ? x.a : ''), custo(x, e, tabela)])).values()].reduce((a, b) => a + b, 0); const feito = [];
-        if (mp > e.mp) { linhas.push(`{{user}} reaches out with his mind and there is not enough mana left (${e.mp} of ${mp}): nothing answers but a headache. Tell it in one plain sentence.`); return { linhas, fim, mente }; }
-        const a0 = alvo(e, pedido, op); mente = { mp, s: [...new Set(lista.map(x => x.s))], feito, presas: [], solta: [] };
-        for (const x of lista) {
-            const semAlvo = ['detect', 'link'].includes(x.a); const t = semAlvo ? null : a0; const rAlvo = t ? rankDoNivel(t.lv) : 'F'; const preso = t && presaDe(e, t.nome).length;
+        const a0 = alvo(e, pedido, op); const mais = juntos(e, pedido, a0).map(n => ({ ...alvo(e, chama(n), op), nome: n })); // uma mente a mais é mais uma conta de mana
+        const comAlvo = lista.some(x => !['detect', 'link'].includes(x.a));
+        const mp = [...new Map(lista.map(x => [x.s + (mestreDaMente(e.skills.find(k => k.nome === x.s), tabela) ? x.a : ''), custo(x, e, tabela)])).values()].reduce((a, b) => a + b, 0) * (comAlvo ? 1 + mais.length : 1); const feito = [];
+        if (mp > e.mp) { linhas.push(`{{user}} reaches out with his mind and there is not enough mana left (${e.mp} of ${mp}): nothing answers but a headache. Tell it in one plain sentence.`); linhas.push(...presos(e, pedido, [])); return { linhas, fim, mente }; }
+        mente = { mp, s: [...new Set(lista.map(x => x.s))], feito, presas: [], solta: [] };
+        for (const x of lista) for (const quemE of ['detect', 'link'].includes(x.a) ? [null] : [a0, ...mais]) {
+            const semAlvo = ['detect', 'link'].includes(x.a); const t = semAlvo ? null : quemE; const rAlvo = t ? rankDoNivel(t.lv) : 'F'; const preso = t && presaDe(e, t.nome).length;
             let d = idx(rAlvo) - idx(x.r); if (x.a === 'shatter' && t && !preso && !FRACO.test(pedido)) d++;   // quebrar pede uma mente já presa, cansada ou com dor
             let p = d <= -2 ? 0.97 : d === -1 ? 0.92 : d === 0 ? 0.78 : d === 1 ? 0.35 : d === 2 ? 0.08 : 0; if (x.k) p -= 0.2; if (t && p > 0 && (preso || FRACO.test(pedido))) p += 0.2; if (t?.varios) p -= 0.1; if (p > 0) p = Math.min(0.97, p + bonus(e, 'INT')); if (semAlvo) p = x.k ? 0.7 : 1;
             const r = rnd(); const res = r < p ? 'sim' : d >= 0 && r < p + (1 - p) * 0.35 && d < 3 ? 'meio' : d >= 3 || r >= p ? 'nao' : 'meio';
@@ -161,13 +179,12 @@ export function notas(e, op) {
             linhas.push(`{{user}} uses ${x.s} (${x.r}), ${ARTES[x.a].n}${quem ? `, on ${quem}` : ''}. Already decided: it ${res === 'sim' ? 'WORKS' : res === 'meio' ? 'HALF works: a crooked, partial result' : 'does NOT take hold'}.${res === 'nao' ? '' : ` How far it reaches at this rank: ${ate || 'a small push'}. ${COMO[x.a]}${['read', 'memory', 'trance'].includes(x.a) ? NOTA_LEITURA(t?.carta, res === 'meio' ? RANKS[Math.max(0, idx(x.r) - 1)] : x.r, op.N) : ''}`}${
                 t && (res === 'nao' && d >= 0 || res !== 'nao' && d >= 1) ? ` ${t.nome} feels a cold touch behind the eyes, and knows somebody did it.` : res === 'sim' && t ? ' Nobody notices.' : ''} The mana is already counted: no System line for it.`);
             fim += `${fim ? ' ' : ''}${x.s}${t ? ` on ${t.nome}` : ''} ${res === 'sim' ? 'works, and this reply shows what it does' : res === 'meio' ? 'only half works' : 'does not take hold'}.`;
-            if (t && res !== 'nao' && ARTES[x.a].fica) mente.presas.push({ n: t.nome, a: x.a, r: res === 'meio' ? RANKS[Math.max(0, idx(x.r) - 1)] : x.r, d: e.dia, q: ordem(pedido, x.a) });
+            if (t && res !== 'nao' && ARTES[x.a].fica) mente.presas.push({ n: t.nome, a: x.a, r: res === 'meio' ? RANKS[Math.max(0, idx(x.r) - 1)] : x.r, d: e.dia, q: ordem(pedido, x.a), ...(res === 'sim' && idx(x.r) >= idx('C') && PRA_SEMPRE.test(semFala(pedido)) ? { sempre: true } : {}) });
         }
     }
     const solta = soltar(e, pedido); if (solta.length) { (mente ||= { mp: 0, s: [], feito: [], presas: [], solta: [] }).solta = solta; linhas.push(`{{user}} takes his hold out of ${solta.join(' and ')}: show the moment the will comes back, and what is remembered of it.`); }
     // quem ainda carrega o que ele pôs lá dentro
-    const aqui = (e.mentes || []).filter(x => !solta.includes(x.n) && ((e.com || []).some(c => mesmaPessoa(c, x.n)) || new RegExp(`\\b${esc(chama(x.n))}\\b`, 'i').test(pedido)));
-    for (const x of aqui.slice(-2)) linhas.push(`Still in ${x.n}'s mind, put there by {{user}}${x.d === e.dia ? ' today' : ` on day ${x.d}`}, ${ARTES[x.a].n} of rank ${x.r}: "${x.q}". It holds in this reply: ${x.n} acts on it${idx(x.r) < idx('C') ? ', and once a small crack shows' : ' and finds good reasons for it'}.`);
+    linhas.push(...presos(e, pedido, solta));
     // as que nunca dormem
     const pas = (a) => (e.skills || []).filter(k => artesDe(k, tabela).includes(a)).map(k => ({ s: k.nome, r: mestreDaMente(k, tabela) ? rankDaArte(k, a) : k.rank })).sort((x, y) => idx(y.r) - idx(x.r))[0];
     const usou = new Set(lista.map(x => x.a)); const mau = Object.entries(e.elenco || {}).find(([n, c]) => c.i >= 2 && (e.com || []).some(m => mesmaPessoa(m, n))); const sente = [];
@@ -184,8 +201,8 @@ export function alerta(e, tabela) { return Math.max(0, ...(e.skills || []).filte
 /** Depois da resposta: guarda quem ficou preso, solta quem ele soltou. Devolve as linhas do Sistema. */
 export function guardar(e, m) {
     const l = []; e.mentes = (e.mentes || []).filter(x => !(m.solta || []).includes(x.n));
-    for (const x of m.presas || []) { const extra = DURA[x.r]; e.mentes = [...e.mentes.filter(y => !(mesmaPessoa(y.n, x.n) && y.a === x.a)), { ...x, ...(extra === null ? {} : { ate: e.dia + extra }) }].slice(-8); }
-    for (const [s, fs] of Object.entries((m.feito || []).reduce((o, f) => ((o[f.s] ||= []).push(f), o), {}))) l.push(`${s} (${fs[0].r})${fs[0].n ? ` on ${fs[0].n}` : ''}: ${[['sim', 'it works'], ['meio', 'it half works'], ['nao', 'it does not take hold']].map(([k, t]) => [t, fs.filter(f => f.res === k)]).filter(([, l]) => l.length).map(([t, l]) => fs.length > 1 ? `${t} (${l.map(f => ARTES[f.a].n).join(', ')})` : t).join(', ')}.`);
+    for (const x of m.presas || []) { const extra = DURA[x.r]; e.mentes = [...e.mentes.filter(y => !(mesmaPessoa(y.n, x.n) && y.a === x.a)), { ...x, ...(extra === null || x.sempre ? {} : { ate: e.dia + extra }) }]; while (e.mentes.length > 8) { const i = e.mentes.findIndex(y => !y.sempre); e.mentes.splice(Math.max(0, i), 1); } }   // cabem oito; as que são para sempre saem por último
+    for (const [s, fs] of Object.entries((m.feito || []).reduce((o, f) => ((o[f.s] ||= []).push(f), o), {}))) l.push(`${s} (${fs[0].r})${fs[0].n ? ` on ${[...new Set(fs.map(f => f.n))].filter(Boolean).join(' and ')}` : ''}: ${[['sim', 'it works'], ['meio', 'it half works'], ['nao', 'it does not take hold']].map(([k, t]) => [t, fs.filter(f => f.res === k)]).filter(([, l], i, tudo) => l.length).map(([t, l]) => { const artes = [...new Set(fs.map(f => f.a))].length > 1, gente = new Set(fs.map(f => f.n)).size > 1 && l.length < fs.length; return artes || gente ? `${t} (${[...new Set(l.map(f => [artes ? ARTES[f.a].n : '', gente ? f.n : ''].filter(Boolean).join(' on ')))].join(', ')})` : t; }).join(', ')}${(m.presas || []).some(p => p.sempre) ? ', and it stays until you release it' : ''}.`);
     if (l.length && m.mp) l[l.length - 1] += ` MP -${m.mp}.`; for (const n of m.solta || []) l.push(`${n} is free of your hold.`);
     if (!e.mentes.length) delete e.mentes; return l;
 }

@@ -1697,7 +1697,8 @@ export function processar(cru, anterior, op) {
     // ele saiu para caçar um bicho ou uma skill ("a snake with Thermal Vision"): fica marcado até ele matar a presa, ou por dois dias
     if (op.alvo) e.alvo = { ...op.alvo, d: e.dia }; else if (e.alvo && e.dia - e.alvo.d > 2) delete e.alvo;
     const cacada = (n) => !!e.alvo && ((e.alvo.n || []).includes(n) || !!e.alvo.a && (tabela[n]?.sente || []).includes(e.alvo.a));
-    const serie = m0 && op.pegarSempre && op.presas?.length && e.hp > 0 && (!op.dado?.vive || op.dado.escapou);
+    const nomeadas = [...new Set(morreu)].filter(id => String(op.msgUsuario || '').toLowerCase().includes(id.toLowerCase())).length;   // o texto matou, com linha, mais de um dos que ele nomeou
+    const serie = m0 && op.pegarSempre && (op.presas?.length || nomeadas > 1) && e.hp > 0 && (!op.dado?.vive || op.dado.escapou);
     // a skill Thief pega tudo sozinha, mesmo quando o modelo esquece de dizer
     if (m0 && !serie && op.pegarSempre && morreu.length && !ganhas.length && m0.ultimo) {
         const linhas = []; const minha = (n) => e.skills.some(s => chaveNome(s.nome) === chaveNome(n) || EF.faz(s, tabela) && EF.ingrediente(n, EF.faz(s, tabela), tabela) && (EF.faz(s, tabela) === 'sentido' ? SE.artesDe({ nome: n }, tabela) : EF.tiposDaSkill({ nome: n }, tabela)).every(t => (s.tipos || []).includes(t)));   // a que a mestra já sabe também é dele
@@ -1743,8 +1744,8 @@ export function processar(cru, anterior, op) {
         // a primeira morreu "a row of legs at a time" e o modelo esqueceu a linha: se o dado a deu e a caça seguiu para as outras, ela caiu
         const primeira = op.alvo?.id && (morreu.includes(op.alvo.id) || !op.dado?.escapou && op.dado?.res !== 'ruim') ? [{ id: op.alvo.id, lv: (anterior.luta?.id === op.alvo.id ? anterior.luta.lv : 0) || m0.visto(op.B.porNome.get(op.alvo.id)) || C.nivelDe(op.B.porNome.get(op.alvo.id), e, m0.semente) }] : [];
         // o dado disse que ele não a acharia, mas o texto a matou com linha e tudo: vale o que ele leu
-        const lidas = [...new Set(morreu)].filter(id => id !== op.alvo?.id && !op.presas.some(p => p.id === id) && String(op.msgUsuario || '').toLowerCase().includes(id.toLowerCase()) && !CH.ehChefe(op.B.porNome.get(id)?.porte)).map(id => ({ id }));
-        for (const { id, lv } of [...primeira, ...op.presas, ...lidas]) {
+        const lidas = [...new Set(morreu)].filter(id => id !== op.alvo?.id && !(op.presas || []).some(p => p.id === id) && String(op.msgUsuario || '').toLowerCase().includes(id.toLowerCase()) && !CH.ehChefe(op.B.porNome.get(id)?.porte)).map(id => ({ id }));
+        for (const { id, lv } of [...primeira, ...(op.presas || []), ...lidas]) {
             const b = op.B.porNome.get(id); if (!b) continue; const linhas = [];
             if (!morreu.includes(id)) {
                 if (!new RegExp(`\\b${esc(b.nome.split(' ').at(-1))}`, 'i').test(prosa)) continue;   // o texto nem chegou nela: fica para a próxima
