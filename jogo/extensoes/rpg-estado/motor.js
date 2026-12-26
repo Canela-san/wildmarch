@@ -1738,7 +1738,9 @@ export function processar(cru, anterior, op) {
     // "I hunt a thought louse, then a sorrow finch": cada presa da mensagem que o dado já deu a ele rende tudo o que sabia, uma vez
     if (serie) {
         const dadas = Object.fromEntries(Object.entries(copias).map(([n, c]) => [n, c.n]));   // o que as linhas do modelo já entregaram
-        for (const { id, lv } of [...(op.alvo?.id && morreu.includes(op.alvo.id) ? [{ id: op.alvo.id }] : []), ...op.presas]) {
+        // a primeira morreu "a row of legs at a time" e o modelo esqueceu a linha: se o dado a deu e a caça seguiu para as outras, ela caiu
+        const primeira = op.alvo?.id && (morreu.includes(op.alvo.id) || !op.dado?.escapou && op.dado?.res !== 'ruim') ? [{ id: op.alvo.id, lv: (anterior.luta?.id === op.alvo.id ? anterior.luta.lv : 0) || m0.visto(op.B.porNome.get(op.alvo.id)) || C.nivelDe(op.B.porNome.get(op.alvo.id), e, m0.semente) }] : [];
+        for (const { id, lv } of [...primeira, ...op.presas]) {
             const b = op.B.porNome.get(id); if (!b) continue; const linhas = [];
             if (!morreu.includes(id)) {
                 if (!new RegExp(`\\b${esc(b.nome.split(' ').at(-1))}`, 'i').test(prosa)) continue;   // o texto nem chegou nela: fica para a próxima
