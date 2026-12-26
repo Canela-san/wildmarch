@@ -228,7 +228,7 @@ export function soDele(pedido) {
         .replace(new RegExp(`\\b(?:ask\\w*|wonder\\w*|know|learn|find out|figure out|understand|hear|remember|recall|talk\\w*|chat\\w*|speak\\w*|discuss\\w*|listen\\w*|inquire\\w*|tell (?:me|us)|told|explain\\w*|describe\\w*)\\b(?:(?!\\b(?:and|then) (?:I |then )?(?:${GOLPEAR}|throw|finish)\\b)[^,.;!?\\n])*?\\b(?:about|what|who|whom|whose|why|how|where|when|which|whether|if|of)\\b(?:(?!\\b(?:and|then|while|before) (?:I |then )?(?:${GOLPEAR}|throw|finish|run|jump|grab|draw)\\b)[^,.;!?\\n])*`, 'gi'), ' ')
         .replace(new RegExp(`\\b(?:what|who|whoever|whatever|which|that|how many \\w+|how much \\w+) (?:(?:has|have|had|just|did|do|does|is|are|was|were|been|\\w+ly) )*(?:attacked|attacks|killed|kills|hits?|shot|cuts?|stabbed|struck|fights|fought|hunts|hunted|ambushed|bit|bites|kicked|smashed|crushed|slashed)\\b`, 'gi'), ' ')
         .replace(new RegExp(`\\b(?:was|were|been|being|got|get|gets) (?:\\w+ly )?(?:attacked|killed|hit|shot|cut|stabbed|struck|crushed|ambushed|hunted|slashed|kicked)\\b`, 'gi'), ' ')
-        .replace(/\b(?:about|of|after|before|during|since|from|for|on|over|until|regarding|survived?|witness(?:ed)?) (?:(?:the|this|that|his|her|their|its|your|my|our|last|first|second|recent|yesterday's|all|these|those|any|another) )+(?:(?!I )[\w'’-]+ ){0,2}?(?:attacks?|fights?|hunts?|killings?|kills?|shots?|cuts?|strikes?|ambush(?:es)?)\b/gi, ' ')
+        .replace(/\b(?:about|of|after|before|during|since|from|for|on|over|until|regarding|survived?|witness(?:ed)?) (?:(?:the|this|that|his|her|their|its|your|my|our|last|first|second|recent|yesterday's|all|these|those|any|another) )+(?:(?!(?:I|and|then|or|but) )[\w'’-]+ ){0,2}?(?:attacks?|fights?|hunts?|killings?|kills?|shots?|cuts?|strikes?|ambush(?:es)?)\b/gi, ' ')
         .replace(/\b(?:hunters?|huntress(?:es)?|fighters?|killers?|attackers?|shooters?|fighting (?:pits?|rings?|styles?|stances?)|hunting (?:knife|knives|lodge|party|parties|dogs?|trips?|bows?|gear|grounds?|trails?|horns?)|shooting (?:range|stars?)|cutting boards?)\b/gi, ' ')
         .replace(/\bfinish\w* (?:up |off )?(?:my|our|\w+ing|the (?:\w+ )?(?:meal|food|drink|ale|beer|wine|tea|soup|stew|bread|plate|bowl|cup|mug|work|chores?|quest|story|tale|conversation|talk|book|page|letter|lesson|class|training|exam|test|dinner|breakfast|lunch|supper|prayer|song|bath|shift|preparations?|repairs?|potion|contract))\b/gi, ' ');
 }
@@ -326,7 +326,8 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     const pulou = /\(\s*OOC\b[^)]*\b(?:skip|later|ahead|pass(?:es|ed)?|days?|weeks?|months?)\b/i.test(pedido || '');
     let luta = e.luta && !pulou ? { ...e.luta } : null;
     // "I fuse Poison Bite and ..." não é ataque, e o corpo do que acabou de morrer não volta a lutar
-    const falaDeMatar = ATACA.test(soDele(FUNDE.test(pedido || '') ? Object.keys(tabela).reduce((t, n) => t.replace(new RegExp(esc(n), 'gi'), ' '), pedido) : pedido || ''));
+    const derruba = !!e.covil && !op.paz && CV.emMassa(pedido);   // "I bring the roof down on them": num ninho, isso também é atacar
+    const falaDeMatar = derruba || ATACA.test(soDele(FUNDE.test(pedido || '') ? Object.keys(tabela).reduce((t, n) => t.replace(new RegExp(esc(n), 'gi'), ' '), pedido) : pedido || ''));
     const sombra = SB.pagas(e, SB.usadas(e, pedido, tabela)).pode; const pedidas = SB.artesPedidas(pedido); const calado = sombra.some(SB.fere) || pedidas.includes('strike') || pedidas.includes('kill');   // "I backstab the guard"
     const cacaSombra = SB.PROCURA.test(pedido || '') && QUER[0][0].test(pedido);
     const comMente = MT.ataca(e, pedido, tabela);   // "I send a psychic pulse at the wolf" não tem palavra de golpe
@@ -359,7 +360,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     const preso = (e.condicoes || []).includes('Captive'); if (preso && luta && !falaDeMatar && !calado && !comMente) luta = null;
     // "I fuse all my stealth skills": juntar não é usar. O trecho da fusão sai da conta; o que ele fizer depois ainda vale
     const semSkills = String(pedido || '').replace(/\b(?:fus(?:e|es|ing)|merg(?:e|ing)|combin(?:e|ing)|fundo|junto)\b.*?(?=[,;]?\s+(?:and )?then\b|[.;!?]|\band I\b|$)/gi, (t) => (/\b(?:skills?|powers?|arts?|call(?:ed)?)\b/i.test(t) || Object.keys(tabela).some(n => t.toLowerCase().includes(n.toLowerCase())) ? ' ' : t));
-    let tipo = (comMente || calado) && luta ? 'luta' : tipoDeAcao(semSkills, !!luta);
+    let tipo = (comMente || calado || derruba && casa && !casa.limpo) && luta ? 'luta' : tipoDeAcao(semSkills, !!luta);
     if (luta && e.luta && !calado && !comMente && SB.FOGE.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) && (tipo !== 'luta' || !ATACA.test(soDele(pedido)) || sombra.some(SB.some))) tipo = 'fuga';
     if (!luta && tipo !== 'luta') {   // apagar rastro e mudar a janela não têm contra quem dar errado; sumir para passar por alguém tem
         if (cacaSombra || sombra.length && sombra.every(x => ['trail', 'mask'].includes(x.a))) tipo = tipo === 'furtivo' ? null : tipo;
@@ -389,7 +390,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         const dura = luta ? Math.max(0, PORTE[luta.porte].dura - aj.dura - eu.dura - sb.dura) : 0;
         const d = rolar(e, tabela, luta, tipo, pedido, rnd, aj); escolhas.dado = d; if (sb.surpresa) d.surpresa = true; if (sb.mata && !['chefe', 'apice'].includes(luta.porte) && d.res !== 'ruim') d.mata = sb.mata.s;
         if (preso && luta && d.dano) { d.dano = Math.max(0, Math.min(d.dano, e.hp - 1, Math.round(e.hpMax * 0.2))); d.preso = true; }   // surra em mercadoria não mata
-        if (bando && tipo === 'luta' && !d.mata) { caem = CV.lote(covil, d.res, casa, rnd); if (caem) d.lote = caem; }
+        if (bando && tipo === 'luta' && !d.mata) { caem = CV.lote(covil, d.res, { ...casa, guarda: luta.lv >= e.lv + 3 }, rnd); if (caem && derruba) caem = Math.max(caem, Math.min(casa.resta, caem * 2)); if (caem) d.lote = caem; }
         if (luta) {
             const so = tipo === 'luta' && skillSozinha(e, luta, pedido, ultima, tabela, B, semente); if (so) escolhas.sozinha = so.k.nome;
             const ap = EF.aplicar(luta.ef, d.res === 'ruim' ? [] : EF.usadas(e, so ? so.k.nome : pedido, tabela).filter(x => !(op.eu && x.t === op.eu.t && (x.s === op.eu.s || x.s === 'what is at hand'))), bicho, rk);
@@ -406,7 +407,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
             const pode = luta.r >= dura && d.res !== 'ruim';
             const corpo = corpoDe(luta, B);
             const uma = carta(`morte_${corpo}`, N.mortes[corpo] || N.mortes.humano);
-            t += caem ? ` ${caem === 1 ? 'This one dies' : `Exactly ${caem} of them die`} in this reply${d.res === 'misto' ? ', at a price' : ''}${caem > 1 ? ', in ones and twos, each death shown and no two alike' : ''}; one of them like this: ${uma}. After the last of these deaths comes one line: **[System] ${b0(luta, B)} killed${caem > 1 ? ` (x${caem})` : ''}.** ${escolhas.covil.sai ? '' : 'Others are still coming when the reply ends.'}` : pode ? ` The enemy may die in this reply${d.res === 'misto' ? ', at a price' : ''}; if it does, let it be like this and like no death before it: ${uma}.` : ' The enemy does NOT die in this reply.';
+            t += caem ? ` ${caem === 1 ? 'This one dies' : `Exactly ${caem} of them die`} in this reply${d.res === 'misto' ? ', at a price' : ''}${caem > 1 ? ', in ones and twos, each death shown and no two alike' : ''}; one of them like this: ${uma}. After the last of these deaths comes one line: **[System] ${b0(luta, B)} killed${caem > 1 ? ` (x${caem})` : ''}.** ${derruba ? 'What he brought down, burned or flooded kills them, and each of those deaths is his kill, inside that number. ' : ''}${escolhas.covil.sai ? '' : 'Others are still coming when the reply ends.'}` : pode ? ` The enemy may die in this reply${d.res === 'misto' ? ', at a price' : ''}; if it does, let it be like this and like no death before it: ${uma}.` : ' The enemy does NOT die in this reply.';
         }
         if (d.dano >= e.hpMax * 0.35 && d.dano < e.hp && (e.feridas || []).filter(f => !f.leve).length < 3) {
             d.ferida = carta('ferida', N.feridas.filter(f => !e.condicoes.includes(f)));

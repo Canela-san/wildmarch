@@ -263,7 +263,7 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 - oferece ao modelo, a cada cena em lugar perigoso, três criaturas da lista que vivem ali e cabem no nível do lugar, com as skills e o primeiro
   sinal de cada uma. Na cidade, às vezes, oferece gente (valentão de beco, duelista, assassino). Chefes só aparecem pelas tramas;
 - quando a cena vira um **ninho** (casulos, teias, "it is a nest"), ele passa a ter dono: só saem dali bichos daquela família, vários por
-  resposta, e o dado diz quantos caem. O ninho tem tamanho: os comuns primeiro, um guarda mais forte da metade em diante, a mãe no fim. Limpo,
+  resposta, e o dado diz quantos caem. O ninho tem tamanho: os comuns primeiro, um guarda mais forte da metade em diante, a mãe no fim. Fogo, enchente ou a casa derrubada em cima deles (`I bring the roof down on the spiders`) matam o dobro, e contam como seus. Limpo,
   não enche de novo. Você também pode procurar um (`I look for a spider nest`). Valem aranhas, formigas, vespas, besouros, lobos, cobras e kobolds;
 - deixa o modelo inventar: em cerca de 1 a cada 3 explorações em lugar selvagem, se houver encontro, ele cria um bicho que não está na
   lista, no nível do lugar. O nível, o HP e o rank das skills são conferidos, e a criatura fica guardada e pode voltar;
@@ -333,9 +333,10 @@ Uma régua só para gente, monstros e skills (fica em `mundo/poder.py`):
   horas de história e uma séria em 12; no E, 3 e 8; no D, 2 e 5. Cada resposta vale pelo menos uma hora (meia, em luta), e dormir vale a noite
   toda. Queimadura e ácido levam o dobro. Maldição, fome e prisão não passam assim. No rank A voltam dedos, e no S um membro, em um dia.
 - **Subir o rank de uma skill:** cópia do mesmo rank vale 3 pontos e do rank logo abaixo vale 1. Mais fraca que isso não
-  ensina nada, então inseto leva uma skill no máximo até o E. Usar a skill contra alguém do rank dela dá 1 ponto, e
+  ensina nada, então inseto F leva uma skill no máximo até o D (12 cópias dele do E em diante). Usar a skill contra alguém do rank dela dá 1 ponto, e
   treinar também, uma vez por dia ("I practise throwing my web at a branch"). Copiar
-  de um rank maior leva a skill direto para ele. São 5 cópias de F para E e 30 de A para S.
+  de um rank maior leva a skill direto para ele. Contando a primeira, são 3 cópias de F para E, 4 de E para D, 6 de D para C, 8 de C para B,
+  10 de B para A e 15 de A para S.
 - **S+:** só fundindo duas skills S.
 
 **Veneno, ácido, fogo, gelo, teia, choque, sangramento.** Cite a skill na mensagem, ou só a palavra ("coat my blade with
@@ -368,10 +369,10 @@ venom"), e o código guarda o efeito no inimigo por algumas respostas:
 | Hollow Venom | bebe a mana da vítima | Mana tick |
 | Fever Venom | **para usar em você mesmo:** força e agilidade, pagas com HP | Fever shrew, Quickblood hare |
 
-- **Matar em bando conta de verdade:** pisou em 10 aranhinhas, são 10 cópias, divididas entre as skills delas (5 de Web Shot e 5 de Poison Bite, o que já leva as duas ao rank E).
+- **Matar em bando conta de verdade:** pisou em 10 aranhinhas, são 10 cópias, divididas entre as skills delas (5 de Web Shot e 5 de Poison Bite, o que já passa as duas do rank E).
 - **Poison Maker:** funda dois ou mais venenos (`I fuse all my venoms, call it Poison Maker`). Ela guarda os tipos que entraram e, daí em diante, todo veneno novo que você roubar
   entra nela sozinho. Ela nasce no rank F e cresce devagar: um **tipo novo** enche uma boa parte da barra (40% se for do rank dela, 20% se for um rank abaixo), e o **mesmo veneno de novo** enche pouco
-  (nove cópias F de F para E). Com venenos F ela chega ao E no 3º tipo e ao D perto do 8º; dali para cima, só com venenos melhores. O veneno mais forte do que ela continua com a força dele: `frostbite (E)`.
+  (sete cópias F de F para E). Com venenos F ela chega ao E no 3º tipo e ao D perto do 8º; dali para cima, só com venenos melhores. O veneno mais forte do que ela continua com a força dele: `frostbite (E)`.
   Para pôr um que você guardou solto: `I add Rot Venom to my Poison Maker`. Na luta, diga o tipo e a dose: `a concentrated paralyzing venom`, `a weak freezing mist`. Tipo que você nunca roubou também sai, pela metade, e na terceira vez ela aprende de vez.
   Bastam **dois** venenos para criá-la; não é preciso achar todos os bichos.
 - **Web Shot** abre um tipo de seda por rank: linha para se balançar no D; fio de ferro, seda à prova de fogo e pano no C. **Silk Weaving** (Silk caterpillar, Weaver spider) faz pano para vender.

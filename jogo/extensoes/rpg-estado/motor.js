@@ -265,7 +265,7 @@ function acertarFeridas(e) { if (e.feridas?.length) e.feridas = e.feridas.filter
 export function migrar(e) {
     if (e.condicoes?.some(FRASE)) e.condicoes = e.condicoes.filter(c => !FRASE(c));
     acertarFeridas(e);
-    if ((e.v || 1) >= 2) return e;
+    if ((e.v || 1) >= 2) { for (const s of e.skills || []) if (metaDoRank(s) && s.prog >= metaDoRank(s)) somar(s, 0); return e; }   // a régua ficou mais curta: o que ele já juntou conta
     const base = { F: 0, E: 5, D: 25, C: 125, B: 625, A: 3125 };
     for (const s of e.skills) {
         if (s.rank === 'SS') s.rank = 'S+';

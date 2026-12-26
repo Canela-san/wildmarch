@@ -23,7 +23,8 @@ DANO = dict(zip(RANKS, ("1.2", "1.4", "1.7", "2.1", "2.7", "3.5", "4.5", "6")))
 # besouro F leva uma skill até E e um pouco além; para chegar em C é preciso caçar coisa de rank D e C.
 # Cópia de rank maior: a skill passa direto para o rank dela. Usar a skill em luta contra alguém do rank dela ou mais: 1 ponto.
 # S -> S+ não vem de cópias: só fundindo duas skills S.
-META = dict(zip(RANKS, (15, 24, 36, 48, 60, 90, None, None)))
+# Em cópias do mesmo rank: 3, 4, 6, 8, 10 e 15 (46 do F ao S).
+META = dict(zip(RANKS, (9, 12, 18, 24, 30, 45, None, None)))
 PONTOS_COPIA = 3
 
 # Diferença de rank: contra alguém de rank maior, cada rank de diferença corta o efeito da skill pela metade.

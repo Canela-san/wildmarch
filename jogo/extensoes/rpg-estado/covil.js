@@ -75,7 +75,10 @@ export function elenco(e, c, op) {
     return { grande: guarda || base, guarda: !!guarda, miudos: pequenos, mae: mae && (parte >= 0.75 || chama) ? mae : null, chama, resta: Math.max(0, c.t - c.n), limpo: !!c.x || !mae && c.n >= c.t };   // vazio: a mãe morreu, ou não há mãe e todos caíram
 }
 
-/** Quantos caem nesta resposta, pelo dado. */
+/** Derrubar a casa em cima deles, pôr fogo ou alagar: morre muito mais do que na faca, e quem fez isso foi ele. */
+const MASSA = /\b(?:collaps(?:e|es|ing)|cave[- ]?in|bring(?:ing)? (?:\w+ ){0,5}down|(?:roof|ceiling|house|shack|beams?|walls?|floor|cellar)\b[^.!?]{0,30}\b(?:down|falls?|fall(?:ing)?|on top of (?:them|it))|bury (?:them|it|the)|(?:burn|torch) (?:\w+ ){0,3}(?:them|it|nest|webs?|house|shack|cellar|silk|eggs?|place|down)|(?:set|sets|setting) (?:\w+ ){0,4}(?:on fire|ablaze|alight)|set fire|flood (?:\w+ ){0,2}(?:them|it|nest|cellar)|explo(?:de|sion)|desab\w*|derrub\w*|desmoron\w*|incendi\w*|(?:queim\w*|bot\w* fogo|taco fogo|ponho fogo))\b/i;
+export const emMassa = (pedido) => MASSA.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' '));
+/** Quantos caem nesta resposta, pelo dado. guarda: um bicho bem mais forte do que ele (três níveis ou mais) cai um por vez, mesmo com a luta já começada. */
 export function lote(c, res, el, rnd) {
     if (el.guarda) return res === 'ruim' ? 0 : 1; const [a, b] = { otimo: [4, 6], bom: [3, 4], misto: [2, 2], ruim: [0, 0] }[res] || [3, 4]; return Math.min(Math.max(1, el.resta), a + Math.floor(rnd() * (b - a + 1))) * (res === 'ruim' ? 0 : 1);
 }

@@ -48,7 +48,7 @@ export const ehArte = (t) => !!MT.ARTES[t]; export const ehSombra = (t) => !!SB.
 /** O que ela cria: 'veneno', 'teia', 'mente', 'sombra' ou ''. */
 export const faz = (skill, tabela) => skill?.faz || tabela[skill?.nome]?.faz || '';
 // ---- as mestras (Poison Maker, Mind Sovereign, Nightwalker) crescem devagar: começa no F e vive do que ele põe nela. Tipo novo enche uma boa parte da barra; o mesmo veneno de novo, um pouco.
-export const META_MESTRE = { F: 18, E: 30, D: 48, C: 72, B: 100, A: 140, S: null, 'S+': null };
+export const META_MESTRE = { F: 14, E: 20, D: 30, C: 45, B: 60, A: 84, S: null, 'S+': null };
 const TIPO_NOVO = [0.4, 0.2, 0.1, 0.05], MESMO = [2, 1, 0.25];   // por quantos ranks o veneno está abaixo dela; acima dela vale 0.6 e 4
 export const FAMILIAS = ['veneno', 'mente', 'sombra'];
 export const mestreDeVeneno = (k) => FAMILIAS.includes(k?.faz) || ['Poison Maker', 'Mind Sovereign', 'Nightwalker'].includes(k?.nome);
