@@ -931,7 +931,7 @@ export function processar(cru, anterior, op) {
     const antesGanhas = anterior.ganhas || [];
     let nivelDito = 0;   // nível que o modelo anunciou; se a conta não confirmar, some também das falas
     const dadoEscrito = !!op.dado?.dano && new RegExp(`HP\\s*[-−–]\\s*${op.dado.dano}\\b|[-−–]\\s*${op.dado.dano}\\s*HP`, 'i').test(cru.replace(/^\s*\[Scene:.*$/gim, ''));   // na linha de cena não conta: "HP -281 (Critical)"
-    const m0 = op.B ? { B: op.B, tabela, semente: op.semente || '', visto: (b) => op.presas?.find(p => p.id === b.nome)?.lv ?? op.visto?.(b), ultimo: null, get bichos() { return e.bichos; } } : null; const morreu = [];
+    const m0 = op.B ? { B: op.B, tabela, semente: op.semente || '', visto: (b) => op.presas?.find(p => p.id === b.nome)?.lv ?? op.visto?.(b), ultimo: null, daSerie: op.presas?.length ? [op.alvo?.id, ...op.presas.map(p => p.id)].reduce((t, id) => { for (const [n, r] of Object.entries(op.B.porNome.get(id)?.skills || {})) if (!t[n] || RANKS.indexOf(r) > RANKS.indexOf(t[n])) t[n] = r; return t; }, {}) : null, get bichos() { return e.bichos; } } : null; const morreu = [];
     let cena = null; let expTotal = 0; let danoHp = 0; let gastoMp = 0; let mpOutras = 0; let hpExato = null; let mpExato = null;
     const ehJogador = (cab) => { const n = limpo(cab).split(/\s+[-–(|]\s*|,/)[0]; return !n ? null : mesmaPessoa(n, jogador) || /^(you|your status|player)$/i.test(n) || /reincarnator/i.test(cab); };
     const sys = (t) => `**[System] ${t.replace(/\*\*/g, '').trim()}**`;

@@ -701,6 +701,7 @@ export function expCerta(l, x, e, m, abate) {
 }
 /** Rank com que uma skill pode ser roubada: o do bestiário, ou no máximo o do inimigo. */
 export function rankDoRoubo(nome, rank, l, e, m) {
+    if (m.daSerie?.[nome]) return m.daSerie[nome];   // várias presas na mesma mensagem: o rank é o do bicho que sabia
     const luta = daLinha(l, e, m) || m.ultimo; const b = luta && m.B.porNome.get(luta.id);
     if (b?.skills[nome]) return b.skills[nome];
     const dele = luta?.skills || m.bichos?.[luta?.id]?.s || {}; const igual = Object.keys(dele).find(k => k.toLowerCase() === nome.toLowerCase()); if (igual) return dele[igual];   // criatura inventada: a skill sai com o rank que ela mostrou
