@@ -18,6 +18,7 @@ import * as C from './combate.js';
 import * as W from './mundo.js';
 import { citado, genteDoMundo } from './nomes.js';
 import { skillsDaVez } from './efeitos.js';
+import { explica } from './atributos.js';
 
 const PASTA = '/scripts/extensions/third-party/rpg-estado';
 const LOREBOOK = 'Ardenfall - Mundo';
@@ -118,7 +119,7 @@ function aoReceber(id, tipo) {
     try {
         const x = lerEscolhas(id); const d = x?.dado; if (d) m.extra.rpgDado = { tipo: d.tipo, res: d.res, p: d.p }; else if (!emenda) delete m.extra.rpgDado;
         if (x?.luta && !antes.luta) antes.luta = x.luta; if (x?.comeco && !antes.regiao && !antes.lugar) { antes.regiao = x.comeco; if (x.preso && !antes.condicoes.includes('Captive')) antes.condicoes.push('Captive'); }
-        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, oferta: x?.oferta, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sombra: x?.sombra, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco });
+        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, oferta: x?.oferta, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sombra: x?.sombra, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco, covil: x?.covil });
         D.atualizar(r.estado, r.corpo, pedido, tramas, semente(), N);
         D.marcar(r.estado, x); D.conheceu(r.estado, x, r.corpo, tramas);
     } catch (erro) { console.error('[rpg-estado]', erro); return; }   // na dúvida, deixa a resposta como veio
@@ -296,7 +297,7 @@ function htmlPainel(e) {
     };
     const abertas = e.missoes.filter(q => !q.feita); const feitas = e.missoes.filter(q => q.feita);
     return `
-        <div class="rh-stats">${M.STATS.map(s => `<span><b>${s}</b> ${e[s]}${e.pontos ? `<button type="button" data-stat="${s}" title="Gastar 1 ponto">+</button>` : ''}</span>`).join('')}
+        <div class="rh-stats">${M.STATS.map(s => `<span><b>${s}</b> ${e[s]}${e.pontos ? `<button type="button" data-stat="${s}" title="Gastar 1 ponto">+</button>` : ''} <small>${explica(e, s)}</small></span>`).join('')}
             ${e.pontos ? `<span class="rh-pontos">${e.pontos} ponto(s) para gastar</span>` : ''}</div>
         <h5>Unique Skill</h5><p>${e.unica ? `<b>${esc(e.unica)}</b>: ${esc(e.unicaTexto)}` : 'Not chosen yet.'}</p>
         <h5>Skills (${e.skills.length})</h5>${[...e.skills].sort((a, b) => M.RANKS.indexOf(b.rank) - M.RANKS.indexOf(a.rank)).map(skill).join('') || '<p>None yet.</p>'}
@@ -402,6 +403,8 @@ jQuery(async () => {
         /** Nome do bestiário que este texto cita, ou null. */
         bicho: (t) => C.achar(t, B)[0]?.b.nome || C.acharMiudo(t, B)?.nome || null,
         /** Frases que o gerador não pode escrever nesta resposta (usado pela rpg-segundoplano). */
+        /** Onde o filtro anti-repetição do gerador recomeça a contar: janelas do Sistema e nomes de quem está na cena. */
+        quebras: (base) => (ativo() ? D.quebras(fichaAtual(), base) : base),
         proibidas() {
             if (!ativo()) return [];
             const chat = ctx().chat; const resp = chat.filter(m => !m.is_user && !m.extra?.type).slice(-8).map(m => m.mes);

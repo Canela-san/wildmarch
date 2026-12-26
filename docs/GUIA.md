@@ -251,7 +251,7 @@ progresso até o próximo rank, itens, dinheiro, missões e quem está com você
 O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta e:
 
 - soma o EXP e sobe o nível quando a conta fecha; os atributos só sobem com o nível;
-- confere cada inimigo com o bestiário (268 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
+- confere cada inimigo com o bestiário (269 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
 - dá o efeito de cada skill pela régua de ranks (231 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
@@ -262,6 +262,9 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 - caça pequena morta na narração ("the rat goes still") conta como abate: rende EXP e a skill dela;
 - oferece ao modelo, a cada cena em lugar perigoso, três criaturas da lista que vivem ali e cabem no nível do lugar, com as skills e o primeiro
   sinal de cada uma. Na cidade, às vezes, oferece gente (valentão de beco, duelista, assassino). Chefes só aparecem pelas tramas;
+- quando a cena vira um **ninho** (casulos, teias, "it is a nest"), ele passa a ter dono: só saem dali bichos daquela família, vários por
+  resposta, e o dado diz quantos caem. O ninho tem tamanho: os comuns primeiro, um guarda mais forte da metade em diante, a mãe no fim. Limpo,
+  não enche de novo. Você também pode procurar um (`I look for a spider nest`). Valem aranhas, formigas, vespas, besouros, lobos, cobras e kobolds;
 - deixa o modelo inventar: em cerca de 1 a cada 3 explorações em lugar selvagem, se houver encontro, ele cria um bicho que não está na
   lista, no nível do lugar. O nível, o HP e o rank das skills são conferidos, e a criatura fica guardada e pode voltar;
 - joga os dados antes de cada ação arriscada e manda o resultado pronto para o modelo narrar;
@@ -317,6 +320,15 @@ Uma régua só para gente, monstros e skills (fica em `mundo/poder.py`):
   e 10 com uma lendária. Uma classe única, fora da lista, dá 1 a mais. A classe se escolhe num **Class Altar** (guildas, templos e núcleos de
   masmorra) a partir do Lv 10, a avançada a partir do Lv 40 e a lendária do Lv 80; o Sistema avisa quando você chega lá. Peça na história:
   `I put my hand on the Class Altar and see what it offers`.
+- **O que cada atributo faz:** conta o que passa do que o nível já dá, ou seja, os pontos que você escolheu. A ficha mostra a soma de cada um.
+
+  | Atributo | Cada ponto | Teto |
+  |---|---|---|
+  | STR | +0,5% de chance em luta | 15% |
+  | AGI | +0,5% de chance para se esconder, escalar, saltar e fugir | 15% |
+  | INT | +0,5% de chance para convencer, enganar e usar skills da mente | 15% |
+  | VIT | -0,8% de dano recebido | 20% |
+  | MAG | +0,5% de chance em luta quando você usa uma skill que gasta mana | 15% |
 - **Subir o rank de uma skill:** cópia do mesmo rank vale 3 pontos e do rank logo abaixo vale 1. Mais fraca que isso não
   ensina nada, então inseto leva uma skill no máximo até o E. Usar a skill contra alguém do rank dela dá 1 ponto, e
   treinar também, uma vez por dia ("I practise throwing my web at a branch"). Copiar

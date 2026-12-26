@@ -71,7 +71,8 @@ async function pelaFila(opc) {
             // depois da cena o modelo às vezes escreve as próprias notas secretas: a escrita para ali
             const para = ["\n[Director", "\n[GAME STATE", "\n[Already decided", "\n[Secret", "\n[Note", "\n(Director", "\n[System Note", "\n[Reply"];
             for (const k of ['stop', 'stopping_strings']) corpo[k] = [...new Set([...(corpo[k] || []), ...para])];
-            try { const p = window.rpgEstado?.proibidas?.() || []; if (p.length) corpo.banned_tokens = corpo.banned_strings = p; } catch (e) { console.error('[rpg-segundoplano]', e); }
+            try { const p = window.rpgEstado?.proibidas?.() || []; if (p.length) corpo.banned_tokens = corpo.banned_strings = p;
+                const q = corpo.dry_sequence_breakers, lista = Array.isArray(q) ? q : JSON.parse(q || '[]'); const nova = window.rpgEstado?.quebras?.(lista); if (nova && corpo.dry_multiplier > 0) corpo.dry_sequence_breakers = Array.isArray(q) || !q ? nova : JSON.stringify(nova); } catch (e) { console.error('[rpg-segundoplano]', e); }
         }
         const depois = conversa ? window.rpgAjustes?.resumoDepois?.(corpo) : null;
         const r = await mandar('/gerar', { corpo, chat: c.getCurrentChatId?.() || '', tipo: tipoAtual, n: chat.length, trocas: chat.at(-1)?.swipes?.length ?? 0, depois });

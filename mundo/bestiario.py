@@ -40,6 +40,8 @@ b("Forest spider", "forest spider, forest spiders, giant spider, giant spiders, 
   "holds still, glues a foot, waits for panic to do the work, bites once and backs off", "fire, and the soft belly; blind to anything that does not touch the web", "birds wrapped like parcels", "normal", "one, with sisters nearby")
 b("Broodmother of Webwood", "broodmother, spider queen", (18, 18), "inseto", "mata", {"Web Prison": "D", "Poison Bite": "D", "Wall Crawl": "D"},
   "herds prey deeper with her young and drops from above", "she will not leave her egg wall", "dead adventurers' gear hung up with care", "chefe", "hundreds of young")
+b("Nest mother", "nest mother, nest mothers, mother of the nest, spider mother, mother spider", (10, 14), "inseto", "mata subsolo ruina", {"Web Prison": "E", "Poison Bite": "E"},
+  "lets her young tire the prey first, then throws silk over the way out and comes slowly, sure of herself", "fire; and she turns back at once for an egg sac that is touched", "the small ones all stop moving at the same moment", "chefe", "her whole brood")
 b("Giant centipede", "giant centipede, centipede, centipedes", (6, 9), "inseto", "mata subsolo ruina", {"Venom Bite": "E", "Wall Crawl": "E"},
   "comes along the ceiling, wraps the arm that holds the weapon", "hates cold; both halves keep moving when cut", "a dry rustle overhead", "normal")
 b("Killer hornet swarm", "killer hornet, killer hornets, hornet, hornets, hornet swarm", (8, 12), "inseto", "mata montanha", {"Sting": "E", "Flight": "E"},

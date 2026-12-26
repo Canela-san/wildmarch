@@ -6,6 +6,7 @@
 
 import { RANKS, PCT, DANO, META, PONTOS_COPIA } from './regras.js';
 import * as C from './combate.js';
+import * as CV from './covil.js';
 import * as W from './mundo.js';
 import { citado, mesmaPessoa, primeiro, semHomonimos } from './nomes.js';
 import * as EF from './efeitos.js';
@@ -49,17 +50,20 @@ function tomarTudo(e) {
 const CORPO = '(?:arms?|legs?|side|shoulders?|chest|back|face|hands?|thighs?|ribs?|head|skull|neck|throat|cheek|skin|flesh|knees?|foot|feet|ankles?|stomach|belly|gut|temple|jaw|lips?|palms?|forearms?|calf|hips?|scalp|brow|eyes?|nose|mouth|fingers?|wrists?|elbow|lungs|spine|body)';
 const SINAL_MAGIA = /\b(?:mana|magic\w*|spell\w*|cast(?:s|ing)? (?:a |an |the |your )?(?:\w+ )?(?:spell|bolt|ward|charm|curse|hex|barrier)|conjur\w*|channel\w*|summon\w*|glow\w*|venom|webs?|silk|flash|skill|heal\w*|fire bolt|your (?:power|light))\b/i;
 const FERIU = [
-    new RegExp(`\\byour (?:\\w+ ){0,2}${CORPO}\\b[^.!?]{0,60}\\b(?:pain|hurts?|bleed\\w*|bled|blood\\w*|burn\\w*|sting\\w*|(?:splits?|tears?|cracks?|breaks?|snaps?)(?! (?:second|through)\\b)|bruis\\w*|numb|screams?|goes dead|on fire|gash\\w*|swell\\w*)\\b`, 'i'),
+    new RegExp(`\\byour (?:\\w+ ){0,2}${CORPO}\\b[^.!?]{0,60}\\b(?:pain|hurts?|bleed\\w*|bled|blood\\w*|burn\\w*|sting\\w*|(?:splits?|tears?|cracks?|breaks?|snaps?)(?! (?:second|through)\\b)|bruis\\w*(?! (?:plum|purple|violet|blue|black|gr[ae]y|sky|light|colou?rs?|sort|clouds?|dusk|horizon|glow|fog|mist)\\b)|numb|screams?|goes dead|on fire|gash\\w*|swell\\w*)\\b`, 'i'),
     /\b(?:pain|agony|blood|acid|venom)\b[^.!?]{0,50}\b(?:in|down|up|through|from|across|along|into|over|at) your\b/i, /\b(?:fire|flames?|sting)\b[^.!?]{0,30}\b(?:up|down|across|along|through) your\b/i,
-    /\b(?:bit(?:es?|ing)|claws?|cut(?:s|ting)?|slash(?:es|ing)?|stabs?|gash(?:es)?|rak(?:es?|ing)|tear(?:s|ing)?|scratch(?:es)?|pierc(?:es?|ing)|hits?|strik(?:es?|ing)|slam(?:s|ming)?|knock(?:s|ing)?|throw(?:s|ing)?|catch(?:es)?|graz(?:es?|ing)|punch(?:es)?|kicks?|smash(?:es|ing)?|clips?|burns?|scalds?|whips?|sinks?|digs?|drives?|crush(?:es|ing)?|chok(?:es?|ing))\b (?:\w+ ){0,4}?(?:you|your)\b(?! (?:\w+ )?(?:eyes?|attention|gaze|breath|name|voice|drift|meaning|curiosity|ears?|interest|path|way|thoughts?|mind|nose|nostrils|senses|sleeve|coin|first|off(?! your)|an? (?:\w+ )?(?:look|glance|smile|nod|coin|wink|grin|towel|rope|blanket)|as (?:odd|strange|an?|if)))/i,
+    /\b(?:bit(?:es?|ing)|claws?|cut(?:s|ting)?|slash(?:es|ing)?|stabs?|gash(?:es)?|rak(?:es?|ing)|tear(?:s|ing)?|scratch(?:es)?|pierc(?:es?|ing)|hits?|strik(?:es?|ing)|slam(?:s|ming)?|knock(?:s|ing)?|throw(?:s|ing)?|catch(?:es)?|graz(?:es?|ing)|punch(?:es)?|kicks?|smash(?:es|ing)?|clips?|burns?|scalds?|whips?|sinks?|digs?|drives?|crush(?:es|ing)?|chok(?:es?|ing))\b (?:\w+ ){0,4}?(?:you|your)\b(?! (?:\w+ )?(?:eyes?|attention|gaze|breath|name|voice|drift|meaning|curiosity|ears?|interest|path|way|thoughts?|mind|nose|nostrils|senses|sleeve|daggers?|kni(?:fe|ves)|blades?|swords?|weapons?|spears?|axe|bow|arrows?|staff|club|boots?|cloak|tunic|pack|webs?|silk|lantern|torch|coin|first|off(?! your)|an? (?:\w+ )?(?:look|glance|smile|nod|coin|wink|grin|towel|rope|blanket)|as (?:odd|strange|an?|if)))/i,
     /\byou (?:\w+ )?(?:bleed|stagger|chok\w*|cough\w*|scream|cry out|gasp|are (?:hit|struck|cut|stabbed|wounded|burned|bitten|thrown|knocked|bleeding))\b/i,
 ];
+const IDEIA = /\b(?:realization|understanding|truth|thought|memory|idea|fact|knowledge|sight|smell|scent|stench|odou?r|reek|taste|silence|quiet|name|meaning|irony) (?:\w+ )?$/i;   // "the realization hits you"
+const CONTATO = /\b(?:hits?|str(?:ikes?|uck)|slam\w*|bit(?:es?|ten)|claw\w*|slash\w*|rak\w+|tear\w*|tore|cut\w*|catch\w*|caught|graz\w*|thrown?|throws|knock\w*|pain\w*|blood\w*|burn\w*|sting\w*|stung|numb\w*|impact|blows?|crash\w*|falls?|fell|wound\w*|hurts?|skin|flesh|ribs|gash\w*|pierc\w*|stab\w*|whip\w*|lash\w*|kick\w*|punch\w*|crush\w*|chok\w*|slip\w*|trip(?:s|ped)?|stumbl\w*|shriek\w*|roar\w*|(?:in|to|at|meets?|through) (?:all of )?you(?! (?:can|could|see|hear|know|need))|bruis\w*(?! (?:plum|purple|violet)))\b/i;
+const RASCUNHO = /\bwait\b[^a-z]*(?:no\b|\d|let me|$)|\b(?:let me (?:re)?(?:calculate|count|check)|re-?calculat\w+|total\s*\?)|\d+\s*[x*]\s*\d+\s*=\s*\d+|\d\s*(?:-->|=>)\s*[+]?\d/i;
 /** O texto mostra ele ferido? "You drive your heel into it" é ele batendo; "you slam your knee into the rock" machuca do mesmo jeito. */
 export function feriu(prosa) {
     const t = prosa.replace(/["“][^"”]*["”]/g, ' ');
     const mexe = /\byou (?:\w+ly )?(?:lift|move|raise|shift|set|put|plant|place|press|drag|slide|lower|swing|pull|push|wipe|turn|hold|reach|stretch|extend|open|close|rest|lay|keep|use|bring|draw|tilt|tuck|cup|run)\s+$/i;   // "you lift your foot to reveal a split shell": o que rachou foi o bicho
     if ([...t.matchAll(new RegExp(FERIU[0].source, 'gi'))].some(m => !mexe.test(t.slice(Math.max(0, m.index - 40), m.index)))) return true;
-    return FERIU.some((re, i) => { if (!i) return false; if (i !== 3) return re.test(t); const g = new RegExp(re.source, 'gi'); let m; while ((m = g.exec(t))) { const antes = t.slice(Math.max(0, m.index - 60), m.index).split(/[.!?;\n]/).at(-1); if (!/(?:\byou|\byou\b[^,]*(?:,| and| then))\s+(?:\w+ly\s+)?$/i.test(antes) || /^\w+ (?:\w+ ){0,2}?your (?:\w+ )?(?:head|knee|shin|elbow|toe|forehead|skull|ribs)\b/i.test(m[0] + t.slice(g.lastIndex, g.lastIndex + 14)) && /\b(?:hit|slam|smash|knock|strike)/i.test(m[0])) return true; } return false; });
+    return FERIU.some((re, i) => { if (!i) return false; if (i !== 3) return re.test(t); const g = new RegExp(re.source, 'gi'); let m; while ((m = g.exec(t))) { const antes = t.slice(Math.max(0, m.index - 60), m.index).split(/[.!?;\n]/).at(-1); if (IDEIA.test(antes)) continue; if (!/(?:\byou|\byou\b[^,]*(?:,| and| then))\s+(?:\w+ly\s+)?$/i.test(antes) || /^\w+ (?:\w+ ){0,2}?your (?:\w+ )?(?:head|knee|shin|elbow|toe|forehead|skull|ribs)\b/i.test(m[0] + t.slice(g.lastIndex, g.lastIndex + 14)) && /\b(?:hit|slam|smash|knock|strike)/i.test(m[0])) return true; } return false; });
 }
 export const HORAS = ['dawn', 'early morning', 'morning', 'mid-morning', 'late morning', 'noon', 'early afternoon',
     'afternoon', 'late afternoon', 'dusk', 'evening', 'night', 'late night', 'midnight'];
@@ -494,7 +498,8 @@ function lerCena(conteudo, e, textoTodo, jogador, pulo = 0, dormiu = false) {
     for (const campo of conteudo.split('|').map(s => limpo(s.replace(/\]$/, '')))) {
         let m;
         if ((m = campo.match(/^Day\s*(\d+)\s*,?\s*(.*)$/i))) { r.dia = +m[1]; r.hora = lerHora(m[2]); }
-        else if ((m = campo.match(/^With\s*:?\s*(.*)$/i))) { r.com = lerCom(m[1]).filter(n => !mesmaPessoa(n, jogador)); r.vagos = semNomeProprio(limpo(m[1])).split(/\s*(?:,|;|&| and )\s*/).map(n => n.replace(/\(.*?\)/g, '').trim()).filter(n => /^(?:an?|the|two|three|four|\d+)\s|^[a-z]/i.test(n) && !/^[A-Z][a-z]+(?: [A-Z]|$)/.test(n) && !/^(?:nobody|no one|none|alone|unknown|you|n\/a|everyone|others?)\b/i.test(n) && n.length < 41).map(n => n.toLowerCase()).filter((n, i, l) => l.indexOf(n) === i); }
+        else if ((m = campo.match(/^With\s*:?\s*(.*)$/i))) { const dele = m[1].match(/^([A-Z][\w'’-]+)\s*:\s*/); if (dele && mesmaPessoa(dele[1], jogador)) m[1] = m[1].slice(dele[0].length);   // "With: Canela: Mira, Sela"
+            r.com = [...new Set(lerCom(m[1]))].filter(n => !mesmaPessoa(n, jogador)); r.vagos = semNomeProprio(limpo(m[1])).split(/\s*(?:,|;|&| and )\s*/).map(n => n.replace(/\(.*?\)/g, '').trim()).filter(n => /^(?:an?|the|two|three|four|\d+)\s|^[a-z]/i.test(n) && !/^[A-Z][a-z]+(?: [A-Z]|$)/.test(n) && !/^(?:nobody|no one|none|alone|unknown|you|n\/a|everyone|others?)\b/i.test(n) && n.length < 41).map(n => n.toLowerCase()).filter((n, i, l) => l.indexOf(n) === i); }
         else if ((m = campo.match(/^HP\s*:?\s*(\d+)(?:\s*\/\s*(\d+))?/i))) { r.hp = +m[1]; if (m[2]) r.hpDe = +m[2]; }
         else if ((m = campo.match(/^MP\s*:?\s*(\d+)(?:\s*\/\s*(\d+))?/i))) { r.mp = +m[1]; if (m[2]) r.mpDe = +m[2]; }
         else if (!r.lugar && campo && campo.length <= 90 && !/^(time|weather)\b/i.test(campo)) r.lugar = campo.replace(/^([A-Z][\w' -]{2,30}?)\s*\/\s*(?=[A-Za-z])/, '$1, ');   // "Greywater/the Last Lantern"
@@ -823,6 +828,9 @@ export function processar(cru, anterior, op) {
     let trocas = {};   // nome de gente do mundo que o modelo não tinha como conhecer: coincidência
     if (op.sabe && op.gente && op.N?.nomes) { const g = op.M?.porId?.[e.regiao]?.gente; const h = semHomonimos(cru, { gente: op.gente, sabe: op.sabe, trocas: op.trocas, usado: op.jaDito, f: g?.f?.length ? g.f : op.N.nomes.f, m: g?.m?.length ? g.m : op.N.nomes.m, sorte: (x) => C.sorteio(`${op.semente || ''}${x}`) }); cru = h.texto; trocas = h.trocas; }
     if (op.B) cru = semPremioFalso(cru, anterior, op);
+    // "Forest spider (x2) dead.", "Spiderling crushed (x4).": é um abate como os outros
+    if (op.B) cru = String(cru).replace(/^(\W*\[System\]\W*)(?!HP|MP|EXP)([A-Z][\w' -]{2,40}?)\s*(\(\s*x\s*\d+\s*\))?\s*(?:is |are )?(?:dead|crushed|squashed)\b\s*(\(\s*x\s*\d+\s*\))?(?: below)?\.?/gim, (t, ini, nome, a, b) => (C.achar(nome, op.B).some(x => x.b.corpo !== 'humano') || C.acharMiudo(nome, op.B) ? `${ini}${nome} killed${a || b ? ` ${a || b}` : ''}.` : t));
+    if (op.dado?.lote && op.covil && op.B) cru = CV.contarUmaVez(cru, op.dado.lote, (l) => C.achar(l, op.B).some(x => CV.daCasa(op.covil, x.b.nome) && !['enxame', 'chefe', 'apice'].includes(x.b.porte)), C.quantos);
     cru = C.presa(cru, anterior, op.msgUsuario, op.B);
     cru = C.anunciar(cru, anterior, op.oferta, op.B);
     const blocos = emBlocos(cru);
@@ -836,6 +844,7 @@ export function processar(cru, anterior, op) {
     const prosa = blocos.filter(b => b.tipo === 'prosa').map(b => b.linhas[0]).join('\n');
     const machucou = () => prosa.length < 1500 || feriu(prosa) || /\b(?:you (?:\w+ )?(?:fall|slip|trip|vomit|retch|faint|collapse|bruise)|poison\w*|venom|fever|starv\w*|frostbit\w*|whip\w*|lash\w*|beat(?:en|ing)s?|wounds?|(?:iron|blade|knife|brand|boot|fist|club|needle|hook|rope|teeth|claws?)\b[^.!?]{0,30}\byour)\b/i.test(prosa);
     const usouMagia = () => prosa.length < 1500 || (anterior.skills || []).some(k => new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(`${cru}\n${op.msgUsuario || ''}`)) || SINAL_MAGIA.test(`${op.msgUsuario || ''}\n${prosa}`);
+    const usos = new Set();
     const saida = []; let mpNegado = false, mpDaTabela = false;
     const pedacos = [...cru.matchAll(/^\W*\[System\]\W*HP\s*[-−–]\s*(\d+)/gim)].map(x => +x[1]); let faltamPedacos = 0; { let t = 0; const k = pedacos.findIndex(n => (t += n) === op.dado?.dano); if (op.dado?.dano && k > 0) faltamPedacos = k + 1; }   // -175 e -106: o golpe de 281 contado em dois; o número que vier depois já é outra coisa
     const ganhas = []; const copias = {}, abates = {};   // cópias de cada skill e quantos de cada bicho nesta resposta
@@ -912,8 +921,12 @@ export function processar(cru, anterior, op) {
             // "**[System] Forest Wolf (Lv 5)**" + HP e Skills, sem "Detected": é inimigo do mesmo jeito
             const nua = op.B && b.linhas[0]?.match(/^\W*([A-Z][^.(:|–]{2,40}?)\s*\(Lv\.? ?\d+\)\W*$/);
             if (nua && !ehJogador(nua[1]) && !e.com.some(n => mesmaPessoa(n, nua[1])) && !e.npcs[nua[1]] && !/\b(?:Class|Race)\b/i.test(b.linhas.join(' ')) && (C.achar(nua[1], op.B).some(x => x.b.corpo !== 'humano') || /\bHP\b/.test(b.linhas.slice(1).join(' ')) && /\bSkills?\b/i.test(b.linhas.slice(1).join(' ')))) b.linhas[0] = b.linhas[0].replace(nua[1], `Detected: ${nua[1]}`);
+            // "Skill used: Web Shot (F). Failed." pela terceira vez na mesma resposta: a primeira já disse
+            b.linhas = b.linhas.filter(l => { const u = l.match(/^\W*(?:Skill used\s*:\s*([A-Z][\w' -]+?)|([A-Z][\w' -]+?)\s*\([A-Z+]+\)\s+(?:fail\w*|ends|used|active|resist\w*))(?=\s*(?:[.(:]|$|\b(?:again|on)\b))/i); if (!u) return true; const k = chaveNome(u[1] || u[2]); if (usos.has(k)) return false; usos.add(k); return true; });
+            // "Forest spider (x2) dead. +68 (136) total? No. 34x2=68. Wait...": a conta em voz alta sai, o fato fica
+            b.linhas = b.linhas.map(l => (RASCUNHO.test(l) ? (l.match(/^.*?[a-z)][.!](?=\s|$)/)?.[0] || '').replace(/\s*\(?\s*\b(?:wait|let me)\b.*$/i, '') : l)).filter(l => /\w/.test(l));
             // "Pack leader killed. +55 EXP. (EXP 128/100 -> Level up!)" e "SKILL ACQUIRE! X (E)": a linha boa não some por causa do rabo nem da grafia
-            b.linhas = b.linhas.map(l => l.replace(/([+\-−])\s+(?=\d+\s*(?:EXP|XP|HP|MP|gold|silver|copper)\b)/gi, '$1').replace(/([([])\s*(?:(?:total|current|now|new)\s*:?\s*)+(?=(?:EXP|XP)\b|\d+\s*\/\s*\d+\s*(?:EXP|XP)\b)/gi, '$1').replace(/\s*[([]\s*(?:EXP|XP)?\s*:?\s*\d+\s*\/\s*\d+[^)\]\n]*\blevel(?:ed)?[ -]?up\b[^)\]\n]*[)\]]/gi, '').replace(/\b(SKILLS?) (?:ACQUIRE|AQUIRED?|ACQUIERED|STEAL|STOLE|GAIN|LEARN|OBTAIN)\b/i, '$1 ACQUIRED'));
+            b.linhas = b.linhas.map(l => l.replace(/([+\-−])\s+(?=\d+\s*(?:EXP|XP|HP|MP|gold|silver|copper)\b)/gi, '$1').replace(/([([])\s*(?:(?:total|current|now|new)\s*:?\s*)+(?=(?:EXP|XP)\b|\d+\s*\/\s*\d+\s*(?:EXP|XP)\b)/gi, '$1').replace(/\s*[([]\s*(?:EXP|XP)?\s*:?\s*\d+\s*\/\s*\d+[^)\]\n]*\blevel(?:ed)?[ -]?up\b[^)\]\n]*[)\]]/gi, '').replace(/\b(SKILLS?) (?:(?!ACQUIRED\b)(?:ACQ|AQU|ACU|AQC|ACK)[A-Z]{0,9}|STEAL|STOLE|GAIN|LEARN|OBTAIN)\b/i, '$1 ACQUIRED'));
             // machucado com letra de rank não é skill: "Condition gained: Bleeding (F)", "SKILL ACQUIRED! Bleeding (F)"
             b.linhas = b.linhas.map(l => MAL.test(l) ? l.replace(MAL, (_t, n) => `Condition gained: ${n}`).replace(/^(Condition gained: \w+).*$/, '$1.') : l).filter(l => !new RegExp(`^\\W*(?:${NOMES_MAL})\\s*\\((?:${RK})\\)\\s*:`, 'i').test(l));
             const deQuem = donos?.paciente(b.linhas[0]); if (!deQuem || deQuem.dele || deQuem.causa) for (const l of b.linhas) { const h = l.match(/^\W*(?:Current )?HP:? *(\d+) *\/ *(\d+)\W*$/i); if (h && +h[2] === anterior.hpMax) hpExato = +h[1]; }
@@ -1225,7 +1238,7 @@ export function processar(cru, anterior, op) {
                 if (m0 && !doJogador && /^(?:[\w'-]+ ){0,3}(?:hits?|connects?|landed|lands|strikes?|struck|confirmed|successful)\b[^\d]*[-−–]\s*\d+\s*HP\b/i.test(topo) && !/\b(?:you|your|taken|received|suffered)\b/i.test(topo) && !/\b(?:you|your)\b/i.test(ultimoPar().replace(/["“][^"”]*["”]/g, ' '))) continue;
                 const emPedacos = faltamPedacos > 0 && !doJogador && /^\W*HP\b/.test(topo); if (emPedacos) faltamPedacos--;
                 // "HP -20." solto numa cena de taverna, sem golpe, queda nem veneno: sobra de exemplo
-                if (m0 && /^\W*HP\s*:?\s*[-−–]\s*\d+\W*$/.test(topo) && !op.dado?.dano && (!e.luta && !anterior.luta || !op.dado && !/\b(?:you|your)\b/i.test(ultimoPar().replace(/["“][^"”]*["”]/g, ' '))) && !machucou()) return [];   // com bicho à vista: só se o parágrafo de cima nem fala dele
+                if (m0 && /^\W*HP\s*:?\s*[-−–]\s*\d+\W*$/.test(topo) && !op.dado?.dano && (!e.luta && !anterior.luta || !op.dado && !(/\b(?:you|your)\b/i.test(ultimoPar().replace(/["“][^"”]*["”]/g, ' ')) && CONTATO.test(ultimoPar().replace(/["“][^"”]*["”]/g, ' ')))) && !machucou()) return [];   // com bicho à vista: só se o parágrafo de cima não mostra nada encostando nele
                 // apanhou outro ("The blade takes Kael's hand... HP -15"), e não ele: a linha some
                 if (m0 && !doJogador && !e.luta && !anterior.luta) {
                     const par = saida.filter(x => x.trim() && !/\[System\]/.test(x) && !/^@/.test(x)).slice(-2).join(' ').replace(/["“][^"”]*["”]/g, ' ');
@@ -1612,6 +1625,8 @@ export function processar(cru, anterior, op) {
         if (i >= 0) saida[i] += `\n${linhas.map(sys).join('\n')}`; else logoDepois(linhas.map(sys).join('\n'), id);   // a conta das cópias vem depois da que o modelo escreveu
     }
     for (const s of e.skills) delete s.subiuAgora;
+    const doNinho = op.covil || (e.covil && e.covil.d >= e.dia - 2 ? e.covil : null);
+    if (m0 && doNinho) { const mortos = Object.fromEntries(Object.entries(abates).map(([id, a]) => [id, { k: a.k }])); for (const id of morreu) mortos[id] ??= { k: 1 }; e.covil = CV.depois(doNinho, mortos, op.B, e); }
     if (expTotal) {
         e.exp += m0 ? expTotal : Math.min(expTotal, Math.round(precisa(e.lv) * 1.5) + 50);
     }
@@ -1648,13 +1663,15 @@ export function processar(cru, anterior, op) {
         const custo = gastoMp || mpExato !== null ? 0 : anterior.skills.filter(k => new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(cru)).reduce((a, k) => a + Math.max(0, ...[...efeito(k, tabela).matchAll(/(\d+) MP/g)].map(x => +x[1])), 0);
         if (custo) c.mp = Math.max(0, mpAntes - custo);
     }
+    /** Quanto custam as skills dele que aparecem na narração e não têm conta própria (sombra, mente, dose). */
+    const outrasNaCena = () => { const minhas = new Set([...(op.sombra?.feito || []).map(x => x.s), ...(op.mente?.s || []), op.eu?.s].filter(Boolean)); return anterior.skills.filter(k => !minhas.has(k.nome) && new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(prosa)).reduce((a, k) => a + +((tabela[k.nome]?.base || k.desc || '').match(/(\d+) MP(?! a minute)/)?.[1] || 0), 0); };
     if (!niveis.length) {
         // o modelo às vezes baixa HP e MP à toa na linha de cena: sem ferimento na história, o HP fica; o MP cai pelo custo da skill usada
         const ferido = danoHp > 0 || feriu(prosa);
         if (c.hp !== undefined && c.hp < hpAntes && !ferido) c.hp = hpAntes;
         // "HP 115/115" de quem tem 170 é número inventado; e quando o dado disse que ele não apanhou, não apanhou
         if (m0 && c.hp > 0 && c.hp < hpAntes && !danoHp && hpExato === null && (c.hpDe && c.hpDe !== e.hpMax || op.dado?.tipo === 'luta' && !op.dado.dano)) c.hp = hpAntes;
-        if (m0 && c.mp < mpAntes && !gastoMp && mpExato === null && (mpNegado || c.mpDe && c.mpDe !== e.mpMax || op.eu || op.oficio || op.mente || op.sombra || /\b(?:SKILL FUSION|Skills? fus)/i.test(`${cru}\n${saida.join('\n')}`))) c.mp = mpAntes;   // fundir não custa; a dose e o que ele fabrica o código já cobra
+        if (m0 && c.mp < mpAntes && !gastoMp && mpExato === null && (mpNegado || c.mpDe && c.mpDe !== e.mpMax || op.eu || op.oficio || op.mente || op.sombra || /\b(?:SKILL FUSION|Skills? fus)/i.test(`${cru}\n${saida.join('\n')}`))) c.mp = m0 && !op.dado && (op.sombra || op.mente || op.eu) ? Math.max(c.mp, mpAntes - outrasNaCena()) : mpAntes;   // fundir não custa; a dose e o que ele fabrica o código já cobra
         if (c.mp !== undefined && c.mp < mpAntes && !gastoMp && mpExato === null) {
             const custos = anterior.skills.filter(k => new RegExp(`\\b${k.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(cru)).map(k => Math.max(0, ...[...efeito(k, tabela).matchAll(/(\d+) MP/g)].map(x => +x[1])));
             const custo = custos.reduce((a, b) => a + b, 0);

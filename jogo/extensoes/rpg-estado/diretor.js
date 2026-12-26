@@ -356,6 +356,13 @@ function pedacos(p) {
     const r = []; for (let i = 1; i + 5 <= w.length && r.length < 4; i += 3) r.push(w.slice(i, i + 5).join(' '));
     return r;
 }
+/** Onde o filtro anti-repetição (DRY) recomeça a conta: no meio de "ACQUIRED" (que o modelo escreve em três pedaços: AC, QUI, RED) e nos nomes da linha de cena, que se repetem em toda
+    resposta. Sem isto o modelo fugia para "SKILL ACQUIER!" e "Gaaret". Só isto: com "]" e "System" na lista, nada mais segurava as
+    janelas, e ele escreveu "[System] Skill used: Web Shot (F). Failed." vinte vezes seguidas. */
+export function quebras(e, base = []) {
+    const nomes = [...(e.com || []), ...(e.luta ? [e.luta.id] : [])].flatMap(n => String(n).split(/\s+/)).filter(w => w.length > 2 && w.length < 20);
+    return [...new Set([...base, ' AC', ...nomes])].slice(0, 40);
+}
 export function proibidas(e, respostas, pedido, dados, N, escolhas = null, jogador = '') {
     const dito = `${respostas.slice(-3).join('\n')}\n${pedido}`.toLowerCase(); const spoiler = [];
     for (const f of dados.fios) {
@@ -365,5 +372,5 @@ export function proibidas(e, respostas, pedido, dados, N, escolhas = null, jogad
     // "Elara" é o nome que todo modelo dá à primeira que aparece: o de uma companheira que mora longe e ele não conheceu fica guardado para ela
     const conhece = [...(e.com || []), ...Object.keys(e.npcs || {})].join(' ').toLowerCase();
     const longe = (dados.arcos || []).filter(a => a.casa && a.casa !== e.regiao && !a.chaves.some(k => `${dito} ${conhece}`.includes(k.toLowerCase()))).map(a => a.quem).filter(n => /^[A-Z][a-z]{4,}$/.test(n) && !/^(?:Kestrel|Linnet|Juniper)$/.test(n));   // pássaro e planta são palavras comuns
-    return [...new Set([...N.gastas, ...longe, ...repetidas(respostas), ...spoiler, ...(escolhas?.vive ? ABATE : []), ...(escolhas?.frases || [])])].filter(x => x.length > 3 && !(/^[A-Z][a-z]+$/.test(x) && (dito.includes(x.toLowerCase()) || jogador.toLowerCase().includes(x.toLowerCase()))) && !(N.gastas.includes(x) && dito.includes(`"${x}`)));
+    return [...new Set([...N.gastas, ...longe, ...repetidas(respostas), ...spoiler, ...(escolhas?.vive && !escolhas.covil ? ABATE : []), ...(escolhas?.frases || [])])].filter(x => x.length > 3 && !(/^[A-Z][a-z]+$/.test(x) && (dito.includes(x.toLowerCase()) || jogador.toLowerCase().includes(x.toLowerCase()))) && !(N.gastas.includes(x) && dito.includes(`"${x}`)));
 }

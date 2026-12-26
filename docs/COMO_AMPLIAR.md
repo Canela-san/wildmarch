@@ -130,6 +130,9 @@ Na `skills.py`, dois campos ligam uma skill ao sistema de efeitos:
 
 - `arte="hide strike"`: o que ela faz por quem não quer ser visto. As artes e a conta de cada uma ficam no topo do `sombra.js`, na mesma pasta.
 
+Um ninho reconhece o dono pelo nome dos bichos do bestiário: uma aranha nova já entra no ninho de aranhas. Para outra família (escorpiões, por
+exemplo), acrescente uma linha em `FAMILIAS`, no topo do `covil.js`: as palavras que dizem o nome dela, os sinais que ela deixa e quais bichos são dela.
+
 Skill que só existe uma vez no mundo vai em `mundo/singulares.py`: `unica("Nome", "tipo", "o que é", em="besta")` ou `em="gente"` entra no sorteio; `dono="Nome no bestiário"` é a Unique Skill de um
 renascido, e só passa para quem o matar. `dado="luta fuga"` diz em que tentativas ela ajuda. Gente da história que ele pode enfrentar leva `pessoa=True` no `bestiario.py`: só vira inimigo se ele a atacar pelo nome.
 

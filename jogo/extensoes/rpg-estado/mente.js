@@ -1,5 +1,6 @@
 // As skills da mente: ler, sentir, iludir, sugerir, hipnotizar, ferir, mandar, quebrar. O código decide se pegou (rank contra rank, com dado),
 // cobra o MP e lembra de quem ficou com uma ideia, uma ordem ou uma memória mexida; o modelo só mostra. O alcance de cada rank está em mundo/skills.py.
+import { bonus } from './atributos.js';
 import { RANKS, NIVEL_MIN, PCT } from './regras.js';
 import { primeiro, mesmaPessoa } from './nomes.js';
 
@@ -153,7 +154,7 @@ export function notas(e, op) {
         for (const x of lista) {
             const semAlvo = ['detect', 'link'].includes(x.a); const t = semAlvo ? null : a0; const rAlvo = t ? rankDoNivel(t.lv) : 'F'; const preso = t && presaDe(e, t.nome).length;
             let d = idx(rAlvo) - idx(x.r); if (x.a === 'shatter' && t && !preso && !FRACO.test(pedido)) d++;   // quebrar pede uma mente já presa, cansada ou com dor
-            let p = d <= -2 ? 0.97 : d === -1 ? 0.92 : d === 0 ? 0.78 : d === 1 ? 0.35 : d === 2 ? 0.08 : 0; if (x.k) p -= 0.2; if (t && p > 0 && (preso || FRACO.test(pedido))) p += 0.2; if (t?.varios) p -= 0.1; if (semAlvo) p = x.k ? 0.7 : 1;
+            let p = d <= -2 ? 0.97 : d === -1 ? 0.92 : d === 0 ? 0.78 : d === 1 ? 0.35 : d === 2 ? 0.08 : 0; if (x.k) p -= 0.2; if (t && p > 0 && (preso || FRACO.test(pedido))) p += 0.2; if (t?.varios) p -= 0.1; if (p > 0) p = Math.min(0.97, p + bonus(e, 'INT')); if (semAlvo) p = x.k ? 0.7 : 1;
             const r = rnd(); const res = r < p ? 'sim' : d >= 0 && r < p + (1 - p) * 0.35 && d < 3 ? 'meio' : d >= 3 || r >= p ? 'nao' : 'meio';
             const ate = alcance(x.a, x.r, tabela); const quem = t ? `${t.nome} (Lv ${t.lv}, rank ${rAlvo})` : semAlvo ? '' : 'whoever is in front of him';
             feito.push({ s: x.s, a: x.a, r: x.r, n: t?.nome || '', res, d, ...(x.novo ? { novo: true } : {}) });
