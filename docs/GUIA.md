@@ -586,10 +586,13 @@ turno, e o texto começa em uns 6 segundos se você leu a resposta com calma, ou
 - Nas lutas, o texto agora sai frase por frase, e não mais de parágrafo em parágrafo.
 - Para conferir: `grep rpg-fila logs/sillytavern.log` mostra quanto ele releu e em quantos segundos saiu a primeira palavra.
 
-## Respostas curtas
+## Tamanho das respostas
 
-O modelo é pequeno e às vezes para cedo, numa pergunta à toa. Quando a resposta sai com menos de 420 palavras, o PC
-pede a continuação sozinho, até duas vezes, e o texto continua na mesma mensagem. Se quem perguntou foi um personagem,
+Em *Ajustes do RPG*, **Tamanho das respostas (palavras)** diz quanto o narrador tenta escrever: 350 é curta, 550 é média,
+750 é longa. Ele costuma passar um pouco. O limite em tokens, logo abaixo, só corta o texto que passar dele.
+
+O modelo é pequeno e às vezes para cedo, numa pergunta à toa. Quando a resposta sai com menos da metade desse tamanho, o PC
+pede a continuação sozinho, uma vez, e o texto continua na mesma mensagem. Se quem perguntou foi um personagem,
 falando com você, a resposta para ali mesmo. Para mudar o mínimo: `MINIMO` em `jogo/plugins/rpg-fila/index.js`.
 
 ## Tramas, pessoas e acontecimentos

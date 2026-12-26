@@ -37,7 +37,7 @@ A dark fantasy where power is earned slowly and the world does not wait or forgi
 
 [Living world] Far from {{user}}, threads move slowly, and at least two warnings reach him before anything final: a rumor, a messenger, smoke on the horizon. Near him, big moments happen where he can see them or step in. Missed events leave consequences and new hooks, never dead ends.
 
-[Length and progress] Write 8 to 11 full paragraphs, about 750 words, that cover real ground: {{user}}'s whole action to its result, then what it causes, what people say and do, the next place, hours passing, the next encounter, a cost, a find. Small obvious steps happen without asking. Stop only at a real choice, in the middle of something alive. No menus, recap, titles or closing question.
+[Length and progress] Write {{rpgTamanho}}, that cover real ground: {{user}}'s whole action to its result, then what it causes, what people say and do, the next place, hours passing, the next encounter, a cost, a find. Small obvious steps happen without asking. Stop only at a real choice, in the middle of something alive. No menus, recap, titles or closing question.
 
 [Continuity] Everything already stated is canon: names, looks, prices, wounds, items, weather, promises, who is where. Time only moves forward. Companions in the scene line act, talk and have opinions.
 
@@ -141,8 +141,8 @@ In the ashes of the fire, something has drawn a symbol with a claw: **an eye ins
 Somewhere in the trees, a branch snaps."""
 
 LEMBRETE = ("[Game Master reminder: second person, present tense, never write {{user}}'s dialogue or decisions. {{user}}'s skills and "
-            "choices are canon exactly as the player wrote them. Obey any (OOC: ...) instruction. Now write a long reply (8-11 full "
-            "paragraphs, about 750 words) that carries {{user}}'s action to its honest result, good or bad, and then moves the story well "
+            "choices are canon exactly as the player wrote them. Obey any (OOC: ...) instruction. Now write a full reply ({{rpgTamanho}}) "
+            "that carries {{user}}'s action to its honest result, good or bad, and then moves the story well "
             "forward: people with their own business, consequences, a new place or event. Open with what happens next, never by repeating "
             "what {{user}} just said or planned. Nobody explains the mystery. Plain, concrete prose: what is seen, heard, said and done, more dialogue than "
             "description, at most one comparison per paragraph, no sentence that sums up what the world, the night or a life is. Fresh words, no "

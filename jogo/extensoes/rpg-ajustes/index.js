@@ -8,7 +8,7 @@
 // O pedido segue junto com a sua mensagem e roda no PC logo depois da resposta, mesmo com a página fechada.
 // Voltar no chat (apagar mensagens, refazer, abrir uma linha do tempo mais antiga) traz de volta o resumo daquele ponto: ver conciliar().
 
-import { cabecalho, cabem, conferir, pedido, guardar, semear, acertar } from './cronica.js';
+import { cabecalho, cabem, conferir, pedido, guardar, semear, acertar, tamanho } from './cronica.js';
 
 const MODULO = 'rpgAjustes';
 const URL_BACKEND = '/scripts/extensions/third-party/rpg-ajustes/backend.json';
@@ -17,6 +17,7 @@ const PADRAO = {
     trocasInteiras: 8,
     compactarACada: 4,      // de 8 a 12 trocas inteiras, um resumo a cada 4: com um resumo de 1500 palavras, ainda cabe em 24576 tokens
     palavrasResumo: 1500,
+    palavrasResposta: 550,   // o tamanho que o narrador procura; a carta lê em {{rpgTamanho}}
     ideias: true, dados: true, recap: true, fundo: true,   // o que aparece na tela (rpg-diario, rpg-estado e rpg-imagens leem daqui)
 };
 
@@ -353,7 +354,12 @@ const HTML = `
 
       <h4>Respostas</h4>
       <div class="rpg-linha">
-        <label for="rpg_resposta">Tamanho máximo da resposta (tokens)</label>
+        <label for="rpg_alvo">Tamanho das respostas (palavras)</label>
+        <input id="rpg_alvo" class="text_pole" type="number" min="200" max="1200" step="50">
+      </div>
+      <small>É o que o narrador tenta escrever; ele costuma passar um pouco. 350 = curta, 550 = média, 750 = longa. Vale na próxima resposta.</small>
+      <div class="rpg-linha">
+        <label for="rpg_resposta">Limite máximo da resposta (tokens)</label>
         <input id="rpg_resposta" class="text_pole" type="number" min="100" max="2048" step="50">
       </div>
       <small>1000 tokens ≈ 750 palavras ≈ 8 a 10 minutos.</small>
@@ -392,6 +398,7 @@ function atualizarPainel() {
     $('#rpg_cada').val(conf.compactarACada);
     $('#rpg_palavras').val(conf.palavrasResumo); { const { teto } = temChatAberto() ? limiteDoResumo() : { teto: Infinity }; const usa = contar(lerCronica());
         $('#rpg_palavras_ajuda').text(`O resumo guarda a história inteira. Agora tem ${usa} palavras${teto < conf.palavrasResumo ? `; com as respostas deste tamanho cabem ${teto}, e o que passar disso é condensado. Para caber mais, guarde menos trocas inteiras` : ''}.`); }
+    $('#rpg_alvo').val(conf.palavrasResposta);
     $('#rpg_resposta').val(lerSlider('#amount_gen'));
     $('#rpg_contexto').val(lerSlider('#max_context'));
     // Durante o modo preciso, mostra os valores do jogador, não os temporários.
@@ -439,6 +446,7 @@ function ligarPainel() {
         prepararResumo();
         salvar();
     });
+    $('#rpg_alvo').on('change', function () { config().palavrasResposta = inteiro($(this).val(), 200, 1200); salvar(); });
     $('#rpg_resposta').on('change', function () { definirSlider('#amount_gen', inteiro($(this).val(), 100, 2048)); salvar(); });
     $('#rpg_contexto').on('change', function () {
         definirContexto(inteiro($(this).val(), 4096, limiteContexto ?? 32768));
@@ -475,6 +483,7 @@ async function lerLimiteDoBackend() {
 jQuery(async () => {
     $('#extensions_settings2').append(HTML);
     config();
+    ctx().registerMacro('rpgTamanho', () => tamanho(config().palavrasResposta), 'Tamanho das respostas do narrador');
     restaurarValoresDoJogador();   // caso a página tenha fechado no meio de uma compactação
     ligarPainel();
     prepararResumo();

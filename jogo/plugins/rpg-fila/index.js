@@ -29,15 +29,17 @@ const avisar = (t) => { if (t.texto && !t.primeira) t.primeira = Date.now(); for
 const MINIMO = Number(process.env.RPG_MINIMO) || 420;   // palavras: resposta da história mais curta que isso ganha uma continuação (acima disso ela já fechou a cena, e esticar vira epílogo)
 const PONTE = 'You';  // a continuação começa assim: prende a narração no jogador, em vez de "enquanto isso, longe dali..."
 const PAUSA = Number(process.env.RPG_PAUSA) || 2500;
-const VEZES = 2;      // quantas continuações no máximo
+const VEZES = 1;      // quantas continuações no máximo
 const lerTexto = (bruto) => bruto.split('\n').filter(l => l.startsWith('data:') && !l.includes('[DONE]'))
     .map(l => { try { return JSON.parse(l.slice(5)).choices?.[0]?.text ?? ''; } catch { return ''; } }).join('');
 
+/** Curta é menos da metade do tamanho que o jogador escolheu ({{rpgTamanho}} na carta), e nunca mais que MINIMO. */
+const curta = (corpo) => { const alvo = Number([...String(corpo.prompt || '').matchAll(/full paragraphs, about (\d+) words/g)].at(-1)?.[1]); return alvo ? Math.min(MINIMO, Math.round(alvo / 2)) : MINIMO; };
 /** O modelo é pequeno e às vezes para cedo, numa pergunta à toa. Devolve o pedido que continua o texto, ou null. */
 function continuacao(corpo, escrito) {
     const n = escrito.split(/\s+/).filter(Boolean).length;
     // luta que o dado mandou parar no meio pode ser mais curta: esticar só faz o modelo terminar a luta
-    const minimo = /End the reply in the middle of the fight/.test(String(corpo.prompt || '').slice(-3000)) ? 330 : MINIMO;
+    const minimo = /End the reply in the middle of the fight/.test(String(corpo.prompt || '').slice(-3000)) ? Math.min(330, curta(corpo)) : curta(corpo);
     if (/Out of character\. The player only asked|is DEAD and stays dead/.test(String(corpo.prompt || '').slice(-3000))) return null;   // resposta curta de propósito
     if (n >= minimo || n < 40) return null;
     // corta da linha [Scene: ...] do fim em diante, com qualquer nota secreta que o modelo tenha copiado depois dela

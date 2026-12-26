@@ -79,3 +79,8 @@ export function acertar(est, n, manter = 0) {
     const corte = Math.max(-1, Math.min(era, r.ate, era - cabe > 4 ? cabe : era));   // apagar uma ou duas mensagens não mexe em nada
     return { t: r.t, mostrar: ate > corte ? [corte + 1, ate] : null, estado: { cronicas, cronicaAte: r.ate, escondidoAte: corte } };
 }
+
+/** O tamanho da resposta como o narrador lê ({{rpgTamanho}} na carta): 550 -> "6 to 8 full paragraphs, about 550 words". */
+export function tamanho(palavras) {
+    const n = Math.min(1200, Math.max(200, Math.round(Number(palavras) || 550))); return `${Math.max(2, Math.round(n / 90))} to ${Math.max(3, Math.round(n / 69))} full paragraphs, about ${n} words`;
+}

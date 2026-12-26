@@ -16,4 +16,8 @@ for (const [n, t, f] of E) { const b = !!f(emendar({ prompt: t })); ok += b; if 
 const S = ['She nods.\n\n[Scene: Day 22, night | Greywater, the Last Lantern | HP 460/110 | MP 240]/240]', 'She nods.\n\n[Scene: Day 1 | x | With: Mira | HP 1/1 | MP 1/1]', 'She nods.\n\n[Scene: Day 1 | x | HP 460/0 | MP 240 |', 'She nods.\n', 'She nods.'];
 for (const t of S) { const b = semCena(t) === 'She nods.'; ok += b; if (!b) console.log('ERRO cena torta', JSON.stringify(semCena(t))); }
 { const r = continuacao(c, enche(250) + '\n\n[Scene: Day 22, night | x | MP 240]/240]'); const b = !!r && /word\.\n\nYou$/.test(r.prompt); ok += b; if (!b) console.log('ERRO cena torta na continuação', JSON.stringify(r?.prompt?.slice(-80))); }
-console.log(`${ok}/${T.length + E.length + S.length + 1}`);
+// o mínimo acompanha o tamanho que o jogador escolheu
+const pede = (n) => ({ ...c, prompt: `Write 6 to 8 full paragraphs, about ${n} words, that cover real ground.[/INST]` });
+const A = [['alvo 550: 300 palavras não é curta', !continuacao(pede(550), enche(300))], ['alvo 550: 200 é curta', !!continuacao(pede(550), enche(200))], ['alvo 750: 400 não é curta', !continuacao(pede(750), enche(400))], ['alvo 1200: nunca pede mais que 420', !continuacao(pede(1200), enche(430))]];
+for (const [n, b] of A) { ok += b; if (!b) console.log('ERRO', n); }
+console.log(`${ok}/${T.length + E.length + S.length + 1 + A.length}`);
