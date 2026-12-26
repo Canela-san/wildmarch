@@ -122,7 +122,7 @@ function precoDito(pars, ate, q) {
     for (let i = ate; i >= Math.max(0, ate - 5); i--) for (const f of falas(pars[i]).reverse()) { const m = [...f.matchAll(VALOR)][0]; if (m) return emCobre(m) * (/\b(?:each|apiece|a piece|per \w+|for one)\b/i.test(f) ? q : 1); }
     return null;
 }
-const quantosPede = (pedido, n, tem) => { const w = n.split(/\W+/).pop().replace(/s$/, ''); const m = String(pedido).match(new RegExp(`\\b(\\d+|${Object.keys(PALAVRA).join('|')})\\s+(?:of (?:the|my) )?(?:[\\w-]+ ){0,2}${w}`, 'i')); return m && !/^an?$/i.test(m[1]) ? Math.min(tem, Number(m[1]) || PALAVRA[m[1].toLowerCase()]) : m || !new RegExp(`${w}(?:s|es)\\b|\\ball\\b`, 'i').test(pedido) ? 1 : tem; };
+const quantosPede = (pedido, n, tem) => { const w = `(?:${[n, n.replace(/ of .*$/i, '')].map(x => x.trim().split(/\W+/).pop().replace(/s$/, '')).join('|')})`; /* "spinneret of a Nest mother": vale spinneret */ if (new RegExp(`\\bboth\\s+(?:of )?(?:(?:the|my|these) )?(?:[\\w-]+ ){0,2}${w}`, 'i').test(pedido)) return Math.min(tem, 2); const m = String(pedido).match(new RegExp(`\\b(\\d+|${Object.keys(PALAVRA).join('|')})\\s+(?:of (?:the|my) )?(?:[\\w-]+ ){0,2}${w}`, 'i')); return m && !/^an?$/i.test(m[1]) ? Math.min(tem, Number(m[1]) || PALAVRA[m[1].toLowerCase()]) : m || !new RegExp(`${w}(?:s|es)\\b|\\ball\\b`, 'i').test(pedido) ? 1 : tem; };
 /** Ele pediu para vender, e as moedas caíram na mão dele sem linha do Sistema: { item, q, cobre, onde } ou null. pars: os parágrafos da narração. */
 export function vendaNaProsa(e, pedido, pars) {
     const v = vender(e, pedido); if (!v?.length) return null; const p = semAspas(String(pedido)); const x = v.find(x => cita(x.n, p)); if (!x) return null;

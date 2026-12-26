@@ -793,6 +793,15 @@ export function subirNiveis(e, auto) {
  * @param {{jogador:string, tabela:object, msgUsuario?:string}} op
  */
 /** Prêmios que a história não deu, tirados antes de qualquer conta. Uma linha do Sistema de cada vez. */
+/** "+50 silver." numa linha e "Item sold: X x2." em outra são um negócio só; e "x2. +25 silver each" são 50. */
+function vendaNumaLinha(cru) {
+    const l = cru.split('\n'); const VENDA = /^\W*\[?System\]?\W*Items? sold\s*:/i, SOLTO = /^\W*\[?System\]?\W*\+\s*(\d[\d,]*\s*(?:gold|silver|copper)(?:\s*(?:,|and)\s*\d+\s*(?:silver|copper))*)\W*$/i, PRECO = /\d\s*(?:gold|silver|copper)\b/i;
+    for (const [i, t] of l.entries()) if (VENDA.test(t)) { const q = +(t.match(/[x×]\s*(\d+)/)?.[1] || 1); l[i] = t.replace(/(\d[\d,]*)(\s*(?:gold|silver|copper))\s*(?:each|apiece|a piece|per piece)\b/i, (_, n, m) => `${+n.replace(/,/g, '') * q}${m}`); }
+    const sem = l.map((t, i) => i).filter(i => VENDA.test(l[i]) && !PRECO.test(l[i])), pago = l.map((t, i) => i).filter(i => SOLTO.test(l[i])); if (!sem.length || pago.length !== 1) return l.join('\n');
+    const vizinha = sem.some(i => !l.slice(Math.min(i, pago[0]) + 1, Math.max(i, pago[0])).some(x => x.trim())); if (/\b(?:Quest completed|Reward|Bounty)\b/i.test(cru) && !vizinha) return l.join('\n');   // o dinheiro pode ser da missão
+    if (sem.length === 1) l[sem[0]] = l[sem[0]].replace(/[.\s]*(\**\s*)$/, (_, f) => `. +${l[pago[0]].match(SOLTO)[1]}.${f}`);
+    l.splice(pago[0], 1); return l.join('\n');
+}
 function semPremioFalso(cru, anterior, op) {
     const luta = anterior.luta; const nomeDela = luta && String(luta.id).toLowerCase().split(' ').at(-1); const d = op.dado || {};
     const MATA = /\b(?:kill(?:ed|s)?\b(?! (?:you|canela))|kill confirmed|slain|defeated|vanquished|destroyed)\b/i;
@@ -836,7 +845,7 @@ export function golpeNoLugar(cru, anterior, dado) {
     return [...ls.slice(0, i), ...ls.slice(f, k + 1), '', ...leva, ...depois, ...ls.slice(z)].join('\n').replace(/\n{3,}/g, '\n\n');
 }
 export function processar(cru, anterior, op) {
-    const { jogador, tabela } = op; cru = golpeNoLugar(semBastidor(cru), anterior, op.dado).replace(/\bSKILLS? ST[AEO]L{1,2}[A-Z]{2}\b/g, 'SKILL STOLEN');   // "SKILL STALEN", "SKILL STOLON"
+    const { jogador, tabela } = op; cru = vendaNumaLinha(golpeNoLugar(semBastidor(cru), anterior, op.dado)).replace(/\bSKILLS? ST[AEO]L{1,2}[A-Z]{2}\b/g, 'SKILL STOLEN');   // "SKILL STALEN", "SKILL STOLON"
     // a resposta acabou no meio da linha de cena ("With: Mira, Sela, Woods", de "Woodsman"): o último nome está pela metade
     cru = String(cru).replace(/(\[Scene:[^\]\n]*\|\s*With:[^\]\n|]*),\s*([^,|\]\n]+)$/i, (t, ini, n) => ([...(anterior.com || []), ...Object.keys(anterior.npcs || {})].some(c => c.toLowerCase().startsWith(n.trim().toLowerCase())) ? t : ini));
     const e = structuredClone(anterior);
@@ -1563,6 +1572,9 @@ export function processar(cru, anterior, op) {
         if (v) { e.itens = tirarItem(e.itens, `${v.item} x${v.q}`); e.cobre += v.cobre; pagas.push(v.cobre); mexeuDinheiro = true; saida.splice(quais[v.onde] + 1, 0, sys(`Item sold: ${v.item}${v.q > 1 ? ` x${v.q}` : ''}. +${dinheiro(v.cobre)}.`)); }
         else if (k) { if (!e.itens.some(i => contar(i).n.toLowerCase() === contar(k.nome).n.toLowerCase() && !(anterior.itens || []).includes(i))) guardarItem(e.itens, k.nome); e.cobre -= k.cobre; mexeuDinheiro = true; saida.splice(quais[k.onde] + 1, 0, sys(`Item bought: ${k.nome}. -${dinheiro(k.cobre)}.`)); }
     }
+    // só "+50 silver.", sem dizer o que saiu da mochila: o que ele vendeu sai
+    const seco = m0 && mexeuDinheiro && op.msgUsuario && !/\[System\][^\n]*\b(?:sold|bought|Quest|Reward|Bounty|Items? (?:lost|given|removed))\b/i.test(saida.join('\n')) ? saida.findIndex(l => /^\*\*\[System\]\s*\+\s*[\d,]+ (?:gold|silver|copper)\.?\*\*$/.test(l.trim())) : -1;
+    if (seco >= 0) { const pars = saida.filter(l => l.trim() && !/^\*\*\[System\]|^@/.test(l)); const v = OF.vendaNaProsa(e, op.msgUsuario, [...pars, 'She counts the coins into your palm.']), p = lerDinheiro(saida[seco]);   /* o pagamento é certo: a linha dele está aí */ if (v && Math.abs(v.cobre - p) <= p * 0.3) { e.itens = tirarItem(e.itens, `${v.item} x${v.q}`); saida[seco] = sys(`Item sold: ${v.item}${v.q > 1 ? ` x${v.q}` : ''}. +${dinheiro(p)}.`); } }
     // "You hand her two copper" sem linha do Sistema: o dinheiro sai do mesmo jeito
     if (m0 && !mexeuDinheiro && e.cobre > 0) {
         const PAGA = new RegExp(`\\byou (?:\\w+ ){0,2}?(?:pay|hand|toss|slide|drop|count out|give|set|put|press|flick|push|slap|lay)\\b[^.!?\\n]{0,34}?\\b(\\d+|${Object.keys(NUM).join('|')}) (copper|silver|gold)s?\\b`, 'gi'); let total = 0; let onde = -1;
