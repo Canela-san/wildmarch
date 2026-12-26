@@ -107,6 +107,9 @@ caso. Para rodar um só: `wildmarch testar perdas.mjs`. O `imagens.mjs` fica de 
 
 O `regioes.mjs` é o que garante que uma região não vaza para a outra. O `fila_regiao.py` faz o mesmo com a fila de imagens (`python3 fila_regiao.py`).
 
+Antes de enviar, rode `mundo/testes/como_no_github.sh`: ele repete os testes numa cópia limpa do último commit, sem as suas imagens nem o que o Git ignora, e
+mostra o que só funciona na sua máquina.
+
 O `rodar.sh` já inclui uma volta curta do teste de resistência, que passa dezenas de respostas reais do modelo por centenas de fichas sorteadas e avisa se algo impossível aparece (nível que pula, dinheiro negativo, item sem sentido, texto comido). Para uma volta mais longa:
 
 ```bash

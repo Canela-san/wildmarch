@@ -2542,6 +2542,9 @@ _de_perto = [i for i in _variado if i in _perto and i not in _guarda]
 _de_longe = [i for i in _variado if i not in _perto and i not in _guarda]
 # quem anda com você: aparece em toda resposta, então as imagens novas dela vêm antes das repetições dos outros
 _GRUPO_DELE = DUPLA + [i for i in _repeticoes if re.fullmatch(r"(?:mira|sela)\d+", i)]
-PRIORIDADE = list(dict.fromkeys(_AGORA + _SEU + _SUAS_MEIO + _de_perto + _ja_da + _de_longe + _SUAS_FIM + _k2 + [i for i in _depois if i not in _guarda]
+# os primeiros retratos do jogo são de antes desta lista: numa instalação nova ainda não existem, e são de quem aparece logo no começo
+_COMECO = ["garret", "sela", "jory", "c_greywater", "c_lantern", "c_guild", "wren", "maddy", "hollin", "bran", "hesper", "nellie", "aldo", "vael", "barty", "tobias",
+           "varrick", "skarnak", "d_forca2"]
+PRIORIDADE = list(dict.fromkeys(_COMECO + _AGORA + _SEU + _SUAS_MEIO + _de_perto + _ja_da + _de_longe + _SUAS_FIM + _k2 + [i for i in _depois if i not in _guarda]
                                 + _GRUPO_DELE + _lendas + _segundos + _repeticoes))
 
