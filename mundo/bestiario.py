@@ -39,9 +39,9 @@ b("Horned rabbit", "horned rabbit, horned rabbits, horned hare", (2, 4), "fera",
   "aims for the thigh, then bolts", "it always jumps straight", "a dead fox with one hole in it", "pequeno", "alone or a pair")
 b("Forest spider", "forest spider, forest spiders, giant spider, giant spiders, spider, spiders", (4, 7), "inseto", "mata subsolo", {"Web Shot": "F", "Poison Bite": "E"},
   "holds still, glues a foot, waits for panic to do the work, bites once and backs off", "fire, and the soft belly; blind to anything that does not touch the web", "birds wrapped like parcels", "normal", "one, with sisters nearby")
-b("Broodmother of Webwood", "broodmother, spider queen", (18, 18), "inseto", "mata", {"Web Prison": "D", "Brood Call": "D", "Thread Sense": "D", "Poison Bite": "D"},
+b("Broodmother of Webwood", "broodmother, spider queen", (18, 18), "inseto", "mata", {"Web Prison": "D", "Brood Call": "D", "Thread Sense": "D", "Web Shot": "D", "Poison Bite": "D"},
   "herds prey deeper with her young and drops from above", "she will not leave her egg wall", "dead adventurers' gear hung up with care", "chefe", "hundreds of young")
-b("Nest mother", "nest mother, nest mothers, mother of the nest, spider mother, mother spider", (10, 14), "inseto", "mata subsolo ruina", {"Web Prison": "D", "Brood Call": "D", "Thread Sense": "D"},
+b("Nest mother", "nest mother, nest mothers, mother of the nest, spider mother, mother spider", (10, 14), "inseto", "mata subsolo ruina", {"Web Prison": "D", "Brood Call": "D", "Thread Sense": "D", "Web Shot": "D", "Poison Bite": "D"},
   "lets her young tire the prey first, then throws silk over the way out and comes slowly, sure of herself", "fire; and she turns back at once for an egg sac that is touched", "the small ones all stop moving at the same moment", "chefe", "her whole brood", trofeu="royal spinneret")
 b("Giant centipede", "giant centipede, centipede, centipedes", (6, 9), "inseto", "mata subsolo ruina", {"Venom Bite": "E", "Wall Crawl": "E"},
   "comes along the ceiling, wraps the arm that holds the weapon", "hates cold; both halves keep moving when cut", "a dry rustle overhead", "normal")

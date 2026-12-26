@@ -268,6 +268,8 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 - **chefe morto rende o que bicho comum não rende**: todas as skills dele (que são mais altas e mais raras), um pouco dos atributos e do HP
   máximo (da mesma espécie, de novo, quase nada) e um **troféu**, uma parte do corpo que vale prata ou ouro na cidade. Vila pequena não tem
   como pagar: procure a guilda, um colecionador ou um mestre armeiro, que também pode trocar por equipamento;
+- **recuar no meio da luta protege**: `I fall back behind Garret's shield and let Mira shoot her` corta quase todo o dano. Quem só se cobre não mata; se
+  você mandar o grupo atacar, ele pode matar, mas demora mais. Para sair de vez, use `I run away` ou uma skill de fuga;
 - **reveza perigo e sossego**: depois de cinco respostas tensas seguidas, ou de um chefe, vêm de quatro a sete respostas em que nada ataca,
   nada espreita e a noite anda. Ir ao ferreiro, dormir, comer, tratar feridas, treinar ou comprar também é sossego, a qualquer hora, desde
   que ninguém esteja lutando com você. Para voltar à briga no meio da pausa, vá atrás (`I hunt a wolf`), ou siga um mistério. Fora dela, no

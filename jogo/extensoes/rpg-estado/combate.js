@@ -257,6 +257,13 @@ export function chanceDeFugir(e, luta, pedido) {
     return limita(0.52 + 0.015 * (e.lv - luta.lv) + Math.min(0.14, (e.AGI || 0) * 0.004) + bonus(e, 'AGI') + plano - (luta.porte === 'enxame' ? 0.05 : 0) - (e.feridas || []).filter(f => /\b(?:thigh|leg|foot|feet|knee|ankle)/i.test(f.n)).length * 0.08 - (e.com.length > 2 ? 0.05 : 0), 0.12, 0.9);
 }
 /** Joga o dado: otimo, bom, misto ou ruim, e quanto HP custa. */
+/** No meio da luta ele recua, se cobre ou toma fôlego, sem atacar: "I fall back behind Garret's shield and let Mira shoot her". Devolve null, 'so' ou 'grupo' (mandou os outros atacarem). */
+const RECUA = /\b(?:(?:fall|step|drop|move|get|pull|stay|hang|back) back|back (?:off|away)|(?:stay|get|hide|crouch|duck|move|drop|step|wait|stand|fall back) (?:down )?behind|take cover|keep (?:my|our) distance|stay out of (?:its|his|her|their|the) (?:reach|way)|out of reach|defend (?:myself|us|her|him|them)|on the defensive|block|brace|guard myself|shield (?:myself|her|him|them)|(?:raise|hold up) my (?:shield|arms?|guard|hard carapace|carapace)|shell up|catch my breath|recover|rest|breathe|bandage|let my regeneration|me defendo|recuo|me protejo|atr[áa]s d[aeo])\b/i;
+const MANDA = /\b(?:let|while|as|tell|ask|order|shout (?:to|at|for)|call (?:to|on|for)|signal|deixo|mando)\b[^.;!?]*?\b(?:[A-Z][a-z]+|them|the others|everyone|everybody|the group)\b[^.;!?]*/g;
+export function recua(pedido) {
+    const p = String(pedido || '').replace(/\(?\s*OOC\b[\s\S]*/i, '').replace(/["“][^"”]*["”]/g, ' '); if (!RECUA.test(p)) return null;
+    const ordens = (p.match(MANDA) || []).filter(x => ATACA.test(x)); const dele = p.replace(MANDA, ' '); return ATACA.test(soDele(dele)) ? null : ordens.length ? 'grupo' : 'so';
+}
 export function rolar(e, tabela, luta, tipo, pedido, rnd, ajuste = { chance: 0, golpe: 1 }) {
     const foge = luta && tipo === 'fuga'; const p = limita((foge ? chanceDeFugir(e, luta, pedido) : chance(e, luta, pedido, tipo)) + ajuste.chance, 0.04, 0.95); const r = rnd();
     const res = r < p * 0.3 ? 'otimo' : r < p ? 'bom' : r < p + (1 - p) * 0.5 ? 'misto' : 'ruim';
@@ -406,6 +413,8 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         const eu = EF.contaEmMim(op.eu || e.dose, e.hpMax); aj.chance += eu.chance; aj.golpe += eu.golpe;   // a dose que está no sangue dele
         const sb = SB.ajuste(e, { tipo, luta, bicho, rk, tabela, pedido, lista: sombra }); aj.chance += sb.chance; aj.golpe *= sb.golpe;
         const se = SE.ajuste(e, { tipo, tabela, fraco: bicho?.fraco, lista: SE.usadas(e, pedido, tabela), soOlha: SE.usadas(e, pedido, tabela).length > 0 && !falaDeMatar }); aj.chance += se.chance; aj.golpe *= se.golpe; linhas.push(...se.linhas);
+        const guarda = tipo === 'luta' && luta && e.luta ? recua(pedido) : null; const caiu = (d, dura) => !guarda || guarda === 'grupo' && (d.res === 'otimo' || d.res === 'bom' && luta.r > dura);   // quem só se cobre não mata; o grupo mata, mas demora mais
+        if (guarda) { aj.chance += 0.12; aj.golpe *= 0.3; linhas.push(`{{user}} gives ground and protects himself in this reply; he does not strike. What it wins him is cover, breath and a clear look at the enemy${guarda === 'grupo' ? ', while the others do as he said and hurt it' : ''}. Whoever fights beside him takes risks for it, and it shows.`); }
         if (bando) aj.golpe *= 1.25;   // vêm de vários lados
         const un = pesoDasUnicas(e, tipo, pedido); aj.chance += un.chance - (luta?.raro || bicho?.p ? 0.05 : 0); if (un.nomes.length) linhas.push(`Something only {{user}} has is at work here; show it, briefly and concretely: ${un.nomes.slice(0, 2).join(' | ')}.`); linhas.push(...sb.linhas);
         const dura = luta ? Math.max(0, PORTE[luta.porte].dura - aj.dura - eu.dura - sb.dura) : 0;
@@ -425,7 +434,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         if (tipo === 'fuga') t += ['otimo', 'bom'].includes(d.res) ? ' He gets away: before this reply ends the enemy has lost him, and he is somewhere else, breathing. It does not find him again here.' : d.res === 'misto' ? ' He gets out of its reach, not out of its mind: it is still hunting him when this reply ends, and he has a moment to use.' : ' He does not get away: it is on him again.';
         if (d.mata) t += ` ${d.mata} is one blow, one life: the enemy dies from it${d.res === 'misto' ? ', but not quietly: somebody or something heard' : ', before it knows'}. Let it be like this: ${carta(`morte_${corpoDe(luta, B)}`, N.mortes[corpoDe(luta, B)] || N.mortes.humano)}.`;
         else if (luta && tipo === 'luta') {
-            const pode = luta.r >= dura && d.res !== 'ruim';
+            const pode = luta.r >= dura && d.res !== 'ruim' && caiu(d, dura);
             const corpo = corpoDe(luta, B);
             const uma = carta(`morte_${corpo}`, N.mortes[corpo] || N.mortes.humano);
             t += caem ? ` ${caem === 1 ? 'This one dies' : `Exactly ${caem} of them die`} in this reply${d.res === 'misto' ? ', at a price' : ''}${caem > 1 ? ', in ones and twos, each death shown and no two alike' : ''}; one of them like this: ${uma}. After the last of these deaths comes one line: **[System] ${b0(luta, B)} killed${caem > 1 ? ` (x${caem})` : ''}.** ${derruba ? 'What he brought down, burned or flooded kills them, and each of those deaths is his kill, inside that number. ' : ''}${escolhas.covil.sai ? '' : 'Others are still coming when the reply ends.'}` : pode ? ` The enemy may die in this reply${d.res === 'misto' ? ', at a price' : ''}; if it does, let it be like this and like no death before it: ${uma}.` : ' The enemy does NOT die in this reply.';
@@ -436,7 +445,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         }
         if (preso && luta && d.res === 'ruim') t += " {{user}} is already bound: he is beaten for it and pays in what he is allowed (food, light, a hand kept tied). Then time passes: before this reply ends hours have gone by and they have moved him on to the next place of his captivity (the cart on the road, a pen, a hold, a cellar), where he sees one thing he can use.";
         linhas.push(t);
-        const vive = luta && tipo === 'luta' && !(luta.r >= dura && d.res !== 'ruim');
+        const vive = luta && tipo === 'luta' && !(luta.r >= dura && d.res !== 'ruim' && caiu(d, dura));
         d.vive = !!vive; d.mortal = !!luta && d.dano >= e.hp && !d.leva && !d.preso;
         if (vive) escolhas.vive = luta.id;   // o gerador fica sem as palavras de abate (diretor.proibidas)
         // o modelo obedece mais ao que lê por último: o resultado vai de novo, curto, no fim de tudo

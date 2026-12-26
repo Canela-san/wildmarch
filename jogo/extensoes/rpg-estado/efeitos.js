@@ -143,7 +143,7 @@ export const notaEmMim = (d) => `{{user}} has ${d.s} in his own blood: ${d.t ===
 export function peso(x, bicho, rankInimigo) {
     const corpo = bicho?.corpo || 'humano'; if (DURA[x.t] === undefined || (IMUNE[corpo] || []).includes(x.t)) return 0;
     if (PSI.includes(x.t) && Object.entries(bicho?.skills || {}).some(([n, r]) => (n === 'Mind Ward' || n === 'Mind Sovereign') && idx(r) >= idx(x.r))) return 0;
-    for (const [nome, r] of Object.entries(bicho?.skills || {})) if (Object.entries(TIPOS).find(([, re]) => re.test(nome))?.[0] === x.t && idx(r) >= idx(x.r)) return 0;   // quem cospe fogo não queima
+    for (const [nome, r] of Object.entries(bicho?.skills || {})) if (Object.entries(TIPOS).find(([, re]) => re.test(nome))?.[0] === x.t && (idx(r) > idx(x.r) || idx(r) === idx(x.r) && (x.t !== 'poison' || !x.s || nome === x.s))) return 0;   // quem cospe fogo não queima; veneno de outra espécie, no mesmo rank, pega
     if (x.t === 'truth') return 0;   // solta a língua, não fere
     if ((x.t === 'rage' || x.t === 'frenzy') && !emBando(bicho) && idx(rankInimigo) - idx(x.r) < 2) return 0.3;
     const tem = Object.keys(bicho?.skills || {}).join(' '); const voz = x.t === 'hush' ? (/call|mimic|click|shriek|roar|howl|song|cry|command|charm|hex|curse|bolt/i.test(tem) ? 1.6 : 0.5) : x.t === 'hollow' ? (/bolt|hex|curse|light|frost|fire|phase|glamour|dead|spirit|ward|charm|shock/i.test(tem) ? 1.6 : 0.4) : 1;
