@@ -811,6 +811,8 @@ function semPremioFalso(cru, anterior, op) {
         // "Egg sac destroyed. Massive EXP gain imminent.": coisa quebrada não é bicho morto, e o EXP quem conta é o código
         if (/^\W*\[?System\]?\W*(?:the |an? )?(?:[\w'-]+ ){0,3}?(?:egg ?sacs?|eggs?|sacs?|clutch|cocoons?|webs?|webbing|nests?)\b(?!['’]?s? ?(?:mother|spider|guard|queen|spinner|weaver|crawler|widow))[^.!:]{0,20}\b(?:destroyed|eliminated|killed)\b/i.test(l)) l = l.replace(/\b(destroyed|eliminated|killed)\b/i, 'broken open').replace(/[.!\s]*(?:massive |huge |bonus )*(?:EXP|XP)\b[^.!*]*[.!]?|\s*\+\s*[\d,]+\s*(?:EXP|XP)\b\.?/gi, '.');
         const t = l.replace(/^\W*\[?System\]?\W*/i, '').replace(/\*+\s*$/, '').trim();
+        // "HP -42. (42 damage dealt by unknown source)": é o número que o dado mandou escrever, então o golpe é nele
+        if (d.dano > 0 && new RegExp(`^HP\\s*[-−–]\\s*${d.dano}\\b[^A-Za-z]*\\(\\s*(?:\\d+ )?(?:HP |damage|points?|unknown|from|by|dealt|taken|source)`, 'i').test(t)) return `**[System] HP -${d.dano}.**`;
         if (/^(?:the |a )?(?:clean|perfect|silent|stealth|critical|flawless) (?:kill|strike|hit)\b|^(?:the )?kill (?:was|is) \w+/i.test(t)) l = l.replace(/[.!\s]*\+\s*[\d,]+\s*(?:EXP|XP)\b\.?(?:\s*\(EXP[^)]*\))?/gi, '.');   // o abate já rendeu na linha dele
         if (/^(?:mass|multi)[ -]?kill\b/i.test(t) && !/\bx\s*\d/i.test(t)) return '';
         if (/\b(?:stolen|acquired|gained|unlocked|learned|absorbed)\b/i.test(t)) {
@@ -1233,7 +1235,7 @@ export function processar(cru, anterior, op) {
         // --- EXP
         txt = txt.replace(/(\b(?:EXP|XP)) (?:each|apiece|per \w+)\b/gi, '$1');
         let x = junto.reduce((s, l) => s + expDaLinha(l), 0);
-        const abate = RE_MORTE.test(topo);
+        const abate = RE_MORTE.test(topo) && !(morreu.length && /^(?:the |its |his |her )[\w' -]{0,30}?\b(?:body|corpse|carcass|flesh|remains|eyes|husk)\b/i.test(topo));   // "The fox's body hardens as it dies": é o corpo da que já foi contada
         // "Severed Hand killed" com um besouro sorteado que nem apareceu: a morte é da criatura que o modelo escreveu
         if (abate && m0 && !q && e.luta && !C.achar(topo, m0.B).length && !C.acharMiudo(topo, m0.B)) {
             const quem = limpo((topo.match(/^(?:killed|slain|defeated|destroyed)\s*:\s*([^.(,+]{3,40})/i) || topo.match(/^(?:the |a |an )?([^.(,+:]{3,40}?)\s*(?:\([^)]*\)\s*)?(?:has been |was |is )?(?:killed|slain|defeated|destroyed)\b/i) || [])[1] || '');
@@ -1740,7 +1742,9 @@ export function processar(cru, anterior, op) {
         const dadas = Object.fromEntries(Object.entries(copias).map(([n, c]) => [n, c.n]));   // o que as linhas do modelo já entregaram
         // a primeira morreu "a row of legs at a time" e o modelo esqueceu a linha: se o dado a deu e a caça seguiu para as outras, ela caiu
         const primeira = op.alvo?.id && (morreu.includes(op.alvo.id) || !op.dado?.escapou && op.dado?.res !== 'ruim') ? [{ id: op.alvo.id, lv: (anterior.luta?.id === op.alvo.id ? anterior.luta.lv : 0) || m0.visto(op.B.porNome.get(op.alvo.id)) || C.nivelDe(op.B.porNome.get(op.alvo.id), e, m0.semente) }] : [];
-        for (const { id, lv } of [...primeira, ...op.presas]) {
+        // o dado disse que ele não a acharia, mas o texto a matou com linha e tudo: vale o que ele leu
+        const lidas = [...new Set(morreu)].filter(id => id !== op.alvo?.id && !op.presas.some(p => p.id === id) && String(op.msgUsuario || '').toLowerCase().includes(id.toLowerCase()) && !CH.ehChefe(op.B.porNome.get(id)?.porte)).map(id => ({ id }));
+        for (const { id, lv } of [...primeira, ...op.presas, ...lidas]) {
             const b = op.B.porNome.get(id); if (!b) continue; const linhas = [];
             if (!morreu.includes(id)) {
                 if (!new RegExp(`\\b${esc(b.nome.split(' ').at(-1))}`, 'i').test(prosa)) continue;   // o texto nem chegou nela: fica para a próxima
@@ -1776,6 +1780,11 @@ export function processar(cru, anterior, op) {
     {   // "Web Prison (D) grows: 3/18" e, mais abaixo, "is now at 6/18": fica a conta final
         const fim = saida.join('\n'); for (let i = 0; i < saida.length; i++) if (/ grows: \d/.test(saida[i])) saida[i] = saida[i].split('\n').filter(l => { const k = l.match(/^\*\*\[System\] (.+?) \([A-Z+]+\) grows: \d/)?.[1]; return !k || !new RegExp(`(?:${esc(k)} \\([A-Z+]+\\) is now at|RANK UP! ${esc(k)} )`).test(fim); }).join('\n');
         for (let i = saida.length - 1; i >= 0; i--) if (saida[i] === '') saida.splice(i, 1);
+    }
+    // "I hunt a giant centipede ... then I fuse all my venoms": o que ele roubou nesta mesma resposta entra na mestra que acabou de nascer, em qualquer ordem
+    if (m0) for (const mestra of e.skills.filter(k => EF.faz(k, tabela) && !(anterior.skills || []).some(a => a.nome === k.nome))) {
+        const linhas = []; for (const k of e.skills.filter(k => k !== mestra && !EF.faz(k, tabela) && !(anterior.skills || []).some(a => a.nome === k.nome) && EF.ingrediente(k.nome, EF.faz(mestra, tabela), tabela))) { e.skills = e.skills.filter(x => x !== k); linhas.push(...linhasDoGanho(ganharSkill(e, k.nome, k.rank, 1, tabela), k.rank, tabela)); }
+        if (linhas.length) { const i = saida.findLastIndex(l => l.includes(`→ ${mestra.nome}`)); if (i >= 0) saida[i] += `\n${linhas.map(sys).join('\n')}`; else saida.push(...linhas.map(sys)); }
     }
     for (const s of e.skills) delete s.subiuAgora;
     const doNinho = op.covil || (e.covil && e.covil.d >= e.dia - 2 ? e.covil : null);
