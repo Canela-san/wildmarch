@@ -9,6 +9,11 @@ const RATOS = { itens: ['iron dagger', 'sack with ten giant rat tails'], missoes
 const ENTREGA = 'I put the sack on the counter. "Ten tails. Count them. I would like my pay."';
 const SO_PEDRA = { itens: ['rough tunic', 'stone (crude weapon)'], com: ['Mira Thornwood'] };
 rodar([
+    // ---- o que ele corta do bicho
+    caso('duas presas e três rolos de seda: cada peça com o nome e a conta', 'The blade shears through the fangs. You shove the trophies into your pack, three coils of silk after them.', [], (e, t) => e.itens.some(i => /Nest mother fangs? x2/.test(i)) && e.itens.some(i => /silk x3/.test(i)) && (t.match(/Item obtained/g) || []).length === 1, {}, "I cut out the Nest mother's two fangs and three coils of her silk and put them in my pack. Then I walk away"),
+    caso('uma peça só, com "it"', 'You shove the fang into your pack.', [], e => e.itens.filter(i => /fang/.test(i)).length === 1, {}, "I cut out the spider's fang and put it in my pack"),
+    caso('a resposta não mostra a peça: não ganha', 'She slaps your hand away and the rain goes on.', [], e => !e.itens.some(i => /fang/.test(i)), {}, "I cut out the Nest mother's two fangs and put them in my pack"),
+    caso('a própria arma na bolsa não vira item novo', 'You put the dagger away.', [], e => e.itens.length === 4, {}, 'I take my iron dagger and put it in my pack'),
     // ---- cura
     ...[['HP +40.'], ['+40 HP.'], ['HP restored: 40.'], ['Restored 40 HP.'], ['You recover 40 HP.'], ['HP recovered: 40'], ['HP 60 → 100.'], ['Health potion used. HP restored: 40.'], ['Item used: health potion.', '+40 HP.'], ['Item consumed: health potion.', 'HP restored by 40.']].map(l => caso(`poção: ${l.join(' / ')}`, BEBE, l, e => e.hp === 100 && tem(e, 'health potion') && !tem(e, 'health potion x2'), {}, POCAO)),
     ...['HP fully restored.', 'Fully healed.', 'HP restored to full.', 'Your health has been fully restored.', 'HP restored: 100%.'].map(l => caso(`cura toda: ${l}`, 'The light goes through you like warm water.', l, e => e.hp === 110, {}, 'I let the healer work')),

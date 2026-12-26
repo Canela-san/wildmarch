@@ -836,7 +836,7 @@ export function golpeNoLugar(cru, anterior, dado) {
     return [...ls.slice(0, i), ...ls.slice(f, k + 1), '', ...leva, ...depois, ...ls.slice(z)].join('\n').replace(/\n{3,}/g, '\n\n');
 }
 export function processar(cru, anterior, op) {
-    const { jogador, tabela } = op; cru = golpeNoLugar(semBastidor(cru), anterior, op.dado);
+    const { jogador, tabela } = op; cru = golpeNoLugar(semBastidor(cru), anterior, op.dado).replace(/\bSKILLS? ST[AEO]L{1,2}[A-Z]{2}\b/g, 'SKILL STOLEN');   // "SKILL STALEN", "SKILL STOLON"
     // a resposta acabou no meio da linha de cena ("With: Mira, Sela, Woods", de "Woodsman"): o último nome está pela metade
     cru = String(cru).replace(/(\[Scene:[^\]\n]*\|\s*With:[^\]\n|]*),\s*([^,|\]\n]+)$/i, (t, ini, n) => ([...(anterior.com || []), ...Object.keys(anterior.npcs || {})].some(c => c.toLowerCase().startsWith(n.trim().toLowerCase())) ? t : ini));
     const e = structuredClone(anterior);
@@ -1021,6 +1021,11 @@ export function processar(cru, anterior, op) {
                 if (!foiEle) { b.linhas = b.linhas.map(l => (pessoaMorta(l, nomes) ? l.replace(/[.\s]*[+(]?\s*\+?\s*\d+\s*(?:EXP|XP)\b[^.]*\.?/gi, '.') : l)); saida.push(b.linhas.map(l => sys(l)).join('\n')); continue; }
             }
             for (const l of b.linhas) if (/\b(?:revived|resurrected|brought back (?:to life|from the dead)|returns? from the dead)\b/i.test(l)) e.mortos = (e.mortos || []).filter(x => !citado(x.n, l));
+        }
+        // a mãe que ele acabou de matar não volta sozinha, e quem saiu para caçar bicho pequeno não topa com um chefe que o motor não sorteou
+        if (m0 && !anterior.luta && !op.covil?.sai && /^(?:Detected|Scan|Appraisal|Target|Enemy|New enemy|Hostile|(?:An? |The )?[A-Z][\w'’ -]{2,40} (?:is approaching|approaches|appears|emerges|awakens))\b/i.test(b.linhas[0])) {
+            const z = C.achar(b.linhas[0].split(/\||\bSkills?\s*:/i)[0], m0.B)[0]?.b; const pediu = z && C.achar(op.msgUsuario || '', m0.B).some(x => x.b === z) && !(e.chefes || {})[z.nome];
+            if (z && CH.ehChefe(z.porte) && !pediu && !(op.oferta || []).some(o => o.n === z.nome) && ((e.chefes || {})[z.nome] || op.alvo || C.cacaMiuda(op.msgUsuario))) continue;
         }
         if (m0 && /^(?:Detected|Scan|Appraisal|Target|Enemy|New enemy|Hostile)\b/i.test(b.linhas[0])) { b.linhas = C.corrigirDetectado(e, b.linhas, m0); explicacoes(cru, e.bichos, tabela); }
         if (m0) { b.linhas = limparHp(b.linhas); if (!b.linhas.length) continue; }
@@ -1452,7 +1457,21 @@ export function processar(cru, anterior, op) {
         const msg = String(op.msgUsuario || '').replace(/["“][^"”]*["”]/g, ' '); const resp = cru.toLowerCase(); if (!/\bI\b/.test(msg)) return;
         const DET = "(?:a|an|the|some|both|two|three|four|five|\\d+)"; const ONDE = "\\s+(?:away\\b|(?:in|into|inside|under|on|to)\\s+my\\s+(?:pack|bag|backpack|pocket|pouch|belt|satchel|cloak|boot|tunic|shirt))";
         const achados = [];
+        // "I cut out the Nest mother's two fangs and three coils of her silk and put them in my pack": cada peça com o nome e a conta dela
+        const POSSE = "(?:its|her|his|their|the [A-Z]?[\\w' -]{2,30}?['’]s)"; const NUMERO = '(?:one|two|three|four|five|six|seven|eight|\\d+)';
         for (const f of msg.split(/(?<=[.!?;])\s+/)) {
+            const c = f.match(new RegExp(`\\b(?:cut (?:out|off|loose)|cut|carve(?: out)?|pry (?:out|off|loose)|pull out|tear off|break off|harvest|take|skin)\\s+((?:${DET}|${POSSE})\\s+[^.;!?]{2,140}?),?\\s+and\\s+(?:then\\s+)?(?:put|tuck|stow|stuff|pack|slip|drop)\\s+(?:it all|it|them all|them|everything|that|both|all of it)${ONDE}`, 'i')); if (!c || !new RegExp(POSSE, 'i').test(c[1])) continue;
+            const dono = c[1].match(/\bthe ([A-Z]?[\w' -]{2,30}?)['’]s\b/)?.[1] || ''; let pos = 0;
+            for (const p of c[1].split(new RegExp(`\\s*,\\s*(?:and\\s+)?|\\s+and\\s+(?=(?:${DET}|${POSSE})\\s)`, 'i'))) {
+                if (!new RegExp(`^(?:${DET}|${POSSE})\\s`, 'i').test(p)) continue; let n = p.replace(new RegExp(`^${POSSE}\\s+`, 'i'), '').replace(/^(?:a|an|the|some|both)\s+/i, ''); const q = n.match(new RegExp(`^(${NUMERO})\\s+`, 'i'))?.[1]; n = n.replace(new RegExp(`^${NUMERO}\\s+`, 'i'), '').replace(/\bof (?:its|her|his|their|the)\b/i, 'of').trim();
+                const ws = n.toLowerCase().match(/[a-z]{4,}/g) || []; const veio = ws.some(w => resp.includes(w.replace(/s$/, ''))); if (!n || !ws.length || !veio && !/\byou\b[^.!?]{0,60}\b(?:pack|bag|pouch|satchel)\b/i.test(resp)) continue;
+                const nome = `${dono && !n.toLowerCase().includes(dono.toLowerCase()) ? (/ of /.test(n) ? `${n} of a ${dono}`.replace(/ of silk of a (.+)$/, ' of $1 silk') : `${dono} ${n}`) : n}`; const certo = contar(`${q || 1} ${nome}`); const item = `${certo.n}${certo.q > 1 ? ` x${certo.q}` : ''}`;
+                if (!e.itens.some(z => chaveNome(contar(z).n) === chaveNome(certo.n))) { guardarItem(e.itens, item); pos++; }
+            }
+            if (pos) { saida.push(sys(`Item obtained: ${e.itens.slice(-pos).join(', ')}.`)); }
+        }
+        for (const f of msg.split(/(?<=[.!?;])\s+/)) {
+            if (new RegExp(`\\b${POSSE}\\s`, 'i').test(f) && /\b(?:cut|carve|pry|harvest|skin)\b/i.test(f)) continue;   // já contado acima
             const direto = f.match(new RegExp(`\\b(?:put|tuck|stow|stuff|slip|drop|hide|tie|hang)\\s+(${DET}\\s+[^,.;!?]{2,50}?)${ONDE}`, 'i'));
             const antes = f.match(new RegExp(`\\b(?:cut (?:out|off|loose)|cut|take|pick up|grab|gather|collect|pull out|pry (?:out|off|loose)|tear off|break off)\\s+(${DET}\\s+[^,.;!?]{2,50}?)(?:\\s+(?:from|out of|off)\\b[^,.;!?]*?)?,?\\s+and\\s+(?:then\\s+)?(?:put|tuck|stow|stuff|slip|drop|hide|tie|hang)\\s+(?:it|them|that|both)${ONDE}`, 'i'));
             const bolso = f.match(new RegExp(`\\bI\\s+(?:then\\s+)?pocket\\s+(${DET}\\s+[^,.;!?]{2,50}?)(?=\\s+(?:and|from|then)\\b|[,.;!?]|$)`, 'i'));
@@ -1645,6 +1664,14 @@ export function processar(cru, anterior, op) {
             if (r.valeu || r.nova || r.subiu || r.veio) linhas.push(...linhasDoGanho(r, rank, tabela));
         }
         if (linhas.length) logoDepois(linhas.map(sys).join('\n'), m0.ultimo.id);
+    }
+    // o bicho sabia algo que falta a ele, e o modelo só anunciou cópia do que ele já tem: vem a que falta
+    if (m0 && op.pegarSempre) for (const id of new Set(morreu)) {
+        const b = op.B.porNome.get(id); if (!b || CH.ehChefe(b.porte) || b.corpo === 'humano' && b.p || id === e.alvo?.id || anterior.luta?.id !== id && !cru.toLowerCase().includes(b.nome.toLowerCase().replace(/^the /, ''))) continue; /* "Bioluminescent Beetle" não é o Stag beetle */ const dele = Object.entries(m0.ultimo?.id === id && m0.ultimo.skills || b.skills).filter(([n]) => !tabela[n]?.unica);
+        const sabia = (n, l) => l.some(s => chaveNome(s.nome) === chaveNome(n) || EF.faz(s, tabela) && EF.ingrediente(n, EF.faz(s, tabela), tabela) && (EF.faz(s, tabela) === 'sentido' ? SE.artesDe({ nome: n }, tabela) : EF.tiposDaSkill({ nome: n }, tabela)).every(t => (s.tipos || []).includes(t)));
+        const faltava = dele.filter(([n]) => !sabia(n, anterior.skills || [])); if (!faltava.length || faltava.some(([n]) => sabia(n, e.skills))) continue;
+        const deOutro = (n) => morreu.some(o => o !== id && op.B.porNome.get(o)?.skills[n]); if (e.skills.some(s => !(anterior.skills || []).some(y => chaveNome(y.nome) === chaveNome(s.nome)) && !deOutro(s.nome))) continue;   // o modelo já deu uma nova dela, mesmo inventada
+        const [n, r] = faltava.sort((x, y) => RANKS.indexOf(y[1]) - RANKS.indexOf(x[1]))[0]; ganhas.push(`${n} ${r}`); copias[n] = { n: 1, r }; const l = linhasDoGanho(ganharSkill(e, n, r, 1, tabela), r, tabela); if (l.length) logoDepois(l.map(sys).join('\n'), id);
     }
     // a presa que ele escolheu e caçou dá tudo o que sabe; bicho que só apareceu no caminho dá uma skill
     if (m0 && op.pegarSempre && morreu.length && m0.ultimo && e.alvo) {
@@ -1906,6 +1933,7 @@ export function processar(cru, anterior, op) {
     if (morreu.length) e.abatidos = { ids: [...new Set(morreu)], n: 2 }; else if (e.abatidos && --e.abatidos.n <= 0) delete e.abatidos;
     if (e.provisorio > 0) e.provisorio--;
     { const l = e.luta || anterior.luta; if (l?.id && l.lv) e.nv = Object.fromEntries(Object.entries({ ...(e.nv || {}), [l.id]: { lv: l.lv, d: e.dia } }).filter(([, x]) => e.dia - x.d <= 2).slice(-6)); }
+    if (m0 && op.dado?.tipo === 'luta' && op.dado.vive && e.hp > 0) m0.segue = anterior.luta?.id;
     if (m0) C.atualizarLuta(e, blocos.flatMap(b => b.linhas).join('\n'), m0, morreu);
     // "Detected: Old Marrow (Lv 5)" e "With: Old Marrow": quem está ao lado dele conversando não é o inimigo
     if (m0 && e.luta && !e.luta.r && !anterior.luta && (e.com || []).some(n => mesmaPessoa(n, e.luta.id))) e.luta = null;

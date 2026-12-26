@@ -406,7 +406,10 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
     // "I fuse all my stealth skills": juntar não é usar. O trecho da fusão sai da conta; o que ele fizer depois ainda vale
     const semSkills = String(pedido || '').replace(/\b(?:fus(?:e|es|ing)|merg(?:e|ing)|combin(?:e|ing)|fundo|junto)\b.*?(?=[,;]?\s+(?:and )?then\b|[.;!?]|\band I\b|$)/gi, (t) => (/\b(?:skills?|powers?|arts?|call(?:ed)?)\b/i.test(t) || Object.keys(tabela).some(n => t.toLowerCase().includes(n.toLowerCase())) ? ' ' : t));
     let tipo = (comMente || calado || derruba && casa && !casa.limpo) && luta ? 'luta' : tipoDeAcao(semSkills, !!luta);
-    if (luta && e.luta && !calado && !comMente && SB.FOGE.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) && (tipo !== 'luta' || !ATACA.test(soDele(pedido)) || sombra.some(SB.some))) tipo = 'fuga';
+    // "I vanish and come out under its belly, and drive my dagger into it": sumiu para atacar, e não para ir embora
+    const some = String(pedido || '').replace(/["“][^"”]*["”]/g, ' ').split(new RegExp(SB.FOGE.source, 'gi')).at(-1); const voltou = !!e.luta && SB.FOGE.test(String(pedido || '')) && new RegExp(`\\b(?:${GOLPEAR}|driv|plung|thrust|sink|slam)\\w* (?:\\w+ ){0,2}?(?:it|its|him|his|her|them|(?:my|the) (?:\\w+ )?(?:dagger|knife|blade|sword|spear|axe|horns?|fangs?|fists?|claws?|weapon|stone)|the (?:\\w+ )?${esc(e.luta.id.toLowerCase().split(' ').at(-1))})\\b`, 'i').test(some);
+    if (voltou) tipo = 'luta';
+    if (luta && e.luta && !calado && !comMente && !voltou && SB.FOGE.test(String(pedido || '').replace(/["“][^"”]*["”]/g, ' ')) && (tipo !== 'luta' || !ATACA.test(soDele(pedido)) || sombra.some(SB.some))) tipo = 'fuga';
     if (!luta && tipo !== 'luta') {   // apagar rastro e mudar a janela não têm contra quem dar errado; sumir para passar por alguém tem
         if (cacaSombra || sombra.length && sombra.every(x => ['trail', 'mask'].includes(x.a))) tipo = tipo === 'furtivo' ? null : tipo;
         else if (sombra.some(x => x.a === 'slip')) tipo = 'arriscado';
@@ -529,7 +532,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         } else if (quieto) linhas.push(`What hunts here does not notice {{user}}. If the scene gives room for it, he sees one of these first, from near, going about its life, and it never turns on him unless he starts it: ${lista}. Announce it like this: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**`);
         else if (lista) linhas.push(`${achou.length ? `{{user}} is looking for exactly this and finds it in this reply${achou.miudo ? ' (small things live in numbers: he can crush several, counted on one line, **[System] NAME killed (xN).**)' : ''}` : 'If something hostile is met here, use one of these'}: ${lista}${meus.length ? ` | ${meus.slice(-2).map(([n, b]) => `${n} Lv ${b.lv} (${Object.entries(b.s).map(([s, r]) => `${s} ${r}`).join(', ')}; met before)`).join(' | ')}` : ''}. Announce${achou.length ? ` it with this line as soon as he sees it: ${m.comuns.map(janela).join(' or ')}` : `: **[System] Detected: NAME (Lv N) | Skills: SKILL (rank)**${DELE}`}`);
         if (achou.length && lista && !escolhas.fim) escolhas.fim = `[Told to "you", in the present tense. Already decided: you find what you are looking for early in this reply, ${m.comuns.map(b => `the ${nomeSimples(b.nome)}`).join(' or ')}, near enough to act, and its **[System] Detected** line is there.${presa ? ` ${antes ? 'It has not noticed you, and it does not attack in this reply.' : 'It notices you at the same moment and does not run; no blow has fallen yet.'} It is alive when the reply ends: the others hold still and leave it to you, and the first blow is yours to choose.` : ''}]`;
-        if (m.grande) linhas.push(`Far off, and far too strong for {{user}}: ${nomeCurto(m.grande)}. Only a sign of it, a warning.`);
+        if (m.grande && !cacaMiuda(pedido) && !escolhas.alvo) linhas.push(`Far off, and far too strong for {{user}}: ${nomeCurto(m.grande)}. Only a sign of it, a warning.`);
     }
     // na cidade o perigo é gente: assassino, duelista e valentão de beco nunca entravam na oferta
     if (!luta && !covil && !op.paz && !tipo && !SB.escondido(e) && (terr === 'cidade' || terr === 'corte')) {
@@ -589,6 +592,8 @@ export function presa(cru, e, msg, B) {
     return cru;
 }
 /** Ele lutou nesta resposta? "You drive the knife..." sim; "You watch as Varrick..." não. */
+/** "I hunt small animals": bichinho, e nada maior. */
+export const cacaMiuda = (pedido) => { const p = String(pedido || '').replace(/["“][^"”]*["”]/g, ' '); return PROCURA.test(p) && MIUDO.test(p); };
 const MIUDO = /\b(?:small|little|tiny|weak|minor)\w*\b[^.!?\n]{0,24}\b(?:animals?|creatures?|things?|critters?|prey|monsters?|enem(?:y|ys|ies)|beasts?)\b|\b(?:bugs?|insects?|critters?|vermin|mice|mouse|frogs?|birds?|squirrels?|rodents?)\b|\b(?:bichinhos?|insetos?|animais pequenos|ratos?)\b/i;
 export function lutou(prosa, msg) {
     const t = prosa.replace(/["“][^"”]*["”]/g, ' ');
@@ -744,7 +749,7 @@ export function atualizarLuta(e, corpo, m, morreu) {
     // vale o fim da resposta: lembrar do bicho no começo ("the creature's eyes linger in your mind") não é continuar lutando
     const final = corpo.slice(-Math.max(1300, Math.round(corpo.length * 0.45)));
     // "the man with the club": a história não diz "slaver", e a luta é a mesma
-    const cena = (b ? achar(final, m.B).some(x => x.b === b) : final.toLowerCase().includes(nome)) || !!e.luta.gente && final.replace(/["“][^"”]*["”]/g, ' ').split(/(?<=[.!?…])\s+/).some(f => (GENTE_ARMADA.test(f) || /\b(?:the others|the rest of them|they)\b/i.test(f)) && (BRIGA.test(f) || AMEACA.test(f) || ARMA_NA_MAO.test(f)));
+    const cena = m.segue === e.luta.id /* o dado disse que ela está de pé: "the spider", "the thing" é ela */ || (b ? achar(final, m.B).some(x => x.b === b) : final.toLowerCase().includes(nome)) || !!e.luta.gente && final.replace(/["“][^"”]*["”]/g, ' ').split(/(?<=[.!?…])\s+/).some(f => (GENTE_ARMADA.test(f) || /\b(?:the others|the rest of them|they)\b/i.test(f)) && (BRIGA.test(f) || AMEACA.test(f) || ARMA_NA_MAO.test(f)));
     if (!cena) { e.luta.some = (e.luta.some || 0) + 1; if (e.luta.some >= 1) e.luta = null; return; }
     e.luta.r++;
     if (e.luta.r > 8) e.luta = null;   // ninguém luta oito respostas: ficou para trás
