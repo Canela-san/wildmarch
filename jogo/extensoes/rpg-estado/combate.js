@@ -6,6 +6,7 @@ import * as EF from './efeitos.js';
 import * as MT from './mente.js';
 import * as SB from './sombra.js';
 import * as CV from './covil.js';
+import * as CH from './chefe.js';
 import { bonus } from './atributos.js';
 import { mesmaPessoa } from './nomes.js';
 
@@ -378,6 +379,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         linhas.push(`Enemy: ${b ? nomeCurto(b) : luta.id}, Lv ${luta.lv}, rank ${rank}, HP ${vida(luta.lv, luta.porte)}${skills ? `, skills ${skills}` : ''}. One clean hit from it costs {{user}} ${a}-${z} HP${z >= e.hp ? ': IT CAN KILL HIM NOW' : ''}. ${n > 25 ? "{{user}}'s plain blows barely mark it" : n > 6 ? '{{user}} cannot simply trade blows with it: tricks, terrain and weak points are what bring it down' : 'A few solid blows from {{user}} bring it down'}. Each one killed: ${expAbate(luta.lv, e.lv, luta.porte)} EXP.`
             + (luta.raro ? ` ONE OF A KIND: its ${luta.raro} (${(luta.skills || {})[luta.raro]}) is a skill that nothing else in the world has: ${oQueFaz(luta.raro, (luta.skills || {})[luta.raro])}. Let it be seen at work before it is understood; it makes this one different from every other of its kind.` : '')
             + (b?.luta ? ` How it fights: ${b.luta}.` : '') + (b?.fraco ? ` Weak point, for {{user}} to discover and never announced: ${b.fraco}.` : '')
+            + (b && CH.ehChefe(b.porte) ? ` ${CH.nota(b, rank)}` : '')
             + (longe >= 1 ? ` It is ${longe} rank${longe > 1 ? 's' : ''} above {{user}}: his skills lose half their effect per rank, and running is a sane choice. Make that felt before it is too late.` : ''));
     }
     if (tipo && !trivial && (luta || tipo !== 'luta' && !op.paz)) {
@@ -419,7 +421,7 @@ export function notas(e, op) {   // op: { pedido, ultima, tabela, B, N (narraç�
         d.vive = !!vive; d.mortal = !!luta && d.dano >= e.hp && !d.leva && !d.preso;
         if (vive) escolhas.vive = luta.id;   // o gerador fica sem as palavras de abate (diretor.proibidas)
         // o modelo obedece mais ao que lê por último: o resultado vai de novo, curto, no fim de tudo
-        escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? d.leva ? ' and go down, and they take you alive: the reply ends with you bound and in their hands' : ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. ${preso ? 'End the reply hours later, still a prisoner, in a new place.' : 'End the reply in the middle of the fight, in this same place, on its next move.'}` : ''}${caem ? ` ${caem === 1 ? `One ${nomeSimples(b0(luta, B))} dies` : `Exactly ${caem} ${CV.nomeDe(covil).nome} die by your hand, one after another`}, then the line **[System] ${b0(luta, B)} killed${caem > 1 ? ` (x${caem})` : ''}.** ${escolhas.covil.sai ? `Then the mother of the nest comes out, with her **[System] Detected** line, and the reply ends on her.` : 'The nest is not empty: more of them are coming when the reply ends, in this same place.'}` : ''}${d.mata ? ` The ${nomeSimples(b0(luta, B))} dies from this one blow.` : ''}${tipo === 'fuga' ? ['otimo', 'bom'].includes(d.res) ? ` You get away from the ${nomeSimples(b0(luta, B))}: the reply ends with you in another place, and it has lost you.` : d.res === 'misto' ? ` The ${nomeSimples(b0(luta, B))} is still hunting you when this reply ends, near, and you are out of its reach for a moment.` : ` You do NOT get away: the reply ends with the ${nomeSimples(b0(luta, B))} on you again.` : ''}]`;
+        escolhas.fim = `[Tell this reply to the hero as "you", in the present tense. Already decided: what you try${escolhas.sozinha ? ` with ${escolhas.sozinha}` : ''} ${RESULTADO[d.res]}.${d.dano ? ` You lose ${d.dano} HP${d.dano >= e.hp ? d.leva ? ' and go down, and they take you alive: the reply ends with you bound and in their hands' : ' and go down' : ''}${d.ferida ? ` and are left with: ${d.ferida}` : ''}.` : ''}${vive ? ` The ${nomeSimples(b0(luta, B))} is alive and dangerous when this reply ends: no kill, no EXP, no stolen skill. ${preso ? 'End the reply hours later, still a prisoner, in a new place.' : 'End the reply in the middle of the fight, in this same place, on its next move.'}` : ''}${caem ? ` ${caem === 1 ? `One ${nomeSimples(b0(luta, B))} dies` : `Exactly ${caem} ${CV.nomeDe(covil).nome} die by your hand, one after another`}, then the line **[System] ${b0(luta, B)} killed${caem > 1 ? ` (x${caem})` : ''}.** ${escolhas.covil.sai ? `Then the mother of the nest comes out, with her **[System] Detected** line, and the reply ends on her.` : 'The nest is not empty: more of them are coming when the reply ends, in this same place.'}` : ''}${!vive && tipo === 'luta' && CH.ehChefe(luta?.porte) && !d.mortal ? ' If it dies here, nothing new comes after it: the reply ends in the silence, with everybody still standing where they were.' : ''}${d.mata ? ` The ${nomeSimples(b0(luta, B))} dies from this one blow.` : ''}${tipo === 'fuga' ? ['otimo', 'bom'].includes(d.res) ? ` You get away from the ${nomeSimples(b0(luta, B))}: the reply ends with you in another place, and it has lost you.` : d.res === 'misto' ? ` The ${nomeSimples(b0(luta, B))} is still hunting you when this reply ends, near, and you are out of its reach for a moment.` : ` You do NOT get away: the reply ends with the ${nomeSimples(b0(luta, B))} on you again.` : ''}]`;
         if (luta && tipo === 'luta') linhas.push(`The way to write this fight, different from the last ones: ${carta('angulo', N.angulos)}.`);
     } else if (trivial && tipo === 'fuga') {
         escolhas.dado = { tipo, res: 'otimo', dano: 0, p: 95 }; linhas.push('{{user}} can simply leave this one behind, and does: one or two sentences, then what comes next.');
@@ -654,7 +656,8 @@ export function atualizarLuta(e, corpo, m, morreu) {
     if (morreu.length) {
         e.vistos = [...(e.vistos || []), ...morreu].slice(-5);
         if (!e.luta || morreu.includes(e.luta.id)) {
-            const id = e.luta?.id || morreu.at(-1); const frases = outroDe(id, corpo);
+            const id = e.luta?.id || morreu.at(-1); if (CH.ehChefe(m.B.porNome.get(id)?.porte)) { e.luta = null; return; }   // chefe é um só: "another, and another" são os pequenos fugindo
+            const frases = outroDe(id, corpo);
             if (!frases.length || !e.luta) {
                 e.luta = null; const b = m.B.porNome.get(id);
                 if (b && frases.some(f => BRIGA.test(f) || CHEGOU.test(f))) e.luta = novaLuta(b, nivelDe(b, e, m.semente), e, m.semente);   // "A second goblin emerges from the mist"

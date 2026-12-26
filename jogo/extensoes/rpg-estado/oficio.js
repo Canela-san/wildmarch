@@ -3,6 +3,7 @@
 import { RANKS } from './regras.js';
 import * as EF from './efeitos.js';
 import { contar, guardarItem, tirarItem } from './linhas.js';
+import { precoDoTrofeu } from './chefe.js';
 
 const idx = (r) => Math.max(0, RANKS.indexOf(r));
 const FAZER = /\b(?:brew\w*|mak(?:e|ing)|craft\w*|prepar\w*|distil\w*|bottl(?:e|ing)|extract\w*|milk\w*|mix\w*|produc\w*|weav\w*|spin(?:ning)?|sew\w*|concentrat\w*|refin\w*|fabric(?:o|ar)|fa[çc]o|fazer|engarraf\w*|extrai\w*|destil\w*|te[çc]o|tecer)\b/i;
@@ -23,6 +24,7 @@ export const ilegal = (n) => /\bvenom\b/i.test(n) && !/anti/i.test(n) || /\bglan
 
 /** Preço justo de uma unidade, em cobre, ou null para o que este arquivo não conhece. Quem vende sempre a mesma coisa enche o mercado. */
 export function preco(nome, e) {
+    const premio = precoDoTrofeu(nome); if (premio) return premio;
     const n = limpa(nome), r = rankDe(contar(nome).n); let v = null; const seda = Object.values(SEDA).find(([s]) => s === n);
     if (seda) v = seda[1]; else if (/\bantidote\b/.test(n)) v = VALE[r] * 1.5; else if (TODOS.includes(n)) v = VALE[r] * (ilegal(n) ? 2.5 : 1); else if (/\b(?:venom|poison|silk|scent) (?:glands?|sacs?)\b/.test(n)) v = 15;
     if (v === null) return null; const x = e?.vendas?.[n]; const cheio = x ? Math.max(0, x.n - Math.max(0, (e.dia || 1) - x.d)) : 0; return Math.max(1, Math.round(v * Math.max(0.4, 1 - 0.1 * cheio)));
@@ -75,7 +77,7 @@ export function notas(e, pedido, tabela, dinheiro, sorte) {
     if (f?.nada) linhas.push(`${f.nada}. Say so in one plain sentence.`);
     else if (f) linhas.push(`{{user}} makes ${f.q > 1 ? `${f.q} x ` : ''}${f.nome} with ${f.skill}, already decided: show the work of his hands, the smell and the color of it, and what could go wrong with it later. The engine writes the item and the mana; do not write System lines for them.`);
     const v = vender(e, pedido);
-    if (v) linhas.push(`Fair prices for what {{user}} has to sell: ${v.map(x => `${x.i}, ${dinheiro(x.v)}${x.q > 1 ? ' each' : ''}`).join('; ')}. Haggling moves a price by a quarter at most.${v.some(x => ilegal(x.n)) ? ' Venom is not sold openly: an honest shop refuses it and remembers his face; only a fence or an alchemist\'s back door pays that.' : ''} When a deal closes write **[System] Item sold: NAME xN. +PRICE.**`);
+    if (v) linhas.push(`Fair prices for what {{user}} has to sell: ${v.map(x => `${x.i}, ${dinheiro(x.v)}${x.q > 1 ? ' each' : ''}`).join('; ')}. Haggling moves a price by a quarter at most.${v.some(x => ilegal(x.n)) ? ' Venom is not sold openly: an honest shop refuses it and remembers his face; only a fence or an alchemist\'s back door pays that.' : ''} ${v.some(x => precoDoTrofeu(x.i)) ? ' A boss trophy is the talk of the room: a village shop cannot pay for it; a guild house, a collector or a master armorer can, and the armorer may offer one good piece of gear made from it instead of coin.' : ''} When a deal closes write **[System] Item sold: NAME xN. +PRICE.**`);
     return { linhas, oficio: f && !f.nada ? f : null };
 }
 /** Depois da resposta: o que ele fez entra na bolsa, o MP sai, e o dia conta. Devolve a linha do Sistema. */

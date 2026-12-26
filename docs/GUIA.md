@@ -252,7 +252,7 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 
 - soma o EXP e sobe o nível quando a conta fecha; os atributos só sobem com o nível;
 - confere cada inimigo com o bestiário (269 criaturas, com os bichinhos comuns): nível, HP, skills, EXP e o dano que ele causa;
-- dá o efeito de cada skill pela régua de ranks (231 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
+- dá o efeito de cada skill pela régua de ranks (233 skills prontas); uma skill inventada pelo modelo entra na mesma régua,
   com a explicação que o Sistema deu quando a criatura apareceu;
 - conhece skills de som e o que sai de fundi-las: Clicker + Echo Call = **Resonance**, Clicker + Mimicry = **Chorus**, Clicker + um rugido = **Shatterscream**
   (peça assim: `I fuse Clicker and Echo Call, call it Resonance`; outro nome também vale, e aí o modelo inventa o efeito);
@@ -265,6 +265,12 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 - quando a cena vira um **ninho** (casulos, teias, "it is a nest"), ele passa a ter dono: só saem dali bichos daquela família, vários por
   resposta, e o dado diz quantos caem. O ninho tem tamanho: os comuns primeiro, um guarda mais forte da metade em diante, a mãe no fim. Fogo, enchente ou a casa derrubada em cima deles (`I bring the roof down on the spiders`) matam o dobro, e contam como seus. Limpo,
   não enche de novo. Você também pode procurar um (`I look for a spider nest`). Valem aranhas, formigas, vespas, besouros, lobos, cobras e kobolds;
+- **chefe morto rende o que bicho comum não rende**: todas as skills dele (que são mais altas e mais raras), um pouco dos atributos e do HP
+  máximo (da mesma espécie, de novo, quase nada) e um **troféu**, uma parte do corpo que vale prata ou ouro na cidade. Vila pequena não tem
+  como pagar: procure a guilda, um colecionador ou um mestre armeiro, que também pode trocar por equipamento;
+- **reveza perigo e sossego**: depois de cinco respostas tensas seguidas, ou de um chefe, vêm de quatro a sete respostas em que nada ataca,
+  nada espreita e a noite anda. Ir ao ferreiro, dormir, comer, tratar feridas, treinar ou comprar também é sossego, a qualquer hora, desde
+  que ninguém esteja lutando com você. Para voltar à briga no meio da pausa, vá atrás (`I hunt a wolf`), ou siga um mistério;
 - deixa o modelo inventar: em cerca de 1 a cada 3 explorações em lugar selvagem, se houver encontro, ele cria um bicho que não está na
   lista, no nível do lugar. O nível, o HP e o rank das skills são conferidos, e a criatura fica guardada e pode voltar;
 - joga os dados antes de cada ação arriscada e manda o resultado pronto para o modelo narrar;

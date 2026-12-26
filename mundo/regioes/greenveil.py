@@ -165,7 +165,7 @@ R.bicho("Root serpent", "root serpent, root serpents", (26, 34), "planta", "mata
         "comes up through the floor of whatever camp has a fire", "it cannot leave the soil for more than a breath", "a path with new roots across it, in a ring", "normal", "one, much longer than it seems")
 R.bicho("Hollow warden", "hollow warden, hollow wardens", (38, 47), "planta", "mata ruina", {"Archery": "C", "Forest Ward": "C", "Thorn Skin": "C"},
         "an archer who sat down to rest three hundred years ago and has grown into the post; still shoots", "the password, in Old Elvish; or being told that the war is over", "a quiver with moss in it, refilled", "normal", "two, back to back")
-R.bicho("Basilisk queen", "basilisk queen", (52, 52), "escamoso", "mata pantano", {"Petrifying Gaze": "A", "Poison Bite": "B", "Scale Armor": "B"},
+R.bicho("Basilisk queen", "basilisk queen", (52, 52), "escamoso", "mata pantano", {"Petrifying Gaze": "S", "Poison Bite": "B", "Scale Armor": "B"},
         "arranges her garden, and is in no hurry to add to it", "her own reflection, which she misses", "lilies growing around stone knees", "apice")
 
 R.nomes(f="Ellisande|Thaleia Reed|Iorveth|Nimuel|Syrane|Aelwen of Yew|Mirrith|Caladine|Orsolya of Alder|Lathenne|Ysmay of Oak|Velindre",

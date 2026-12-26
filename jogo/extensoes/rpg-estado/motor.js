@@ -8,6 +8,7 @@ import { RANKS, PCT, DANO, META, PONTOS_COPIA } from './regras.js';
 import * as C from './combate.js';
 import * as CV from './covil.js';
 import { regenerar } from './cura.js';
+import * as CH from './chefe.js';
 import * as W from './mundo.js';
 import { citado, mesmaPessoa, primeiro, semHomonimos } from './nomes.js';
 import * as EF from './efeitos.js';
@@ -800,8 +801,9 @@ function semPremioFalso(cru, anterior, op) {
         if (derrubou && /\b(?:EXP|XP|level up|skill|title|item|quest|kill\w*)\b/i.test(t) && !/\bHP\b/i.test(t)) return '';
         // o dado disse que a fera está viva no fim desta resposta
         if (d.vive && luta && MATA.test(t) && (t.toLowerCase().includes(nomeDela) || /\b(?:enemy|target|creature|beast|monster)\b/i.test(t))) return '';
+        if (/^\W*(?:new )?(?:attribute|stat|status|free|skill) points?\s*(?:gained|earned|awarded|received|acquired|available|\+)?\s*[:+]\s*\+?\d+\W*$/i.test(t)) return '';   // quem dá ponto é o nível, e o código já escreve
         // "Kill confirmed: Glitched Beast. +92 EXP." e "Thought louse killed (3N)"
-        l = l.replace(/\bKill confirmed\s*[:–-]\s*([A-Z][\w' -]+?)(?=\s*[.(*]|$)/i, '$1 killed').replace(/\((\d{1,2})\s*[Nn]\)/, '(x$1)');
+        l = l.replace(/\bKill confirmed\s*[:–-]\s*([A-Z][\w' -]+?)(?=\s*[.(*]|$)/i, '$1 killed').replace(/\((\d{1,2})\s*[Nn]\)/, '(x$1)').replace(/\b(killed|slain|crushed|defeated)\s*\((\d{1,2})\)/i, '$1 (x$2)');
         // "Black Silk rank up! (E → D)" depois de um treino: quem sobe rank é a conta do código, que anuncia sozinha
         const r = t.match(/^([A-Z][\w' -]+?) (?:rank(?:ed|s)?|level(?:ed|s)?)[ -]up\b/i); if (r && (anterior.skills || []).some(k => chaveNome(k.nome) === chaveNome(r[1]))) return '';
         // susto, esforço e arranhão não são golpe
@@ -811,8 +813,14 @@ function semPremioFalso(cru, anterior, op) {
         return l;
     }).join('\n');
 }
+// o modelo às vezes pensa em voz alta antes da linha de cena: "The user's prompt had [Scene: Day 3...] but the narrative is Day 1. Let's adjust to..."
+const BASTIDOR = /^\W*(?:(?:The|This|Since the|Because the|Given the|Based on the|As the|If the) (?:user|player|prompt|narrative|previous (?:post|turn|message)|instructions?)(?:'s|’s)?\b[^\n]*\b(?:prompt|post|instructions?|narrative|scene line|user|HP|message|turn)\b|(?:Let's|Let’s|Let me|I'll|I’ll|I will|I should|I need to|We need to) (?:just |now )?(?:adjust|fix|assume|use|write|make sure|check|keep|set|update|stick|go with|reflect|calculate|recalculate|double-check)\b[^\n]*\b(?:scene|narrative|user|prompt|HP|MP|EXP|instructions?|line|reply|response|format|Day \d+)\b)/i;
+export function semBastidor(cru) {
+    const ls = String(cru).split('\n'); if (!ls.some(l => BASTIDOR.test(l))) return cru;
+    const fica = ls.filter(l => /^\s*["“*]*\[(?:Scene|System)/i.test(l) || !BASTIDOR.test(l)); const t = fica.join('\n').replace(/\n{3,}/g, '\n\n'); return t.trim().length > 200 ? t : cru;
+}
 export function processar(cru, anterior, op) {
-    const { jogador, tabela } = op;
+    const { jogador, tabela } = op; cru = semBastidor(cru);
     const e = structuredClone(anterior);
     const hpAntes = e.hp, mpAntes = e.mp; C.estamosEm(op.B, anterior); explicacoes(cru, e.bichos, tabela);
     cru = String(cru).replace(/^\W*\[System\].*$/gim, l => l.replace(/(\d)\[\d{1,3}\]/g, '$1'));   // "HP -28[1].": número quebrado
@@ -1591,6 +1599,12 @@ export function processar(cru, anterior, op) {
     if (m0 && e.luta && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(op.dado?.tipo === 'luta' && (op.dado.res === 'ruim' || op.dado.mortal)) && !(e.luta.gente && op.dado?.dano >= anterior.hp) && !(op.dado?.vive && op.B.porNome.get(e.luta.id)?.p) && C.mortoNaProsa(prosa, e.luta, m0)) {
         const x = Math.min(C.expAbate(e.luta.lv, e.lv, e.luta.porte), Math.round(precisa(e.lv) * (C.PORTE[e.luta.porte].exp >= 4 ? 2.5 : 1.05))); morreu.push(e.luta.id); m0.ultimo = { ...e.luta }; expTotal += x;
         logoDepois(sys(`${e.luta.id} killed. +${x} EXP.`), e.luta.id);
+    }
+    // chefe: ele leva tudo o que o bicho sabia, um pouco da força dele e uma parte do corpo que vale dinheiro (chefe.js)
+    if (m0 && op.pegarSempre) for (const id of new Set(morreu)) {
+        const b = op.B.porNome.get(id); if (!b || !CH.ehChefe(b.porte)) continue; const linhas = [`BOSS SLAIN: ${id}. Everything it knew is yours.`];
+        for (const [n, r] of Object.entries(b.skills)) if (!ganhas.some(g => g.startsWith(`${n} `))) { ganhas.push(`${n} ${r}`); copias[n] = { n: 1, r }; const g = ganharSkill(e, n, r, 1, tabela); if (g.valeu || g.nova || g.subiu || g.veio) linhas.push(...linhasDoGanho(g, r, tabela)); }
+        logoDepois([...linhas, ...CH.premiar(e, b, C.rankDoNivel(m0.ultimo?.id === id ? m0.ultimo.lv : b.lv[0]), guardarItem, dinheiro)].map(sys).join('\n'), id);
     }
     // a skill Thief pega tudo sozinha, mesmo quando o modelo esquece de dizer
     if (m0 && op.pegarSempre && morreu.length && !ganhas.length && m0.ultimo) {

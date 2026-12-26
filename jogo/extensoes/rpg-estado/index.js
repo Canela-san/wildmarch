@@ -122,7 +122,7 @@ function aoReceber(id, tipo) {
         if (x?.luta && !antes.luta) antes.luta = x.luta; if (x?.comeco && !antes.regiao && !antes.lugar) { antes.regiao = x.comeco; if (x.preso && !antes.condicoes.includes('Captive')) antes.condicoes.push('Captive'); }
         r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, oferta: x?.oferta, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sombra: x?.sombra, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco, covil: x?.covil });
         D.atualizar(r.estado, r.corpo, pedido, tramas, semente(), N);
-        D.marcar(r.estado, x); D.conheceu(r.estado, x, r.corpo, tramas);
+        D.marcar(r.estado, x, r.texto); D.conheceu(r.estado, x, r.corpo, tramas);
     } catch (erro) { console.error('[rpg-estado]', erro); return; }   // na dúvida, deixa a resposta como veio
     if (unica) r.texto = r.texto.split('\n').filter(l => !(/^\*\*\[System\]/.test(l) && (/\bunique skill\b/i.test(l) || l.includes(unica.nome.replace(/ \(EX\)$/, '')) && /\(EX\)|granted|equipped|bound|activated/i.test(l)))).join('\n').replace(/\n{3,}/g, '\n\n');   // a linha do código já diz
     if (unica) r.texto = r.texto.replace(/\n\s*\n/, `\n\n**[System] UNIQUE SKILL ACQUIRED! ${unica.nome}: ${unica.texto}**\n\n`);

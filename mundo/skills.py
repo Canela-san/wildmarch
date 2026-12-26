@@ -123,6 +123,10 @@ sk("Fire Breath", "active, attack", "a cone of flame for {d}x damage; 15 MP", F=
 sk("Iron Carapace", "passive, defense", "takes {p}% less physical damage; heavy, a little slower", B="breaks cheap blades")
 sk("Hive Command", "active, support", "insects nearby obey", F="a dozen ants", D="a hill", B="a swarm that darkens the sky", S="every insect in a valley")
 sk("Royal Jelly", "active, recovery", "makes a sweet jelly that closes wounds; once a day", F="heals a cut", D="a quarter of a man's HP", B="half", S="almost anything short of death")
+sk("Brood Call", "active, summon", "a pulse no ear catches, and small crawling things nearby come to do one simple thing for him; 8 MP", F="a handful, for a minute", E="dozens: they search a room and come back", D="a carpet of them, for ten minutes: they bite, distract, carry something small", C="they keep watch all night", B="one grown beast of a nest obeys for an hour", A="a whole nest follows him for a day", S="everything that ever hatched in a valley",
+   uso="cover a retreat, find a gap in a wall, frighten a room, wake up before the ambush", funde="Hive Command -> Swarm Crown")
+sk("Thread Sense", "passive, sense", "every thread he spins is a nerve: he feels what touches it, how heavy it is and where", F="one thread, 5 m", E="a room strung with silk", D="30 m of thread, and tells a man from a dog", C="several places at once; feels a breath on the silk", B="a whole house, asleep or awake", A="a street, a day after he left it", S="any thread he ever spun, anywhere",
+   uso="sleep safely behind three threads, know which door was opened, hunt with his eyes closed")
 sk("Web Prison", "active, control", "wraps prey in silk; 10 MP", F="a dog", D="a man, until cut out", B="a horse and rider", S="a house")
 sk("Bog Breath", "active, control", "a belch of marsh gas; 6 MP", F="eyes water", D="people within 4 m retch", B="unconscious in ten breaths")
 sk("Stone Skin", "passive, defense", "takes {p}% less damage from blades, but bells and hammers hurt", C="can pass for a statue")

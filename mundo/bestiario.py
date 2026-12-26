@@ -8,22 +8,23 @@
 #   porte: enxame, pequeno, normal, bruto, chefe, apice   (muda HP, dano, EXP e quantas respostas a luta dura)
 #   leva=True: se vencer, prende em vez de matar, na maioria das vezes
 #   pessoa=True: gente da história, que só vira inimigo se ele a atacar ou se ela se declarar
+#   trofeu="royal spinneret": a parte do corpo de um chefe que vale dinheiro (chefe.js; sem isto, vale a do tipo de corpo)
 #   so="greywater": só vive nessas regiões (as criaturas próprias de cada região ficam em regioes/*.py, com R.bicho)
 # As palavras com letra maiúscula só valem com maiúscula ("Skarnak"); o resto vale de qualquer jeito.
 # HP, dano por golpe e EXP saem do nível e do porte: não precisa escrever.
 BICHOS = []
 
 
-def b(nome, chaves, lv, corpo, onde, skills, luta="", fraco="", sinal="", porte="normal", bando="", leva=False, so="", pessoa=False):
+def b(nome, chaves, lv, corpo, onde, skills, luta="", fraco="", sinal="", porte="normal", bando="", leva=False, so="", pessoa=False, trofeu=""):
     BICHOS.append({"nome": nome, "chaves": [c.strip() for c in chaves.split(",")], "lv": list(lv), "corpo": corpo, "onde": onde.split(),
-                   "skills": skills, "luta": luta, "fraco": fraco, "sinal": sinal, "porte": porte, "bando": bando, "leva": leva, "r": so.split(), **({"p": True} if pessoa else {})})
+                   "skills": skills, "luta": luta, "fraco": fraco, "sinal": sinal, "porte": porte, "bando": bando, "leva": leva, "r": so.split(), **({"p": True} if pessoa else {}), **({"trofeu": trofeu} if trofeu else {})})
 
 
 # ------------------------------------------------------------------ mata, campo e estrada
 b("Giant ant", "giant ant, giant ants, ant, ants, ant hill", (1, 3), "inseto", "mata campo subsolo", {"Formic Acid": "F", "Carry Strength": "F"},
   "one is nothing; they signal, circle and pull a leg each", "smoke and water break their trail", "a line of leaves walking uphill", "enxame", "dozens")
-b("Ant queen", "ant queen, queen ant, queen of the ants", (12, 12), "inseto", "mata subsolo", {"Hive Command": "E", "Royal Jelly": "E", "Formic Acid": "E"},
-  "never fights alone; spends her workers like coins and sprays acid when they run out", "she cannot turn around in her own chamber", "the tunnels grow warm and sweet", "chefe", "her whole hill")
+b("Ant queen", "ant queen, queen ant, queen of the ants", (12, 12), "inseto", "mata subsolo", {"Hive Command": "D", "Royal Jelly": "D", "Formic Acid": "E"},
+  "never fights alone; spends her workers like coins and sprays acid when they run out", "she cannot turn around in her own chamber", "the tunnels grow warm and sweet", "chefe", "her whole hill", trofeu="amber egg chamber")
 b("Stag beetle", "stag beetle, stag beetles, beetle, beetles", (3, 5), "inseto", "mata subsolo", {"Hard Carapace": "F", "Horn Charge": "F"},
   "lowers the horn, commits to one straight rush, needs a breath to turn", "the soft joint behind the head; flip it and it is helpless", "bark stripped in curls", "pequeno", "two to four")
 b("Rhinoceros beetle", "rhinoceros beetle, rhino beetle, old beetle", (10, 10), "inseto", "mata", {"Iron Carapace": "D", "Horn Charge": "E"},
@@ -38,10 +39,10 @@ b("Horned rabbit", "horned rabbit, horned rabbits, horned hare", (2, 4), "fera",
   "aims for the thigh, then bolts", "it always jumps straight", "a dead fox with one hole in it", "pequeno", "alone or a pair")
 b("Forest spider", "forest spider, forest spiders, giant spider, giant spiders, spider, spiders", (4, 7), "inseto", "mata subsolo", {"Web Shot": "F", "Poison Bite": "E"},
   "holds still, glues a foot, waits for panic to do the work, bites once and backs off", "fire, and the soft belly; blind to anything that does not touch the web", "birds wrapped like parcels", "normal", "one, with sisters nearby")
-b("Broodmother of Webwood", "broodmother, spider queen", (18, 18), "inseto", "mata", {"Web Prison": "D", "Poison Bite": "D", "Wall Crawl": "D"},
+b("Broodmother of Webwood", "broodmother, spider queen", (18, 18), "inseto", "mata", {"Web Prison": "D", "Brood Call": "D", "Thread Sense": "D", "Poison Bite": "D"},
   "herds prey deeper with her young and drops from above", "she will not leave her egg wall", "dead adventurers' gear hung up with care", "chefe", "hundreds of young")
-b("Nest mother", "nest mother, nest mothers, mother of the nest, spider mother, mother spider", (10, 14), "inseto", "mata subsolo ruina", {"Web Prison": "E", "Poison Bite": "E"},
-  "lets her young tire the prey first, then throws silk over the way out and comes slowly, sure of herself", "fire; and she turns back at once for an egg sac that is touched", "the small ones all stop moving at the same moment", "chefe", "her whole brood")
+b("Nest mother", "nest mother, nest mothers, mother of the nest, spider mother, mother spider", (10, 14), "inseto", "mata subsolo ruina", {"Web Prison": "D", "Brood Call": "D", "Thread Sense": "D"},
+  "lets her young tire the prey first, then throws silk over the way out and comes slowly, sure of herself", "fire; and she turns back at once for an egg sac that is touched", "the small ones all stop moving at the same moment", "chefe", "her whole brood", trofeu="royal spinneret")
 b("Giant centipede", "giant centipede, centipede, centipedes", (6, 9), "inseto", "mata subsolo ruina", {"Venom Bite": "E", "Wall Crawl": "E"},
   "comes along the ceiling, wraps the arm that holds the weapon", "hates cold; both halves keep moving when cut", "a dry rustle overhead", "normal")
 b("Killer hornet swarm", "killer hornet, killer hornets, hornet, hornets, hornet swarm", (8, 12), "inseto", "mata montanha", {"Sting": "E", "Flight": "E"},
@@ -143,7 +144,7 @@ b("Bugbear", "bugbear, bugbears", (20, 35), "goblin", "mata subsolo", {"Ambush":
   "strikes from arm's length in the dark, one blow, and drags the body away", "vain; hates being laughed at", "a wet-dog smell and no birds", "bruto", "alone", True)
 b("Redcap", "redcap, redcaps", (20, 30), "goblin", "subsolo ruina montanha", {"Bloodlust": "C", "Iron Grip": "D"},
   "goes for ankles and groin with a hatchet, giggling, and gets faster as it gets redder", "must keep the cap wet: ignore the bait and it gets careless", "tiny iron boots at a run", "normal", "a gang of three", True)
-b("Goblin King Skarnak", "Skarnak, goblin king", (38, 38), "goblin", "subsolo", {"Command": "C", "Brute Force": "C", "Paralyzing Touch": "C"},
+b("Goblin King Skarnak", "Skarnak, goblin king", (38, 38), "goblin", "subsolo", {"Command": "B", "Brute Force": "C", "Paralyzing Touch": "C"},
   "lets lesser things die to learn how an enemy fights, then does the opposite", "pride: he answers insults in person", "drums that stop all at once", "apice", "a warren", True)
 
 # ------------------------------------------------------------------ mortos-vivos e subterrâneo
@@ -153,7 +154,7 @@ b("Skeleton", "skeleton, skeletons", (3, 6), "mortovivo", "subsolo ruina", {"Bon
   "no fear, no haste, repeats its last battle blow for blow", "breaks to hammers; stabbing it is a waste of time", "a scrape, a pause, a scrape", "pequeno", "a rank of five")
 b("Ghoul", "ghoul, ghouls", (8, 14), "mortovivo", "subsolo ruina cidade", {"Paralyzing Touch": "E", "Devour": "E"},
   "crawls low and fast, touches once, then starts eating while the victim is still awake", "daylight; it stops for fresher meat", "graves opened from below", "normal", "a few, never one")
-b("Barrow King", "Barrow King", (14, 14), "mortovivo", "subsolo", {"Command Dead": "E", "Iron Grip": "E"},
+b("Barrow King", "Barrow King", (14, 14), "mortovivo", "subsolo", {"Command Dead": "D", "Iron Grip": "D"},
   "rises slowly, offers a salute, and crushes wrists", "the crown's empty setting; he obeys oaths made to him", "frost on the inside of the door", "chefe", "his house guard")
 b("Wight", "wight, wights, barrow-wight", (22, 30), "mortovivo", "subsolo ruina neve", {"Frost Touch": "D", "Hex of Fear": "D", "Life Sense": "D"},
   "knows where every warm thing is; closes doors", "burial goods given back", "breath smoking in summer", "normal")
@@ -243,19 +244,19 @@ b("Lesser demon", "lesser demon, lesser demons, demon soldier, demon soldiers", 
   "fights like a professional and collects teeth", "blessed iron; contracts", "milk turning in the jug", "bruto", "a file of six", True)
 b("Succubus", "succubus, incubus, succubi", (32, 45), "demonio", "cidade corte", {"Charm": "B", "Glamour": "C", "Blood Drain": "C"},
   "is never the most beautiful person in the room, only the one who listens", "being told the truth", "three people describing her differently", "normal", "alone", True)
-b("Vampire", "vampire, vampires", (50, 60), "mortovivo", "corte ruina cidade", {"Blood Drain": "A", "Mist Form": "A", "Charm": "B"},
+b("Vampire", "vampire, vampires", (50, 60), "mortovivo", "corte ruina cidade", {"Blood Drain": "S", "Mist Form": "A", "Charm": "B"},
   "courteous; ends fights by being behind people", "sun, thresholds, vanity", "a house with no flies", "chefe", "with servants", True)
 b("Basilisk", "basilisk, basilisks", (40, 47), "escamoso", "deserto montanha ruina", {"Petrifying Gaze": "B", "Poison Bite": "B"},
   "does not hurry; the garden of statues is its larder", "mirrors, roosters, fighting blind", "a statue with an expression", "bruto")
 b("Manticore", "manticore, manticores", (38, 46), "fera", "montanha deserto", {"Poison Tail": "B", "Flight": "C", "Mimicry": "C"},
   "calls for help in a human voice", "greedy for praise", "a voice that uses the same three words", "bruto")
-b("Hydra", "hydra, hydras", (44, 55), "escamoso", "pantano ruina", {"Regeneration": "B", "Poison Bite": "B"},
+b("Hydra", "hydra, hydras", (44, 55), "escamoso", "pantano ruina", {"Regeneration": "A", "Poison Bite": "B"},
   "every head has its own opinion", "fire on the stumps", "a lake without frogs", "chefe")
-b("The Hanged Oak", "Hanged Oak", (46, 46), "planta", "mata", {"Root Grasp": "C", "Strangling Branches": "B", "Sap Drain": "C", "Seed of Thorns": "C"},
+b("The Hanged Oak", "Hanged Oak", (46, 46), "planta", "mata", {"Root Grasp": "C", "Strangling Branches": "A", "Sap Drain": "C", "Seed of Thorns": "C"},
   "feels every step in its clearing; keeps the living as long as it can", "an amber knot deep in the trunk", "a valley without birds", "apice", "", True)
 b("Treant", "treant, treants, walking tree", (30, 40), "planta", "mata", {"Root Grasp": "C", "Stone Skin": "D"},
   "slow to anger and slower to forget", "fire, axes, a good argument", "a path that has moved", "bruto")
-b("The Ghost Stag", "Ghost Stag", (58, 58), "espirito", "mata", {"Spirit Body": "B", "Forest Ward": "B", "Moonlight Lance": "B"},
+b("The Ghost Stag", "Ghost Stag", (58, 58), "espirito", "mata", {"Spirit Body": "B", "Forest Ward": "B", "Moonlight Lance": "S"},
   "lets the forest fight first and looks sad about it", "it will not harm the innocent", "flowers opening at the wrong hour", "apice")
 b("The Butcher", "Tobias Grell, the Butcher", (48, 48), "humano", "mata", {"Gluttony": "B", "Devour": "A", "Ambush": "B", "Tracking": "B"},
   "talks the whole time, gently, about what it will be used for", "he always keeps his word", "a small tower of bones", "apice", "", True)
