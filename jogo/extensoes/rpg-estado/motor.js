@@ -1681,7 +1681,7 @@ export function processar(cru, anterior, op) {
     if (corpoVelho) e.luta = null;
     // recém-chegada, e ninguém bateu nela: não morreu, por mais parada que esteja
     const presaViva = !!op.alvo && !op.dado && op.vive === op.alvo.id && op.vive === e.luta?.id;   // ele só a achou: "motionless, staring at nothing" é o jeito dela, e não um cadáver
-    if (m0 && e.luta && !presaViva && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(op.dado?.tipo === 'luta' && (op.dado.res === 'ruim' || op.dado.mortal)) && !(e.luta.gente && op.dado?.dano >= anterior.hp) && !(op.dado?.vive && op.B.porNome.get(e.luta.id)?.p) && C.mortoNaProsa(prosa, e.luta, m0)) {
+    if (m0 && e.luta && !presaViva && !op.dado?.escapou && !morreu.length && !(e.luta.nova && !C.lutou(prosa, op.msgUsuario) && !e.com.length) && !(op.dado?.tipo === 'luta' && (op.dado.res === 'ruim' || op.dado.mortal)) && !(e.luta.gente && op.dado?.dano >= anterior.hp) && !(op.dado?.vive && op.B.porNome.get(e.luta.id)?.p) && C.mortoNaProsa(prosa, e.luta, m0)) {
         const x = Math.min(C.expAbate(e.luta.lv, e.lv, e.luta.porte), Math.round(precisa(e.lv) * (C.PORTE[e.luta.porte].exp >= 4 ? 2.5 : 1.05))); morreu.push(e.luta.id); m0.ultimo = { ...e.luta }; expTotal += x;
         logoDepois(sys(`${e.luta.id} killed. +${x} EXP.`), e.luta.id);
     }
@@ -1695,7 +1695,7 @@ export function processar(cru, anterior, op) {
     // ele saiu para caçar um bicho ou uma skill ("a snake with Thermal Vision"): fica marcado até ele matar a presa, ou por dois dias
     if (op.alvo) e.alvo = { ...op.alvo, d: e.dia }; else if (e.alvo && e.dia - e.alvo.d > 2) delete e.alvo;
     const cacada = (n) => !!e.alvo && ((e.alvo.n || []).includes(n) || !!e.alvo.a && (tabela[n]?.sente || []).includes(e.alvo.a));
-    const serie = m0 && op.pegarSempre && op.presas?.length && e.hp > 0 && !op.dado?.vive;
+    const serie = m0 && op.pegarSempre && op.presas?.length && e.hp > 0 && (!op.dado?.vive || op.dado.escapou);
     // a skill Thief pega tudo sozinha, mesmo quando o modelo esquece de dizer
     if (m0 && !serie && op.pegarSempre && morreu.length && !ganhas.length && m0.ultimo) {
         const linhas = []; const minha = (n) => e.skills.some(s => chaveNome(s.nome) === chaveNome(n) || EF.faz(s, tabela) && EF.ingrediente(n, EF.faz(s, tabela), tabela) && (EF.faz(s, tabela) === 'sentido' ? SE.artesDe({ nome: n }, tabela) : EF.tiposDaSkill({ nome: n }, tabela)).every(t => (s.tipos || []).includes(t)));   // a que a mestra já sabe também é dele
@@ -2005,8 +2005,9 @@ export function processar(cru, anterior, op) {
     if (morreu.length) e.abatidos = { ids: [...new Set(morreu)], n: 2 }; else if (e.abatidos && --e.abatidos.n <= 0) delete e.abatidos;
     if (e.provisorio > 0) e.provisorio--;
     { const l = e.luta || anterior.luta; if (l?.id && l.lv) e.nv = Object.fromEntries(Object.entries({ ...(e.nv || {}), [l.id]: { lv: l.lv, d: e.dia } }).filter(([, x]) => e.dia - x.d <= 2).slice(-6)); }
-    if (m0 && op.dado?.tipo === 'luta' && op.dado.vive && e.hp > 0) m0.segue = anterior.luta?.id;
+    if (m0 && op.dado?.tipo === 'luta' && op.dado.vive && !op.dado.escapou && e.hp > 0) m0.segue = anterior.luta?.id;
     if (m0) C.atualizarLuta(e, blocos.flatMap(b => b.linhas).join('\n'), m0, morreu);
+    if (m0 && op.dado?.escapou && op.alvo?.id && !morreu.includes(op.alvo.id)) { if (e.luta?.id === op.alvo.id) e.luta = null; saida.push(sys(`The ${op.alvo.id.replace(/^The /, '').toLowerCase()} got away.`)); }   // a caça seguiu sem ela
     // "Detected: Old Marrow (Lv 5)" e "With: Old Marrow": quem está ao lado dele conversando não é o inimigo
     if (m0 && e.luta && !e.luta.r && !anterior.luta && (e.com || []).some(n => mesmaPessoa(n, e.luta.id))) e.luta = null;
     if (e.luta && op.dado?.ef) e.luta.ef = op.dado.ef;
