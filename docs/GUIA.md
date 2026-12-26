@@ -329,6 +329,9 @@ Uma régua só para gente, monstros e skills (fica em `mundo/poder.py`):
   | INT | +0,5% de chance para convencer, enganar e usar skills da mente | 15% |
   | VIT | -0,8% de dano recebido | 20% |
   | MAG | +0,5% de chance em luta quando você usa uma skill que gasta mana | 15% |
+- **Regeneration:** além do HP, encurta o que machuca o corpo (frostbite, concussão, osso quebrado). No rank F, uma condição leve some em 4
+  horas de história e uma séria em 12; no E, 3 e 8; no D, 2 e 5. Cada resposta vale pelo menos uma hora (meia, em luta), e dormir vale a noite
+  toda. Queimadura e ácido levam o dobro. Maldição, fome e prisão não passam assim. No rank A voltam dedos, e no S um membro, em um dia.
 - **Subir o rank de uma skill:** cópia do mesmo rank vale 3 pontos e do rank logo abaixo vale 1. Mais fraca que isso não
   ensina nada, então inseto leva uma skill no máximo até o E. Usar a skill contra alguém do rank dela dá 1 ponto, e
   treinar também, uma vez por dia ("I practise throwing my web at a branch"). Copiar

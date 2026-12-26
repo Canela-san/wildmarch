@@ -1,0 +1,20 @@
+// A Regeneration encurta as condições do corpo, conforme o rank e o tempo da história.
+import { M, C, tabela, mundo, op, ficha, rodar } from './base.mjs';
+import { tempoDeCura, comoEsta, horasPassadas } from '../../jogo/extensoes/rpg-estado/cura.js';
+const mal = (rank, x = {}) => ficha({ lv: 6, hp: 200, hpMax: 200, mp: 150, mpMax: 150, hora: 'night', com: ['Mira Thornwood'], skills: rank ? [{ nome: 'Regeneration', rank, prog: 3 }] : [{ nome: 'Clicker', rank: 'F', prog: 3 }], condicoes: ['Frostbite', 'Concussion'], feridas: [{ n: 'Frostbite', ate: 2, leve: true }, { n: 'Concussion', ate: 4 }], ...x });
+const anda = (e, n = 1, x = {}) => { let r; for (let i = 0; i < n; i++) { r = M.processar(`You walk between the trees and Mira talks about the weather for a while.\n\n[Scene: Day ${x.dia || 1}, ${x.hora || 'night'} | Wildmarch, forest trail | With: Mira Thornwood | HP 200/200 | MP 150/150]`, e, op({ M: mundo, msgUsuario: 'I walk' })); e = r.estado; } return r; };
+const quando = (rank, c, x = {}) => { let e = mal(rank, x); for (let i = 1; i <= 40; i++) { e = anda(e).estado; if (!e.condicoes.includes(c)) return i; } return 99; };
+rodar([
+    ['sem a skill, nada muda dentro do mesmo dia', () => quando('', 'Frostbite') === 99 && quando('', 'Concussion') === 99],
+    ['rank F: frostbite em 4 respostas, concussão em 12', () => quando('F', 'Frostbite') === 4 && quando('F', 'Concussion') === 12 || [quando('F', 'Frostbite'), quando('F', 'Concussion')]],
+    ['rank maior fecha antes', () => { const l = ['F', 'E', 'D', 'C', 'A'].map(r => quando(r, 'Concussion')); return l.every((x, i) => !i || x < l[i - 1]) || l; }],
+    ['o Sistema avisa quando fecha', () => { const r = anda(mal('F'), 4); return /Condition removed: Frostbite\. Regeneration closed it\./.test(r.texto) && r.estado.condicoes.join() === 'Concussion' && r.estado.feridas.length === 1 || r.texto; }],
+    ['dormir até a manhã vale a noite inteira', () => { const r = anda(mal('F'), 1, { dia: 2, hora: 'morning' }); return !r.estado.condicoes.includes('Frostbite') && r.estado.feridas[0]?.c > 0.8 || r.estado.feridas; }],
+    ['em luta anda pela metade', () => { const e = anda(mal('F', { luta: { id: 'Dire wolf', lv: 8, porte: 'normal', r: 0 } })).estado; return e.feridas[0].c === 0.125 || e.feridas; }],
+    ['queimadura leva o dobro', () => tempoDeCura({ n: 'Burned shoulder', ate: 4 }, 'F', 1) === 24 && tempoDeCura({ n: 'Torn thigh', ate: 4 }, 'F', 1) === 12],
+    ['maldição, fome, prisão e preço na cabeça não passam assim', () => ['Curse: withering hand', 'Starving', 'Captive', 'Wanted in Greywater', 'Exiled', 'Blood pact', 'Vampirism'].every(n => tempoDeCura({ n, ate: 99999, fix: true }, 'S', 1) === 0)],
+    ['dedo perdido só volta no rank A, e a mão no S', () => tempoDeCura({ n: 'Missing finger', ate: 99999, fix: true }, 'B', 1) === 0 && tempoDeCura({ n: 'Missing finger', ate: 99999, fix: true }, 'A', 1) === 24 && tempoDeCura({ n: 'Lost left hand', ate: 99999, fix: true }, 'A', 1) === 0 && tempoDeCura({ n: 'Lost left hand', ate: 99999, fix: true }, 'S', 1) === 24],
+    ['meio curada pesa a metade no dado, e o modelo sabe', () => { const lobo = { id: 'Dire wolf', lv: 10, porte: 'normal', r: 0 }; const p = (c) => C.chance(mal('F', { feridas: [{ n: 'Concussion', ate: 4, c }], condicoes: ['Concussion'] }), lobo, 'x'); return p(0.5) > p(0) && comoEsta({ feridas: [{ n: 'Concussion', c: 0.6 }] }, 'Concussion') === 'Concussion (half healed)'; }],
+    ['a ferida que acabou de acontecer ainda não começou a fechar', () => { const r = M.processar('The bear\'s paw catches your side and you hear your ribs go. Pain shoots through your chest.\n\n**[System] HP -60.**\n\n**[System] Condition gained: Cracked ribs.**\n\n[Scene: Day 1, night | Wildmarch | With: Mira Thornwood | HP 140/200 | MP 150/150]', mal('F'), op({ M: mundo, msgUsuario: 'I step back' })).estado; const f = r.feridas.find(f => /ribs/i.test(f.n)); return !!f && !f.c || r.feridas; }],
+    ['o relógio da história', () => horasPassadas({ dia: 1, hora: 'night' }, { dia: 2, hora: 'morning' }) === 10 && horasPassadas({ dia: 1, hora: 'morning' }, { dia: 1, hora: 'morning' }) === 0],
+]);

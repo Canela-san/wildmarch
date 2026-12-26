@@ -66,7 +66,7 @@ sk("Silent Step", "passive, stealth", "footsteps make no sound", F="on soft grou
 sk("Dirty Fighting", "active, attack", "a mean trick (sand, thumb, knee) for {d}x damage on a surprised enemy", D="leaves them blinking or limping for 3 seconds")
 sk("Dig", "active, utility", "digs with bare hands", F="soft earth", D="packed clay", B="stone, a tunnel in an hour", S="rock like water")
 sk("Acid Body", "passive, defense", "what touches the body corrodes", F="cloth", D="blades lose their edge", B="burns bare-handed attackers", S="melts steel")
-sk("Regeneration", "passive, recovery", "wounds close by themselves; fire and acid heal at half speed", F="1% HP a minute", E="2% HP a minute", D="3% HP a minute",
+sk("Regeneration", "passive, recovery", "wounds close by themselves, and hurts of the body such as frostbite or a concussion pass in hours, not days; fire and acid heal at half speed", F="1% HP a minute", E="2% HP a minute", D="3% HP a minute",
    C="5% HP a minute", B="8% HP a minute, regrows teeth and nails", A="12% HP a minute, regrows fingers", S="20% HP a minute, regrows a limb in a day")
 sk("Brute Force", "passive, attack", "melee hits {p}% harder", D="breaks doors", B="lifts a horse")
 sk("Crushing Blow", "active, attack", "an overhead blow for {d}x damage; 8 MP", D="cracks shields", B="cracks stone")

@@ -247,7 +247,7 @@ export function chance(e, luta, pedido, tipo = 'luta') {
     const arma = Math.max(0, ...e.skills.map(s => idx(s.rank))) * 1.5;
     const lv = luta ? luta.lv + (luta.porte === 'apice' ? 12 : luta.porte === 'chefe' ? 5 : luta.porte === 'bruto' ? 2 : 0) : e.lv + 1;
     const plano = Math.min(0.14, (String(pedido).match(PLANO) || []).length * 0.035);
-    return limita(0.5 + 0.04 * (e.lv + arma + aliados - lv) + plano + dosAtributos(e, tipo, pedido) - (e.hp < e.hpMax * 0.3 ? 0.12 : 0) - Math.min(0.16, (e.feridas || []).reduce((t, f) => t + (!f.fix ? 0.04 : /\b(?:hand|arm|eye|leg|foot|feet|fingers?|thumb|blind|curse)/i.test(f.n) ? 0.03 : 0), 0)), 0.04, 0.93);   // sem uma mão, tudo fica um pouco pior
+    return limita(0.5 + 0.04 * (e.lv + arma + aliados - lv) + plano + dosAtributos(e, tipo, pedido) - (e.hp < e.hpMax * 0.3 ? 0.12 : 0) - Math.min(0.16, (e.feridas || []).reduce((t, f) => t + (!f.fix ? 0.04 * (1 - (f.c || 0)) : /\b(?:hand|arm|eye|leg|foot|feet|fingers?|thumb|blind|curse)/i.test(f.n) ? 0.03 : 0), 0)), 0.04, 0.93);   // sem uma mão, tudo fica um pouco pior
 }
 /** Sair vivo pesa menos que vencer: contam as pernas, e não a diferença de força. */
 export function chanceDeFugir(e, luta, pedido) {

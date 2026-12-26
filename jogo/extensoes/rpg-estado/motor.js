@@ -7,6 +7,7 @@
 import { RANKS, PCT, DANO, META, PONTOS_COPIA } from './regras.js';
 import * as C from './combate.js';
 import * as CV from './covil.js';
+import { regenerar } from './cura.js';
 import * as W from './mundo.js';
 import { citado, mesmaPessoa, primeiro, semHomonimos } from './nomes.js';
 import * as EF from './efeitos.js';
@@ -1844,6 +1845,7 @@ export function processar(cru, anterior, op) {
         const segura = Object.fromEntries(Object.entries(segue).filter(([, q]) => q > 0)); if (Object.keys(segura).length) e.segue = segura; else delete e.segue; if (ficou.length && e.hp > 0) e.ficou = ficou; else delete e.ficou;
     }
     acertarFeridas(e);
+    if (m0) { const fechou = regenerar(e, anterior, danoHp > 0 || !!e.luta || !!anterior.luta); if (fechou.length) saida.push(sys(`Condition removed: ${fechou.join(', ')}. Regeneration closed ${fechou.length > 1 ? 'them' : 'it'}.`)); }
     for (const f of e.feridas || []) if (f.nova) { if (!f.fix) f.ate = e.dia + (f.d || 1); delete f.nova; delete f.d; }   // conta a partir do dia em que a resposta terminou
     if (Object.keys(pegou).length) e.pegou = pegou; else delete e.pegou;
     // o System disse que ele morreu e o fim do texto mostra isso: a ficha acompanha, mesmo sem a linha de HP

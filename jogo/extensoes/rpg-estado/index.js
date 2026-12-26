@@ -19,6 +19,7 @@ import * as W from './mundo.js';
 import { citado, genteDoMundo } from './nomes.js';
 import { skillsDaVez } from './efeitos.js';
 import { explica } from './atributos.js';
+import { comoEsta, tempoDeCura, rankDaCura } from './cura.js';
 
 const PASTA = '/scripts/extensions/third-party/rpg-estado';
 const LOREBOOK = 'Ardenfall - Mundo';
@@ -174,7 +175,7 @@ function blocoFicha(e, texto, pedido = '') {
         e.unica && `Unique Skill: ${e.unica}${e.unicaTexto ? ': ' + e.unicaTexto : ''}`,
         /thief|steal/i.test(e.unica || '') && 'Stealing is automatic: right after a kill write **[System] Skill stolen: NAME (rank).** and go on with the story. Never ask whether to steal.',
         e.morto && '{{user}} IS DEAD. Only what happens to the body and to the others can be told, unless the player rewinds or says otherwise.',
-        `Carries: ${e.itens.join(', ') || 'nothing'}. Money: ${M.dinheiro(e.cobre)}. Titles: ${e.titulos.join(', ') || 'none'}.${e.condicoes.length ? ` Conditions: ${e.condicoes.join(', ')}.` : ''}`,
+        `Carries: ${e.itens.join(', ') || 'nothing'}. Money: ${M.dinheiro(e.cobre)}. Titles: ${e.titulos.join(', ') || 'none'}.${e.condicoes.length ? ` Conditions: ${e.condicoes.map(c => comoEsta(e, c)).join(', ')}.` : ''}`,
         `Now: Day ${e.dia}, ${e.hora}${e.lugar ? `, ${e.lugar}` : ''}. With {{user}}: ${[...e.com, ...(e.vagos || [])].join(', ') || 'nobody'}.${e.semNome?.length ? ` {{user}} does not know the name ${e.semNome.join(' or ')} yet: nobody has said it.` : ''}`,
         e.mortos?.length && `Dead, and they stay dead: ${e.mortos.slice(-6).map(x => x.n).join(', ')}.`,
         abertas.length && `Open quests: ${abertas.map(q => { const d = [q.obj, q.paga && `pays ${M.dinheiro(q.paga)}`].filter(Boolean).join('; '); return q.nome + (d ? ` (${d})` : ''); }).join('; ')}.`,
@@ -241,7 +242,7 @@ function emCena(id) {
 /** Quanto tempo a condição ainda dura, em palavras. */
 function passaQuando(e, c) {
     if (c === 'Captive') return 'até escapar'; if (/^Wanted in /.test(c)) return 'até limpar o nome';
-    const f = (e.feridas || []).find(f => f.n === c); return !f || f.fix ? 'não passa sozinha' : f.leve ? 'passa até o dia seguinte' : `passa no dia ${f.ate}, ou com um curandeiro`;
+    const f = (e.feridas || []).find(f => f.n === c); if (f && tempoDeCura(f, rankDaCura(e), e.dia)) return `a Regeneration está fechando: ${Math.round((f.c || 0) * 100)}%`; return !f || f.fix ? 'não passa sozinha' : f.leve ? 'passa até o dia seguinte' : `passa no dia ${f.ate}, ou com um curandeiro`;
 }
 /** O que pesa nele agora, à vista na barra: preso, procurado, ferido, doente. */
 function males(e) {
