@@ -373,6 +373,8 @@ export function repetidas(respostas) {
     return [...sangue, ...[...onde].filter(([, s]) => s.size >= 2).sort((a, b) => b[1].size - a[1].size || b[0].length - a[0].length).map(([c]) => c)].slice(0, 28);
 }
 /** Lista completa para o gerador: frases gastas, repetidas e palavras que entregariam uma trama antes da hora. */
+// contra um chefe o modelo gostava de fazer subir outro monstro, maior, no fim da resposta
+const MAIOR = ['omething larger', 'omething bigger', 'omething even', 'even larger', 'even bigger', 'rising from the depths', 'dwarfs her', 'dwarfs it'];
 const ABATE = ['Skill stolen', ' killed', ' slain', ' goes still', ' go still', ' is dead', ' lies dead', ' falls dead', ' dies.', ' dies,', ' lifeless', ' stops moving', ' stops twitching', ' last breath', ' corpse', ' EXP.', ' EXP!'];
 /** Pedaços da pista que o modelo não pode copiar ao pé da letra: ele tem que mostrar a coisa com as palavras dele. */
 function pedacos(p) {
@@ -396,5 +398,5 @@ export function proibidas(e, respostas, pedido, dados, N, escolhas = null, jogad
     // "Elara" é o nome que todo modelo dá à primeira que aparece: o de uma companheira que mora longe e ele não conheceu fica guardado para ela
     const conhece = [...(e.com || []), ...Object.keys(e.npcs || {})].join(' ').toLowerCase();
     const longe = (dados.arcos || []).filter(a => a.casa && a.casa !== e.regiao && !a.chaves.some(k => `${dito} ${conhece}`.includes(k.toLowerCase()))).map(a => a.quem).filter(n => /^[A-Z][a-z]{4,}$/.test(n) && !/^(?:Kestrel|Linnet|Juniper)$/.test(n));   // pássaro e planta são palavras comuns
-    return [...new Set([...N.gastas, ...longe, ...repetidas(respostas), ...spoiler, ...(escolhas?.vive && !escolhas.covil ? ABATE : []), ...(escolhas?.pausa ? RT.sustos(pedido) : []), ...(escolhas?.frases || [])])].filter(x => x.length > 3 && !(/^[A-Z][a-z]+$/.test(x) && (dito.includes(x.toLowerCase()) || jogador.toLowerCase().includes(x.toLowerCase()))) && !(N.gastas.includes(x) && dito.includes(`"${x}`)));
+    return [...new Set([...N.gastas, ...longe, ...repetidas(respostas), ...spoiler, ...(escolhas?.vive && !escolhas.covil ? ABATE : []), ...(escolhas?.pausa ? RT.sustos(pedido) : []), ...(escolhas?.luta?.porte === 'chefe' ? MAIOR : []), ...(escolhas?.frases || [])])].filter(x => x.length > 3 && !(/^[A-Z][a-z]+$/.test(x) && (dito.includes(x.toLowerCase()) || jogador.toLowerCase().includes(x.toLowerCase()))) && !(N.gastas.includes(x) && dito.includes(`"${x}`)));
 }

@@ -821,8 +821,21 @@ export function semBastidor(cru) {
     const ls = String(cru).split('\n'); if (!ls.some(l => BASTIDOR.test(l))) return cru;
     const fica = ls.filter(l => /^\s*["“*]*\[(?:Scene|System)/i.test(l) || !BASTIDOR.test(l)); const t = fica.join('\n').replace(/\n{3,}/g, '\n\n'); return t.trim().length > 200 ? t : cru;
 }
+/** Ele acerta o inimigo neste trecho, e nada o machuca: um "HP -42" logo abaixo não é dele. */
+const ACERTOU = /\byou\b[^.!?]{0,60}\b(?:plunge|drive|stab|thrust|sink|bury|ram|slash|cut|strike|swing|hit|punch|kick|smash|crush|shoot|bite|slam|twist|jab|hack|cleave|pierce)\w*\b|\byour (?:\w+ ){0,2}(?:dagger|blade|sword|knife|axe|spear|stone|fist|horn|boot|teeth|venom|arrow|strike|blow|club)\b[^.!?]{0,40}\b(?:sink|bite|cut|hit|strike|slam|punch|pierc|tear|crack|land|find|drive|slide|enter|connect|bur)\w*/i;
+const ehProsa = (l) => l.trim() && !/^\W*\[?(?:System|Scene)\b/i.test(l);
+/** O dado disse "HP -130" e o modelo pôs a linha debaixo da facada dele, um parágrafo antes do golpe do inimigo: parecia que o dano dado voltou para ele. A linha vai para onde dói, e o troco do mesmo golpe some. */
+export function golpeNoLugar(cru, anterior, dado) {
+    if (!dado?.dano) return cru; const ls = String(cru).split('\n'); const i = ls.findIndex(l => new RegExp(`^\\W*\\[System\\]\\W*HP\\s*:?\\s*[-−–]\\s*${dado.dano}\\b\\W*$`, 'i').test(l)); if (i < 0) return cru;
+    const cima = ls.slice(0, i).findLast(ehProsa); if (!cima || feriu(cima) || !ACERTOU.test(cima.replace(/["“][^"”]*["”]/g, ' '))) return cru;
+    let k = -1; for (let j = i + 1; j < ls.length; j++) if (ehProsa(ls[j]) && feriu(ls[j])) { k = j; break; } if (k < 0) return cru;
+    const leva = [ls[i]]; let f = i + 1; while (f < ls.length && /^\W*\[System\]\W*Condition gained\b/i.test(ls[f])) leva.push(ls[f++]);
+    const pouco = Math.ceil((anterior.hpMax || 0) * 0.05); let z = k + 1; while (z < ls.length && !ls[z].trim()) z++;
+    const depois = []; while (z < ls.length && /^\W*\[System\]/i.test(ls[z])) { const h = ls[z].match(/HP\s*:?\s*[-−–]\s*(\d+)\b\W*$/i); if (!(h && /^\W*\[System\]\W*HP\b/i.test(ls[z]) && +h[1] <= pouco)) depois.push(ls[z]); z++; }
+    return [...ls.slice(0, i), ...ls.slice(f, k + 1), '', ...leva, ...depois, ...ls.slice(z)].join('\n').replace(/\n{3,}/g, '\n\n');
+}
 export function processar(cru, anterior, op) {
-    const { jogador, tabela } = op; cru = semBastidor(cru);
+    const { jogador, tabela } = op; cru = golpeNoLugar(semBastidor(cru), anterior, op.dado);
     // a resposta acabou no meio da linha de cena ("With: Mira, Sela, Woods", de "Woodsman"): o último nome está pela metade
     cru = String(cru).replace(/(\[Scene:[^\]\n]*\|\s*With:[^\]\n|]*),\s*([^,|\]\n]+)$/i, (t, ini, n) => ([...(anterior.com || []), ...Object.keys(anterior.npcs || {})].some(c => c.toLowerCase().startsWith(n.trim().toLowerCase())) ? t : ini));
     const e = structuredClone(anterior);
@@ -1263,7 +1276,8 @@ export function processar(cru, anterior, op) {
                 if (m0 && op.dado?.tipo === 'luta' && !emPedacos && !doJogador && e.luta && n !== op.dado.dano && (!op.dado.dano || danoHp || dadoEscrito)) {
                     const antes = String(saida.at(-1) || '').split('\n').at(-1);
                     const emVoce = /\b(?:rak|claw|bit|tear|tore|slash|cut|stab|str[iu]k|hit|slam|catch|caught|graz|pierc|sink|burn|scorch|knock|throw|smash|crush|gash|goug|sear|clamp)\w*\b[^.!?]{0,40}\b(?:you|your)\b/i.test(antes.split(/(?<=[.!?…])\s+/).slice(-2).join(' '));
-                    if (emVoce || /\b(?:you|your)\b/i.test(antes) && !C.achar(antes, m0.B).length) {   // "Your side hurts... HP -5": é dele, mas é troco
+                    const dele = ACERTOU.test(antes.replace(/["“][^"”]*["”]/g, ' ')) && !feriu(antes);   // "You plunge the blade into the creature. HP -42": quem perdeu foi ela
+                    if (!dele && (emVoce || /\b(?:you|your)\b/i.test(antes) && !C.achar(antes, m0.B).length)) {   // "Your side hurts... HP -5": é dele, mas é troco
                         const c = Math.min(n, Math.ceil(e.hpMax * 0.05)); txt = txt.replace(new RegExp(`\\b${n}\\b`), String(c)); danoHp += c; continue;
                     }
                     txt = txt.replace(/\bHP(?=\s*[-−–]\s*\d)/i, `${e.luta.id} HP`).replace(/([-−–]\s*\d+\s*)HP\b/i, `$1HP (${e.luta.id})`); continue;
@@ -1937,5 +1951,7 @@ export function processar(cru, anterior, op) {
     // fugiu, e a resposta veio sem linha de cena: ele não está mais no acampamento
     if (!cena && (anterior.condicoes || []).includes('Captive') && !e.condicoes.includes('Captive') && e.lugar === anterior.lugar && TENTOU_FUGIR.test(op.msgUsuario || '')) e.lugar = e.lugar.split(/\s*,\s*/).filter(x => !/\b(?:camp|cells?|cage|pens?|hold|prison|dungeon|jail|cart|wagon|pit|kennel|cellar)\b/i.test(x)).join(', ') || e.lugar;
     if (!e.lugar && op.berco) e.lugar = op.berco;   // história nova e o modelo esqueceu a linha de cena
+    // na luta, "HP -130." sem dono deixava dúvida de quem perdeu: a linha diz que é ele
+    if (m0 && (anterior.luta || e.luta)) texto = texto.replace(/^(\*\*\[System\] HP -\d+)\.\*\*$/gm, '$1. (you)**');
     return { texto: `${texto}\n\n${linhaCena(e)}`, corpo: texto, estado: e, niveis, trocas, faltouCena: !cena };
 }
