@@ -149,12 +149,19 @@ const PRA_SEMPRE = /\b(?:always|forever|from now on|permanent\w*|for good|for th
 /** Como a presa aparece no pedido: "Mira", "one on watch". */
 const chama = (n) => { const x = n.replace(/^the /, ''); return /^[A-Z]/.test(x) ? x.split(' ')[0] : x; };
 const citou = (p, n) => new RegExp(`\\b${esc(chama(n))}\\b`, PALAVRA.test(chama(n)) ? '' : 'i').test(p);
+// soltar é uma frase com o verbo e, logo depois, o que ele solta: "I end at the door" e "I let go of the rope" não mexem na cabeça de ninguém
+const SOLTAR = /\b(?:release|let go of|set(?:ting)? (?:\w+ )?free|stop controlling|undo|liberto|solto|desfa[çc]o)\b|\b(?:I|and|then|to) free\b|\b(?:lift|end|take back) (?:my|the|this|that|his|her|their) (?=(?:\w+ ){0,2}?(?:control|hold|commands?|spell|orders?|influence|ideas?|suggestions?)\b)/i;
+const O_QUE = /(?:\b(?:my|the|this|that|his|her|their|its|all|every|minha|meu|a|o)|'s)\s+(?:(?!(?:and|to|or|with|while)\b)\w+\s+){0,2}?(?:control|hold|commands?|spell|orders?|influence|belie\w+|ideas?|suggestions?|minds?|will|controle|ordem|ordens|ideias?|mente)\b|\bstop controlling\b/i;
 /** Solta quem ele mandar soltar. Devolve os nomes. */
 export function soltar(e, pedido) {
-    const p = semFala(pedido); if (!e.mentes?.length || !/\b(?:release|let go of|set free|free|undo|lift|end|stop controlling|liberto|solto|desfa[çc]o)\b/i.test(p) || !(MENTAL.test(p) || /\b(?:control|hold|command|spell|order)\b/i.test(p) || e.mentes.some(x => citou(p, x.n)))) return [];
-    // "I let go of Mira's hand", "at the end I walk with Mira": o que foi posto para sempre só sai se ele falar da mente
-    const daMente = MENTAL.test(p) || /\b(?:control|hold|command|spell|order|influence|belie\w+|ideas?|suggestion)\b/i.test(p); if (!daMente && !/\b(?:release|set free|undo|liberto|solto|desfa[çc]o)\b/i.test(p)) return [];
-    const citados = e.mentes.filter(x => citou(p, x.n) && (daMente || !x.sempre)); const vai = citados.length ? citados : /\b(?:all|every\w*|them|todos)\b/i.test(p) || e.mentes.length === 1 ? e.mentes : []; return [...new Set(vai.map(x => x.n))];
+    const vai = new Set(); if (!e.mentes?.length) return [];
+    for (const f of semFala(pedido).split(/(?<=[.!?;])\s+/)) {
+        const m = f.match(SOLTAR); if (!m) continue; const resto = f.slice(m.index, m.index + 100); const daMente = O_QUE.test(resto) || MENTAL.test(resto);
+        if (!daMente && !/\b(?:release|set (?:\w+ )?free|undo|liberto|solto|desfa[çc]o)\b/i.test(m[0])) continue;   // o que foi posto para sempre só sai se ele falar da mente
+        const citados = e.mentes.filter(x => citou(f, x.n) && (daMente || !x.sempre)); const todos = /\b(?:all|every\w*|them|both|todos)\b/i.test(resto) || e.mentes.length === 1 && (daMente || !e.mentes[0].sempre && /\b(?:him|her|it)\b/i.test(resto));
+        for (const x of citados.length ? citados : todos ? e.mentes.filter(x => daMente || !x.sempre) : []) vai.add(x.n);
+    }
+    return [...vai];
 }
 /** O que ele deixou dentro da cabeça de quem está em cena, dito em toda resposta: é isto que impede o modelo de esquecer. */
 function presos(e, pedido, solta) {
