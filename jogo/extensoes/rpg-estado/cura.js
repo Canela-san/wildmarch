@@ -8,7 +8,7 @@ const RELOGIO = { dawn: 5, 'early morning': 6, morning: 8, 'mid-morning': 10, 'l
 const REGENERA = /regenerat|regrow|royal jelly/i;
 // praga, magia, coleira, fome e sujeira não são coisa que a carne conserte
 const NAO_E_CARNE = /\b(?:curse\w*|hex\w*|captive|wanted|marked|brand\w*|slave|collar\w*|charm\w*|possess\w*|bound|oath|debt|haunted|hung\w+|starv\w*|thirst\w*|soaked|wet|muddy|filthy|sticky|smelly|tipsy|drunk|frighten\w*|afraid|terrified|nervous|uneasy|unsettled|mana|soul)\b/i;
-const FOGO = /\b(?:burn\w*|scald\w*|sear\w*|blister\w*|acid\w*|corro\w*)\b/i;
+const FOGO = /\b(?:burn\w*|scald\w*|sear\w*|blister\w*|acid\w*|corro\w*|blight\w*|wither\w*|corrupt\w*)\b/i;
 const PONTA = /\b(?:fingers?|toes?|ears?|t(?:oo|ee)th|nails?|thumbs?)\b/i;
 
 const MEMBRO = /\b(?:hands?|eyes?|eyed|arms?|armed|handed|legs?|legged|foot|feet|ears?|tongue|fingers?|thumbs?|toes?|nose|t(?:oo|ee)th)\b/i;
@@ -22,7 +22,7 @@ export function horasPassadas(antes, e) {
 /** Horas que esta ferida leva para fechar neste rank; 0: a regeneração dele não a alcança. */
 export function tempoDeCura(f, rank, dia) {
     if (!rank || NAO_E_CARNE.test(f.n)) return 0; const i = RANKS.indexOf(rank);
-    if (f.fix) return i >= RANKS.indexOf('S') && MEMBRO.test(f.n) || i >= RANKS.indexOf('A') && PONTA.test(f.n) ? 24 : 0;   // o que a tabela da skill promete: dedos no A, um membro por dia no S
+    if (f.fix) { const a = RANKS.indexOf('A'), membro = MEMBRO.test(f.n) || PONTA.test(f.n); return !membro || i < a ? 0 : i > a ? 0.5 : PONTA.test(f.n) ? 1 : 24; }   // o que a tabela da skill promete: no A, dedos em uma hora e um braço em um dia; no S, volta na mesma luta
     return (f.leve ? HORAS_LEVE[rank] : HORAS_SERIA[rank] * Math.max(1, (f.ate - dia) / 3)) * (FOGO.test(f.n) ? 2 : 1);
 }
 /** Soma o tempo desta resposta às feridas que ele já tinha. Muda a ficha e devolve o nome das que fecharam. */

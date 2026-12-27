@@ -33,5 +33,13 @@ caso('roubado', `A hand is in your pocket and then it is gone, and so is the wei
 caso('pagou caro não é roubo', `You count the coins out for the room and the bath, and the innkeeper bites every one.\n\n${S('-200 copper.')}\n\n${CHUVA}`, '', {}, 'I pay for the room');
 caso('preso leva tudo: é captura, e não roubo', `A sack comes down over your head. Your wrists are tied behind you with wet rope.\n\n${S('You have been captured by slavers.')}\n\n${CHUVA}`, 'k_preso[12]');
 caso('morreu: só a imagem da morte', `The blade goes in under your ribs, and the sky is suddenly very large.\n\n${S('HP -60.')}\n${S('You have died.')}\n\nThe last thing you see is the rain coming down.`, 'k_morte[12]', {}, 'I charge', undefined, { tipo: 'luta', res: 'ruim', p: 20, dano: 60 });
+const FORJA = 'Day 5, morning | Greywater, the forge | With: nobody | HP 110/110 | MP 60/75';
+caso('a adaga fica pronta', `Bran unwraps the cloth and puts it into your hand without a word.\n\n${S('Item obtained: Nest mother fang dagger with a venom groove (C).')}\n\n${CHUVA}`, 'k_arma[12]', {}, 'I collect my dagger', FORJA);
+caso('a armadura fica pronta', `The tanner turns you round once and pulls a strap tight.\n\n${S('Item obtained: nest-silk leather armor (D).')}\n\n${CHUVA}`, 'k_armadura[12]', {}, 'I collect my armor', FORJA);
+caso('uma faca de cozinha não é a obra-prima', `He gives you a knife for the bread.\n\n${S('Item obtained: small knife.')}\n\n${CHUVA}`, '', {}, 'I take the knife', FORJA);
+caso('comprou facas de arremesso', `He counts six into the belt and rolls it shut.\n\n${S('Item bought: steel throwing knives x6. -3 silver.')}\n\n${CHUVA}`, 'k_facas1', { cobre: 900 }, 'I buy throwing knives', FORJA);
+caso('vendeu a seda', `She holds the cloth to the window for a long time, and then she pays.\n\n${S('Item sold: silk gown. +8 silver.')}\n\n${CHUVA}`, 'k_seda[12]', { itens: ['silk gown'] }, 'I sell the gown', FORJA);
+caso('vendeu o troféu', `The clerk stops writing. The whole room comes to look.\n\n${S('Item sold: royal spinneret of a Nest mother (E trophy). +25 silver.')}\n\n${CHUVA}`, 'k_trofeu1', { itens: ['royal spinneret of a Nest mother (E trophy) x2'] }, 'I sell one spinneret', FORJA);
+caso('passou a pomada', `You rub it in. It stings, and then it is only skin.\n\n${CHUVA}`, 'k_remedio[12]', { itens: ['burn salve'], condicoes: ['Burned hand'], feridas: [{ n: 'Burned hand', ate: 40 }] }, 'I use the burn salve', FORJA);
 caso('conversa comum', `Mother Hesper stirs the pot and says nothing for a long time. The cat looks at you, then at the door.\n\n${CHUVA}`, '');
 console.log(`${ok}/${n}`); process.exit(ok === n ? 0 : 1);

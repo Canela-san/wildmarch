@@ -328,6 +328,8 @@ b("Still heron", "still heron, still herons", (8, 12), "fera", "mata pantano cam
   "stands for a day inside one thought; nothing gets in, and the beak moves a breath before you do", "it looks at one thing at a time: two people, two sides", "a grey bird that does not turn its head, although it knows", "normal", "alone")
 b("Quarrel jay", "quarrel jay, quarrel jays", (3, 6), "fera", "mata campo cidade", {"Stir Emotion": "F"},
   "sits above a camp and makes friends quarrel, then eats what they drop", "it feeds on answers: silence starves it", "two people raising their voices over a spoon, and a bird tilting its head", "pequeno", "a pair")
+b("Grave snail", "grave snail, grave snails", (1, 3), "escamoso", "mata pantano ruina subsolo", {"Corruption Resistance": "F"},
+  "eats the grey off dead wood and stays white", "salt, and a boot", "a clean white trail across something rotten", "enxame", "a handful")
 b("Cinder wren", "cinder wren, cinder wrens", (1, 3), "fera", "mata campo cidade ruina", {"Fire Resistance": "F"},
   "harmless; it nests in chimneys and burned stumps and bathes in live coals", "a cold night without a fire", "a small bird walking on embers", "enxame", "five or six to a chimney")
 b("Thunder grouse", "thunder grouse", (2, 5), "fera", "mata campo montanha", {"Lightning Resistance": "F"},
@@ -533,6 +535,45 @@ b("The Hundred-Eyed", "Hundred-Eyed, the Hundred-Eyed", (56, 56), "demonio", "ru
   "a shepherd of nothing, eyes to the soles of its feet; has already seen this fight and is a little sorry; closes fifty eyes and kills with the other fifty open", "music: it has not slept in a thousand years, and it wants to", "sheep skulls set in rows, all facing the road", "chefe", "alone", trofeu="unsleeping eye")
 
 
+# ------------------------------------------------------------------ os que se refazem (27/12): a escada da Regeneration, um degrau por rank. O que os detém está no regenera.js
+b("Ribbon worm", "ribbon worm, ribbon worms", (6, 10), "gosma", "pantano mata subsolo", {"Regeneration": "E", "Slime Split": "F"},
+  "flat, red, as long as a man; wraps a leg and drinks; cut in two, both halves turn round and come back", "salt and fire; dried out in the sun it is a strip of leather", "a red ribbon on a wet stone, moving both ways", "pequeno", "two, or soon two")
+b("Mend hound", "mend hound, mend hounds", (13, 17), "fera", "mata ruina campo", {"Regeneration": "D", "Maul": "E"},
+  "lets itself be hit to get its teeth in; its broken legs set themselves with a click between one leap and the next", "a wound that something keeps open: a barb, a wire, a burn; it wastes its strength trying to close it", "clicking in the dark, like knuckles", "normal", "a pair that takes turns being hurt")
+b("Scab bear", "scab bear, scab bears", (18, 23), "fera", "mata montanha", {"Regeneration": "D", "Thick Hide": "D", "Maul": "D"},
+  "armored in its own old wounds; every cut becomes another plate, and it charges with its eyes shut", "acid and corruption go under the scabs; cold makes them crack, and it is raw beneath", "brown flakes as large as a hand on the bark of the pines", "bruto", "alone")
+b("Skinless stag", "skinless stag, skinless stags", (21, 27), "fera", "mata campo", {"Regeneration": "C", "Horn Charge": "D"},
+  "somebody flayed it once and it walked away; the skin comes back every day and every day it scrapes it off; it charges whoever wears leather", "fire; salt; it cannot bear to be touched, and it never turns its back to its own old hide", "a wet hide hung on a bush, still warm", "bruto", "alone")
+b("Troll matron", "troll matron, troll matrons, troll mother", (35, 39), "gigante", "montanha mata", {"Regeneration": "B", "Brute Force": "C", "Devour": "C"},
+  "older than the bridge; eats while she fights, her own dead arm if there is nothing else, and it has grown back before she swallows", "fire on a fresh stump; keep food away from her: hungry, she heals half as fast", "a bridge with a rocking chair under it", "chefe", "with two grown sons who fear her", trofeu="beating heart")
+b("Gibbet ogre", "gibbet ogre, gibbet ogres", (38, 43), "gigante", "estrada montanha campo", {"Regeneration": "B", "Crushing Blow": "B", "Iron Grip": "C"},
+  "it has been hanged nine times and wears the ropes; it swings the gallows beam like a club and takes a sword in the belly as a chance to grab the arm", "corruption and black fire; the neck has never healed straight, and it cannot look up", "a gallows with the beam torn out", "bruto", "alone")
+# ------------------------------------------------------------------ de onde saem os ataques (27/12): fogo, gelo, raio, vento, pedra, sangue e corrupção, à altura de quem está começando
+b("Coal badger", "coal badger, coal badgers", (8, 12), "fera", "mata campo subsolo", {"Searing Edge": "E", "Dig": "E"},
+  "backs into its hole and fights from there, with claws that glow like nails in a forge", "rain and mud: its claws go black and it hides them; smoke brings it out", "a burrow with a warm, black mouth", "normal", "a pair")
+b("Bellows toad", "bellows toad, bellows toads", (9, 13), "escamoso", "pantano mata subsolo", {"Fire Breath": "E", "Leap": "E"},
+  "swells for three breaths, and then the reeds are on fire; hops backwards while it fills up again", "a blow to the full throat, and it goes off inside", "reeds burned in the shape of a fan", "normal", "two or three, far apart")
+b("Rime heron", "rime heron, rime herons", (10, 14), "fera", "pantano neve mata", {"Ice Spear": "E", "Frost Touch": "F"},
+  "stands on one leg in water that has frozen around it, and throws what it breaks off", "it needs water at its feet; on dry ground it is a bird with a bad temper", "a ring of ice in a summer pond", "normal", "alone")
+b("White otter", "white otter, white otters", (8, 12), "fera", "pantano mata neve", {"Frost Breath": "E", "Swim": "E"},
+  "plays, until you are standing on the ice it made; then it breathes on your legs", "warm things frighten it; it will not leave the bank where its fish are", "a slide of ice down a green bank", "normal", "a family, laughing")
+b("Storm marten", "storm marten, storm martens", (10, 14), "fera", "mata montanha", {"Chain Lightning": "E", "Leap": "D"},
+  "runs in the treetops with its fur on end, and jumps on the one who carries iron", "drop the iron and let it jump at that; wet fur bites itself", "hair standing up on both arms, and no cloud", "normal", "a pair")
+b("Razor swift", "razor swift, razor swifts", (7, 11), "fera", "campo mata montanha", {"Wind Blade": "E", "Flight": "E"},
+  "passes once, high, and a breath later the cut arrives", "nets, thread and trees: it cannot turn in a narrow place", "leaves falling in halves", "pequeno", "four, in a line")
+b("Boulder mole", "boulder mole, boulder moles", (9, 13), "fera", "mata campo subsolo montanha", {"Stone Spikes": "E", "Dig": "D"},
+  "never comes up: the ground does it for him", "wood, water and roofs: it has nothing to push there; it hates drums", "a row of stones standing on end, like teeth", "normal", "alone")
+b("Lancet bat", "lancet bat, lancet bats", (9, 13), "fera", "mata subsolo ruina", {"Blood Burst": "E", "Blood Drain": "E"},
+  "one small bite that nobody feels, then it hangs upside down and calls, and the bite opens like a flower", "a wound that is bound, burned or salted does not answer it", "sheep asleep on red grass", "normal", "three")
+b("Blight crow", "blight crow, blight crows", (8, 12), "fera", "mata campo ruina", {"Blight Touch": "E", "Keen Eyes": "E"},
+  "waits, pecks once, waits again: it eats what has already gone grey", "it never leaves carrion half eaten; living wood and running water turn it aside", "one branch dead on a green tree", "normal", "five, silent")
+b("Withered dryad", "withered dryad, withered dryads", (17, 22), "planta", "mata ruina", {"Corruption Spear": "D", "Root Grasp": "E"},
+  "she guarded a tree and the tree died; now she guards the dying, and spreads it so as not to be alone", "fire; or the last green bud, somewhere behind her, which she would die for", "a ring of grey grass, walked bare from the inside", "normal", "alone")
+b("Grave mantis", "grave mantis, grave mantises", (13, 17), "inseto", "mata ruina campo", {"Unmending Cut": "E", "Camouflage": "E"},
+  "prays among the headstones, cuts once, and follows at a distance for as long as it takes", "it never cuts twice in the same fight; break the left arm, that is the one", "bandages on the path, all of them red", "normal", "alone")
+b("Rot saint", "rot saint, rot saints", (30, 36), "mortovivo", "ruina subsolo", {"Corruption Spear": "C", "Blight Touch": "C", "Command Dead": "D"},
+  "a hermit who asked to be spared from death and was answered by the wrong thing; blesses with both hands", "holy light, bells, and its own name on a grave", "candles of grey wax, lit, in a place with no door", "bruto", "with those who came to pray")
+
 # ------------------------------------------------------------------ bichinhos comuns
 # Não lutam, nunca são sorteados como inimigo e soltos no texto não contam ("a crow caws" é só um corvo).
 # Servem para quem rouba skill: matar um rato do campo rende o passo dele, sempre no rank F.
@@ -581,7 +622,7 @@ def resistencias(SKILLS):   # o gerar_estado.py chama, depois de juntar os bicho
     RANKS = ["F", "E", "D", "C", "B", "A", "S", "S+"]
     MENTE = {n for n, x in SKILLS.items() if "Mind Sovereign" in x["funde"]}
     DE = [("Fire Resistance", "rfire", r"\b(?:Fire|Flame|Ember|Cinder|Burn\w*|Sear\w*|Blister|Heat Drink|Lava|Magma)\b"), ("Frost Resistance", "rcold", r"\b(?:Frost|Ice|Icy|Cold|Winter)\b"), ("Lightning Resistance", "rshock", r"\b(?:Shock|Lightning|Thunder\w*)\b"),
-          ("Acid Resistance", "racid", r"\b(?:Acid|Formic|Rot Venom)\b"), ("Poison Resistance", "rpoison", r"\b(?:Poison|Venom|Toxi\w*|Plague|Paraly\w*)\b"), ("Mind Ward", "rmind", None)]
+          ("Acid Resistance", "racid", r"\b(?:Acid|Formic|Rot Venom)\b"), ("Poison Resistance", "rpoison", r"\b(?:Poison|Venom|Toxi\w*|Plague|Paraly\w*)\b"), ("Corruption Resistance", "rblight", r"\b(?:Blight|Corruption|Unmending|Wither\w*)\b"), ("Mind Ward", "rmind", None)]
     for x in BICHOS:
         if x["corpo"] == "humano" or x.get("p") or x.get("miudo"): continue
         for nome, arte, re_ in DE:

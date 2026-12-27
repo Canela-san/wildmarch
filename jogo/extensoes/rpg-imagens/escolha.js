@@ -12,6 +12,7 @@
 import { clima, parceira, criancaNaCena } from './intimo.js';
 import { poderes } from './poderes.js';
 import { bebidaDeVida, contar } from '../rpg-estado/linhas.js';
+import { ehArma, ehArmadura, qualidade, ehRemedio, ehSeda, ehFrasco } from '../rpg-estado/oficio.js';
 import { primeiro } from '../rpg-estado/nomes.js';   // "Old Mother Bortha" e "Bortha" são a mesma pessoa
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -132,7 +133,8 @@ export function trechos(mes) {
 }
 
 /** Linha do Sistema que anuncia cada momento: a imagem entra logo antes dela. */
-const ANUNCIO = { luto: /\b(?:died|dead|killed|slain|lost|fallen)\b/i, procurado: /\bwanted\b/i, doente: /condition gained/i, mutilado: /condition gained/i, livre: /captive|free|escaped/i, pago: /quest completed/i, pocao: /\bHP \+/i, curado: /condition removed/i, roubado: /\blost\b/i, preso: /captive|captured/i };
+const ANUNCIO = { luto: /\b(?:died|dead|killed|slain|lost|fallen)\b/i, procurado: /\bwanted\b/i, doente: /condition gained/i, mutilado: /condition gained/i, livre: /captive|free|escaped/i, pago: /quest completed/i, pocao: /\bHP \+/i, curado: /condition removed/i, roubado: /\blost\b/i, preso: /captive|captured/i,
+    arma: /item (?:obtained|bought)/i, armadura: /item (?:obtained|bought)/i, facas: /item (?:obtained|bought)/i, encomenda: /-\d+ (?:silver|gold)/i, remedio: /condition removed/i, vendaseda: /item sold/i, vendafrasco: /item sold/i, vendatrofeu: /item sold/i };
 const PEDACO = /\b(?:hands?|eyes?|arms?|legs?|foot|feet|ears?|tongue|fingers?|thumbs?|toes?|nose)\b/i, DOENCA = /\b(?:fever|plague|pox|rot|infect\w*|sepsis|gangrene|disease\w*|sickness|illness|parasit\w*|consumption)\b/i;
 /** O que aconteceu com ele nesta resposta, pela ficha: morreu, ficou por um fio, foi preso, fugiu, perdeu alguém... */
 function momentos(m) {
@@ -148,6 +150,15 @@ function momentos(m) {
         const frascos = (x) => (x.itens || []).reduce((t, i) => t + (bebidaDeVida(i) ? contar(i).q : 0), 0); if (frascos(e) < frascos(a) && /\[System\] HP (?:\+\d|fully)/i.test(m.mes || '')) r.add('pocao');
         if ((a.feridas || []).some(f => !f.leve && !f.fix && !(e.condicoes || []).includes(f.n)) && /\b(?:healers?|physician|surgeon|doctor|apothecary|herbalist|cleric|priest(?:ess)?|chapel|infirmary)\b/i.test(m.mes || '')) r.add('curado');
         if (a.cobre > 0 && e.cobre < a.cobre * 0.34 && !preso(e) && /\[System\] (?:Money lost|Item lost: (?:the |your )?coin purse)/i.test(m.mes || '')) r.add('roubado');
+        // a volta à cidade: a peça que ficou pronta, a que ele encomendou, o que vendeu e o remédio que usou
+        const nomes = (x) => (x.itens || []).map(i => contar(i).n), tinha = nomes(a), tem = nomes(e); const novo = tem.filter(i => !tinha.includes(i)), atira = (i) => /\bthrowing\b/i.test(i);
+        if (novo.some(i => ehArma(i) && !atira(i) && qualidade(i) >= 2)) r.add('arma');
+        if (novo.some(i => ehArma(i) && atira(i))) r.add('facas');
+        if (novo.some(ehArmadura)) r.add('armadura');
+        if ((e.encomendas || []).some(x => x.o === 'arma' && !(a.encomendas || []).some(y => y.n === x.n))) r.add('encomenda');
+        const soma = (x, f) => (x.itens || []).reduce((t, i) => t + (f(i) ? contar(i).q : 0), 0), menos = (f) => soma(e, f) < soma(a, f);
+        if (menos(ehRemedio) && (e.condicoes || []).length < (a.condicoes || []).length) r.add('remedio');
+        if (e.cobre > a.cobre) { if (menos(i => /\btrophy\)/i.test(i))) r.add('vendatrofeu'); else if (menos(ehSeda)) r.add('vendaseda'); else if (menos(ehFrasco)) r.add('vendafrasco'); }
     }
     if (e.morto && !a.morto) r.add('morte');
     else if (e.hpMax && a.hp !== undefined && e.hp > 0 && e.hp <= e.hpMax * 0.15 && a.hp > e.hpMax * 0.15) r.add('fio');

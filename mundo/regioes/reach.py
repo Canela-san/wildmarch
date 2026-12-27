@@ -4,7 +4,7 @@ from . import Regiao, est
 
 R = Regiao("reach", "The far north: Emberwell, the Shattered Reach and the Ashpeaks", "the north", perigo=15, sem="goblin", chamam="the far north|the hot springs|the volcanoes|the sky ruins|the floating ruins",
            parece=r"float\w*|sky|flying|volcan\w*|hot springs?|snow\w*|ice|icy|frozen|far north|northern|dragons?|ancient ruins?|ruins",
-    nomes="Emberwell|Shattered Reach|the Reach|Ashpeaks|Camp Plummet|Hanging Ruins|Glass Valley|Field of Fallen Statues|Relic Row|Loaded Dragon|Nine Baths",
+    nomes="Emberwell|Shattered Reach|the Reach|Ashpeaks|Camp Plummet|Hanging Ruins|Glass Valley|Field of Fallen Statues|Winterlarder|Relic Row|Loaded Dragon|Nine Baths",
     visao="""The far north, ten days beyond the capital. Emberwell, a resort town on the lower slope of the Ashpeaks: hot springs, steam, lanterns, a gambling hall, and adventurers spending what they took from the ruins two days further up. There lies the
     Shattered Reach, red badlands under the floating wreckage of the Sky Empire, and behind it the volcanoes, where they say a dragon sleeps. Every few days the ground shakes. People call it thunder, hold on to their glasses and go on talking. By
     morning everyone is rich, broke or in love. They are charming and superstitious, tip well, never finish a sentence about last winter, and never say the dragon's name after dark. Relics are sold on every corner, and most of them are
@@ -45,6 +45,10 @@ R.lugar("The Abyss of Nine Hundred Floors", """A hole at the feet of the Ashpeak
     year. Most of the regulars have a shelf.""", "the Abyss|Nine Hundred Floors")
 R.lugar("The Ashpeaks", """A chain of volcanoes at the end of the maps. Vyrmathra, the dragon who killed the Sky Empire in one night, sleeps under the tallest, and when she turns in her sleep the ground remembers. There are younger dragons, rare, clever and bored. The snow is
     grey. In some places it is warm.""", "Ashpeaks|Vyrmathra")
+
+R.lugar("Winterlarder", """A village of ninety on the shoulder of the Ashpeaks, a day above Emberwell, where nothing grows and nobody is thin. No goats, no nets, no traps. They are generous: a guest eats first, eats well, and is never asked for coin. Every
+    house has a long table and a drain in the floor. The elder, Mother Aud Hask, 71, red-cheeked, never sits down until the last bowl is full. They sell smoked meat to the divers, cheap, and the divers say that it keeps you warm for two days. The door in the
+    ice behind the hall is where they keep it, says Aud, and it is cold in there, and there is nothing to see.""", "Winterlarder|Aud Hask|Mother Aud|smoked meat")
 
 R.gente("Professor Ignace Dole", """Archaeologist of the capital, 54, sunburned, tactless, brave. Has led nine expeditions into the Reach, and writes the names of dead porters into his footnotes, where no one reads them. Came back in triumph last spring, with ten companions, and has
     been the toast of Emberwell since. He talks about everything but the last night up there.""", "Dole|Professor Dole|Ignace Dole")
@@ -117,6 +121,18 @@ R.fio("sorte", "The luckiest woman in Emberwell", "Lady Seven|Vivian|the porters
      {"verdade": "It is running out. What she spends has to come from somewhere, and for a year it has been coming out of the town's future; she has worked out the day. One large death would balance the books: somebody from that bus, whom luck has been fed on purpose. She had not planned to like him"}],
     rumor="Lucky? She touched my hand once and I found a gold ring in a fish. My brother fell off the roof. Same day. Funny old world.")
 
+R.fio("despensa", "The village that is never hungry", "Winterlarder|Aud Hask|Mother Aud|smoked meat|the door in the ice|the larder|strongest regeneration|never dies|Fed One", [
+    est("""A cut hand in Emberwell closed overnight, and it was a cook's. She had been tasting Winterlarder's meat all day. The divers swear by it; Doctor Poole has stopped writing down what he sees and has begun to buy it.""",
+        ["The meat has no bone in it, ever, and the grain runs in a circle.", "A diver who ate nothing else for a year has nine toes on one foot.", "The butcher in town has asked twice what animal it is, and has been given a ham."], 6, 0),
+    est("""Winterlarder is as kind as they say. There are three hundred years of family portraits in the hall, and the oldest ones are thin. At dawn everybody goes behind the ice with a knife, sings, and comes back quiet. A guest who asks to help is told: tomorrow.""",
+        ["Under the singing, one note is not human, and is in tune.", "The children learn to cut with their eyes shut.", "Somebody pushes a note under the door of the guest: it says please, and it is written very large."], 7, 1),
+    est("""{verdade}. It has been cut every morning for three hundred years, and every night it has grown whole. It is awake. The village knows, and has a word for it, and the word is not cruel: ninety people, who would starve by midwinter, and who are not lying when they say that they love it.""",
+        ["The chains are not on it. They are on the door, on the inside.", "It asks {{user}} for one thing, and it is not to be let out."], 9, 1)],
+    [{"verdade": "Behind the ice sits a giant, as large as the hall, who came down in the hungry winter and offered them an arm. He thought it would be one winter. He is too polite to say so"},
+     {"verdade": "Behind the ice is a woman of their own, Hask's grandmother eight times over, who stole something from under the mountain so that her children would eat, and has not been able to stop since. She no longer has a shape that would let her go home"}],
+    rumor="Never been hungry a day, up in Winterlarder. Never seen a goat there either. I carried their crates one season. They're warm, those crates.",
+    proibe={2: ["giant", "grandmother", "cannib"]})
+
 R.fio("meias", "The sock thief", "sock|socks|the thief of the baths|stolen towel|Nine Baths", [
     est("""Somebody steals from the Nine Baths: one sock from each pair, always the left, always wool. A duke has walked home in one. Ottilie has offered free baths for life, two ladies are no longer on speaking terms, and the constable has made a drawing of the suspect that is
         mostly a question mark. Pure silliness, with wet floors.""",
@@ -162,6 +178,8 @@ R.bicho("Glass wasp", "glass wasp, glass wasps", (28, 36), "inseto", "ruina dese
         "is invisible head on; one sees only that something is being cut", "a loud note; dust thrown into the air", "a thin ringing, like a finger on a wine glass", "normal", "a nest of nine")
 R.bicho("Sky ray", "sky ray, sky rays", (33, 41), "fera", "ruina montanha", {"Light Body": "C", "Flight": "C", "Gust": "C"},
         "slides over the edge of a ruin and knocks climbers off with its shadow, and then with the rest", "it follows bright cloth", "the rope growing lighter in his hand", "bruto", "a pair, playing")
+R.bicho("The Fed One", "Fed One", (78, 78), "gigante", "montanha neve", {"Regeneration": "S", "Devour": "A"},
+        "does not fight; it closes; what is cut from it is whole before the knife is wiped, and what stands too close is slowly, gently, included", "black fire and corruption together, for as long as it takes, and somebody who has the heart to do it", "singing behind ice, before dawn", "apice")
 R.bicho("Silver dragon Seravel", "Seravel", (96, 96), "escamoso", "montanha ruina", {"Fire Breath": "S", "Flight": "S", "Moonlight Lance": "S"},
         "does not wish to, and says so, twice", "her word, once she has given it; the young", "bare footprints, melted into the ice, that end", "apice")
 

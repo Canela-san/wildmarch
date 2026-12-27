@@ -12,15 +12,16 @@ const TIPOS = {   // vale para skill da tabela, inventada ou fundida: quem decid
     fire: /\b(?:fire(?!-?proof)\w*|flam\w*|burn(?!ing (?:acid|venom|poison|toxin))\w*|ember\w*|blaz\w*|torch\w*|inferno|lava|magma)\b/i, cold: /\b(?:frost\w*|ice|icy|freez\w*|frozen|cold)\b/i,
     shock: /\b(?:shock\w*|lightning|electr\w*|thunder\w*)\b/i, web: /\b(?:web\w*|silk\w*|net|snare\w*|entangl\w*)\b/i,
     paralysis: /\b(?:paraly\w*|numb\w*|petrif\w*)\b/i, bleeding: /\b(?:bleed\w*|maul|blood venom)\b/i, blind: /\b(?:blind\w*|dazzl\w*|flash\w*|dream venom|hallucinat\w*)\b/i,
+    blight: /\b(?:blight\w*|corrupt(?:ion|ing)?|wither\w*|necro\w*|unmending)\b/i,
     // estes só pelo nome da skill: "don't panic" e "I sleep" não são venenos
     panic: /\b(?:panic|terror|fear) (?:venom|poison|toxin)\b/i, rage: /\b(?:rage|berserk\w*|madness|fury) (?:venom|poison|toxin)\b/i, fever: /\b(?:fever|quickblood|battle|vigou?r) (?:venom|poison|toxin)\b/i, sleep: /\b(?:sleep\w*|slumber) (?:venom|poison|toxin)\b/i, hush: /\b(?:hush|silence|mute) (?:venom|poison|toxin)\b/i, truth: /\btruth (?:venom|poison|toxin|serum)\b/i, hollow: /\b(?:hollow|mana[- ]\w+) (?:venom|poison|toxin)\b/i,
     poison: /\b(?:poison\w*|venom\w*|toxi\w*|disease\w*|plague|rot(?:ting)?)\b/i,
 };
-const DURA = { read: 2, spike: 2, agony: 2, dread: 2, lull: 2, mirage: 2, charm: 2, frenzy: 2, fever: 2, panic: 2, rage: 2, sleep: 2, hush: 3, truth: 3, hollow: 4, sear: 3, poison: 4, bleeding: 4, acid: 9, fire: 2, cold: 2, web: 2, paralysis: 2, shock: 1, blind: 1 };
-const DESGASTA = new Set(['fever', 'poison', 'bleeding', 'fire', 'acid', 'sear', 'spike', 'agony']);   // encurta a luta
+const DURA = { read: 2, spike: 2, agony: 2, dread: 2, lull: 2, mirage: 2, charm: 2, frenzy: 2, fever: 2, panic: 2, rage: 2, sleep: 2, hush: 3, truth: 3, hollow: 4, sear: 3, poison: 4, bleeding: 4, acid: 9, blight: 4, fire: 2, cold: 2, web: 2, paralysis: 2, shock: 1, blind: 1 };
+const DESGASTA = new Set(['fever', 'poison', 'bleeding', 'fire', 'acid', 'sear', 'blight', 'spike', 'agony']);   // encurta a luta
 const PSI = ['read', 'spike', 'agony', 'dread', 'lull', 'mirage', 'charm', 'frenzy'];   // só pegam em quem tem mente (mente.js)
-const IMUNE = { mortovivo: ['poison', 'paralysis', 'bleeding', 'panic', 'rage', 'sleep', 'hush', 'fever'], construto: ['poison', 'paralysis', 'bleeding', 'cold', 'sear', 'panic', 'rage', 'sleep', 'hush', 'fever'], espirito: ['poison', 'paralysis', 'bleeding', 'web', 'acid', 'sear', 'panic', 'rage', 'sleep', 'hush', 'fever'], gosma: ['poison', 'paralysis', 'bleeding', 'web', 'panic', 'rage', 'sleep', 'hush', 'fever'], planta: ['bleeding', 'paralysis', 'blind', 'panic', 'rage', 'sleep', 'hush', 'fever'], demonio: ['fire'] };
-const FRACO = { inseto: ['fire', 'cold'], planta: ['fire', 'acid'], mortovivo: ['fire'], escamoso: ['cold'], gosma: ['fire', 'cold'], construto: ['acid', 'shock'], gigante: ['poison'] };
+const IMUNE = { mortovivo: ['blight', 'poison', 'paralysis', 'bleeding', 'panic', 'rage', 'sleep', 'hush', 'fever'], construto: ['blight', 'poison', 'paralysis', 'bleeding', 'cold', 'sear', 'panic', 'rage', 'sleep', 'hush', 'fever'], espirito: ['blight', 'poison', 'paralysis', 'bleeding', 'web', 'acid', 'sear', 'panic', 'rage', 'sleep', 'hush', 'fever'], gosma: ['poison', 'paralysis', 'bleeding', 'web', 'panic', 'rage', 'sleep', 'hush', 'fever'], planta: ['bleeding', 'paralysis', 'blind', 'panic', 'rage', 'sleep', 'hush', 'fever'], demonio: ['fire'] };
+const FRACO = { inseto: ['fire', 'cold'], planta: ['fire', 'acid', 'blight'], mortovivo: ['fire'], escamoso: ['cold'], gosma: ['fire', 'cold'], construto: ['acid', 'shock'], gigante: ['poison'] };
 for (const c of ['mortovivo', 'construto', 'gosma', 'planta']) IMUNE[c] = [...(IMUNE[c] || []), ...PSI];
 const COMO = {
     read: ['its next move is known before it starts', 'every feint is wasted', 'fighting somebody who answers first'], spike: ['jerks, blood at the nose', 'has lost the thread of what it was doing', 'one eye gone red, turning in circles'], agony: ['flinches at nothing', 'fights something only it can see', 'curls around a pain that has no wound'],
@@ -28,6 +29,7 @@ const COMO = {
     charm: ['a blow stops halfway, as if it had been told to', 'waits for an order it does not want', 'moves like a puppet with one string cut'], frenzy: ['snaps at whatever is nearest', 'has forgotten who its friends are', 'tears at its own side'],
     fever: ['eyes too wide, faster than before', 'burning up, hitting wildly', 'its heart stumbling'], panic: ['ears back, looking for a way out', 'bolting at shadows', 'running into trees'], rage: ['foam at the mouth', 'striking whatever is nearest', 'tearing at its own wounds'], sleep: ['blinking slowly', 'swaying, knees folding', 'asleep on its feet'],
     hush: ['a call that comes out as air', 'mouth open, no sound', 'alone, nobody hears it'], truth: ['talking too fast', 'saying what it meant to hide', 'unable to stop'], hollow: ['its glow stutters', 'its magic comes out thin', 'empty'],
+    blight: ['a grey stain where it landed', 'the wound dry and grey at the edges, not closing', 'a limb thin and cold, hanging like a dead branch'],
     sear: ['skin blistering where it landed', 'raw, flinching from its own weight', 'half its hide gone to blisters'],
     poison: ['the first trembling', 'slower, drooling, misjudging distances', 'barely able to stand'], bleeding: ['leaving a trail', 'weaker with every move', 'nearly empty'],
     acid: ['hide or armor hissing and pitted', 'a raw hole where the armor was', 'soft parts open to any blade'], fire: ['burning in one place', 'scorched and half blind with smoke', 'blackened and desperate'],
@@ -38,12 +40,12 @@ const COMBINA = [   // [a, b, o que acontece, muda(lista)]
     ['fire', 'web', 'the silk goes up like a wick: the web is gone and the burn is worse', l => l.filter(x => x.t !== 'web').map(x => (x.t === 'fire' ? { ...x, n: x.n + 1, f: x.f + 1 } : x))],
     ['fire', 'cold', 'fire and frost cancel out, and hide and armor crack from the shock of it', l => l.filter(x => x.t !== 'fire' && x.t !== 'cold')],
     ['acid', 'poison', 'the venom goes in where the acid opened the way', null], ['bleeding', 'poison', 'the blood carries the venom faster', null], ['acid', 'cold', 'frozen and pitted, the armor breaks like glass', null],
-    ['web', 'poison', 'the silk keeps the venom against the skin', null], ['sear', 'cold', 'blisters and frostbite on the same skin: it comes away', null], ['blind', 'paralysis', 'it dreams on its feet and does not run', null],
+    ['web', 'poison', 'the silk keeps the venom against the skin', null], ['sear', 'cold', 'blisters and frostbite on the same skin: it comes away', null], ['blight', 'bleeding', 'the wound turns grey and stays open: nothing in that body can close it', null], ['blind', 'paralysis', 'it dreams on its feet and does not run', null],
 ];
 const idx = (r) => Math.max(0, RANKS.indexOf(r));
 // ---- skills que criam e aprendem (Poison Maker, Silk Maker, ou outro nome que ele der ao fundir)
 export const TIPOS_VENENO = ['poison', 'paralysis', 'acid', 'sear', 'cold', 'bleeding', 'blind', 'panic', 'rage', 'sleep', 'hush', 'truth', 'hollow', 'fever'];
-const NOME_TIPO = { poison: 'pain', paralysis: 'paralysis', acid: 'corrosion', sear: 'burning', cold: 'frostbite', bleeding: 'bleeding', blind: 'visions', panic: 'panic', rage: 'berserk rage', sleep: 'sleep', hush: 'silence', truth: 'loose tongues', hollow: 'mana drain', fever: 'fever strength', web: 'silk', fire: 'fire', shock: 'shock' };
+const NOME_TIPO = { poison: 'pain', paralysis: 'paralysis', acid: 'corrosion', sear: 'burning', cold: 'frostbite', bleeding: 'bleeding', blind: 'visions', panic: 'panic', rage: 'berserk rage', sleep: 'sleep', hush: 'silence', truth: 'loose tongues', hollow: 'mana drain', fever: 'fever strength', web: 'silk', fire: 'fire', shock: 'shock', blight: 'corruption' };
 for (const [a, x] of Object.entries({ ...SB.ARTES, ...MT.ARTES, ...SE.ARTES, ...RS.ARTES })) NOME_TIPO[a] = x.n;
 export const nomesDosTipos = (l) => (l || []).map(t => NOME_TIPO[t] || t).join(', ');
 export const ehArte = (t) => !!MT.ARTES[t]; export const ehSombra = (t) => !!SB.ARTES[t]; export const ehSentido = (t) => !!SE.ARTES[t]; export const ehDefesa = (t) => !!RS.ARTES[t];
@@ -110,6 +112,7 @@ export function usadas(e, pedido, tabela) {
     for (const [t, re] of Object.entries(TIPOS)) {
         if (!re.test(resto) || out.some(o => o.t === t) || new RegExp(`\\b(?:avoid|dodge|against|from) (?:its |the |his |her )?(?:\\w+ )?${re.source}`, 'i').test(resto)) continue;
         const minha = com.filter(x => x.t === t).sort((a, b) => idx(b.k.rank) - idx(a.k.rank))[0];
+        if (t === 'blight' && !minha) continue;   // "the corrupt guard" não é a skill dele, e corrupção não se acha no chão
         if (mente.length && !minha) continue;   // "I burn its mind" não é fogo
         const luz = t === 'blind' && e.skills.find(k => /light|lumin|flash|glow/i.test(k.nome));
         out.push(minha ? { s: minha.k.nome, t, r: minha.k.rank } : luz ? { s: luz.nome, t, r: luz.rank } : { s: 'what is at hand', t, r: 'F' });

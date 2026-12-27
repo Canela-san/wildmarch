@@ -10,6 +10,7 @@ export const ARTES = {
     rcold: { n: 'cold', ataque: ['cold'], pega: /\b(?:frost\w*|froz\w*|freez\w*|chill\w*|hypotherm\w*)\b/i, como: 'the cold stops at the skin' },
     rshock: { n: 'lightning', ataque: ['shock'], pega: /\b(?:shock(?:ed)?|electr\w*|spasms?)\b/i, como: 'the spark runs off him into the ground' },
     racid: { n: 'acid', ataque: ['acid'], pega: /\b(?:acid\w*|corro\w*)\b/i, como: 'it smokes on the skin and does not go deep' },
+    rblight: { n: 'corruption', ataque: ['blight'], pega: /\b(?:blight\w*|corrupt\w*|wither\w*|decay\w*|necro\w*)\b/i, como: 'the grey reaches the skin, and stops there' },
     rpoison: { n: 'poison', ataque: ['poison', 'paralysis', 'panic', 'rage', 'fever', 'sleep', 'hush', 'truth', 'hollow'], pega: /\b(?:poison\w*|venom\w*|toxi\w*|paraly\w*|fever\w*|hallucinat\w*|nause\w*|drugged|sedated|sick(?:ness)?|infect\w*|disease\w*|plague)\b/i, como: 'the blood fights it, and most of it dies on the way' },
     rmind: { n: 'the mind', mente: true, pega: /\b(?:charm\w*|hypnoti[sz]\w*|terrif\w*|terror|frighten\w*|fear\w*|afraid|panic\w*|dominat\w*|confus\w*|entranc\w*|enthrall\w*|nightmare\w*|haunted|compel\w*|mind\w*|mental\w*|suggest\w*|spellbound|madness|delusion\w*)\b/i, como: 'something presses on his thoughts from outside, finds a wall, and he knows that it is not his' },
 };
@@ -17,7 +18,7 @@ const PARTE = { F: 0.1, E: 0.2, D: 0.3, C: 0.45, B: 0.6, A: 0.8, S: 1, 'S+': 1 }
 const idx = (r) => Math.max(0, RANKS.indexOf(r)); const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // do que ele fala, em inglês ou português: serve para o nome de uma skill inventada e para o pedido ("I look for something with ice resistance")
-const DE = { rfire: 'fire|flames?|heat|burn\\w*|fogo|calor', rcold: 'frost|ice|cold|freez\\w*|gelo|frio', rshock: 'lightning|electric\\w*|shock|thunder|raios?|eletric\\w*', racid: 'acid\\w*|corrosi\\w*|[áa]cidos?', rpoison: 'poison\\w*|venom\\w*|toxi\\w*|disease|venenos?', rmind: 'mind|mental|psychic|psionic|mente|ps[íi]quic\\w*|telepath\\w*', rbody: 'physical|damage|blades?|blows?|f[íi]sic\\w*' };
+const DE = { rfire: 'fire|flames?|heat|burn\\w*|fogo|calor', rcold: 'frost|ice|cold|freez\\w*|gelo|frio', rshock: 'lightning|electric\\w*|shock|thunder|raios?|eletric\\w*', racid: 'acid\\w*|corrosi\\w*|[áa]cidos?', rblight: 'corruption|blight|decay|withering|corrup[çc][ãa]o', rpoison: 'poison\\w*|venom\\w*|toxi\\w*|disease|venenos?', rmind: 'mind|mental|psychic|psionic|mente|ps[íi]quic\\w*|telepath\\w*', rbody: 'physical|damage|blades?|blows?|f[íi]sic\\w*' };
 const GUARDA = 'resist\\w*|immun\\w*|ward(?:ing|s)?|defen[cs]es?|protection|shields?|proof|armou?r|imunidades?|defesas?|prote[çc][ãa]o';
 const PEDE = Object.entries(DE).map(([a, d]) => [a, new RegExp(`\\b(?:${d})[- ](?:${GUARDA})\\b|\\b(?:${GUARDA})\\s+(?:to|against|from|of|a|ao|à|contra|de|do|da)?\\s*(?:the |o |a )?(?:${d})\\b`, 'i')]);
 const PELE = /\b(?:(?:iron|stone|bark|hard|thick|tough|steel|scale|bone|shell|rock)[- ]?(?:skin|hide|shell|scales?|body|carapace|armou?r)|carapace|exoskeleton)\b/i;

@@ -1338,8 +1338,9 @@ export function processar(cru, anterior, op) {
             if (m && !/cost|a minute|per/i.test(l)) gastoMp += +m[1];
         }
         // --- o que ele fabricou: quem conta é o código (oficio.js); a linha do modelo sobre o mesmo frasco sobra
-        if (op.oficio && /^(?:New )?(?:Items?|Loot|Obtained|Crafted|Created|Brewed|Produced|Made)\b/i.test(topo) && !/\bsold\b/i.test(topo) && /\b(?:vials?|flasks?|bottles?|salves?|draughts?|venoms?|poisons?|potions?|antidotes?|reagents?|drops|silk|cloth|shawls?|ribbons?|gowns?|yards?)\b/i.test(topo)) return [];
-        const venda = m0 && OF.fechar(e, topo, lerDinheiro, dinheiro); if (venda) { e.cobre += venda.cobre; pagas.push(venda.cobre); mexeuDinheiro = true; return [sys(venda.linha)]; }
+        if (op.oficio && /^(?:New )?(?:Items?|Loot|Obtained|Crafted|Created|Brewed|Produced|Made)\b/i.test(topo) && !/\bsold\b/i.test(topo) && /\b(?:vials?|flasks?|bottles?|salves?|draughts?|venoms?|poisons?|potions?|antidotes?|reagents?|drops|oils?|silk|cloth|shawls?|ribbons?|gowns?|veils?|aprons?|spools?|bowstrings?|yards?)\b/i.test(topo)) return [];
+        if (m0 && /^Items?\s*sold\b/i.test(topo) && OF.naoVende(op.msgUsuario, topo)) return [];   // ele disse que isto não está à venda
+        const venda = m0 && OF.fechar(e, topo, lerDinheiro, dinheiro, (op.mente?.feito || []).some(x => x.res === 'sim') ? 1.5 : 1.25); if (venda) { e.cobre += venda.cobre; pagas.push(venda.cobre); mexeuDinheiro = true; return [sys(venda.linha)]; }
         const comp = m0 && !donos.ganhoDeOutro(topo) && OF.comprou(topo, jogador, lerDinheiro);
         if (comp) {
             if (comp.preco > e.cobre) { mexeuDinheiro = true; return [sys(`Not enough money: ${comp.nome} costs ${dinheiro(comp.preco)}, you carry ${dinheiro(e.cobre)}. No deal.`)]; }
@@ -1366,7 +1367,7 @@ export function processar(cru, anterior, op) {
             const a = contar(/\(\s*[x×]?\s*\d+\s*\)$/i.test(i) ? i : i.replace(/\s*\(.*$/, '')); const k = chaveNome(a.n); if (!k) continue;
             // repetiu o que já tinha dado, nesta resposta ou na anterior sem ninguém entregar nada: é o mesmo item
             const falaDele = new RegExp(`\\b(?:tak|pick|pocket|buy|bought|hand|giv|gave|find|found|pull|grab|collect|gather|cut|loot|put|press|slid|toss|pass)\\w*\\b[^.!?\\n]{0,80}\\b(?:${esc(a.n.split(' ').at(-1))}|bottles?|it|them|one|another)\\b`, 'i').test(prosa.replace(/["“][^"”]*["”]/g, ' '));
-            if (pegou[k] || (anterior.pegou?.[k] === a.q && !falaDele)) continue; pegou[k] = a.q; guardarItem(e.itens, i.replace(/\s*\((?!\s*[x×]?\s*\d+\s*\)).*$/, ''));
+            if (pegou[k] || (anterior.pegou?.[k] === a.q && !falaDele)) continue; pegou[k] = a.q; const posto = i.match(/\((?:Rank )?(S\+|[SA-F])\)/); guardarItem(e.itens, i.replace(/\s*\((?!\s*[x×]?\s*\d+\s*\)).*$/, '') + (posto && (OF.ehArma(i) || OF.ehArmadura(i)) ? ` (${posto[1]})` : ''));   // o rank da arma e da armadura é o que faz diferença na luta: fica no nome
             if (e.tomado?.length) e.tomado = e.tomado.filter(z => chaveNome(z) !== k);
         }
         const perde = topo.match(/^Items?\s*(?:lost|used|consumed|sold|broken|removed|given)\s*[:\-–]\s*(.+)$/i);
@@ -1885,7 +1886,7 @@ export function processar(cru, anterior, op) {
         const n = ((k.tenta ||= {})[x.t] || 0) + 1; if (n < 3) { k.tenta[x.t] = n; continue; } delete k.tenta[x.t]; if (!Object.keys(k.tenta).length) delete k.tenta; k.tipos = [...sei, x.t]; const m = metaDoRank(k), de = k.rank; if (m) somar(k, Math.max(1, Math.round(m * 0.1)));
         saida.push(sys(`${k.nome} works out a new kind on its own: ${EF.nomesDosTipos([x.t])}.${k.rank !== de ? ` RANK UP! (${de} → ${k.rank})` : m ? ` ${k.nome} (${k.rank}) is now at ${k.prog}/${m}.` : ''}`));
     }
-    if (m0 && op.oficio && e.hp > 0) { saida.push(sys(OF.guardar(e, op.oficio))); if (e.mp >= mpAntes || !gastoMp) e.mp = Math.min(e.mp, mpAntes - op.oficio.mp); }
+    if (m0 && op.oficio && e.hp > 0) { saida.push(...OF.guardar(e, op.oficio).map(sys)); if (e.mp >= mpAntes || !gastoMp) e.mp = Math.min(e.mp, mpAntes - op.oficio.mp); }
     if (m0 && op.mente && e.hp > 0) {   // o que ele fez na cabeça dos outros: o MP, quem ficou preso, e a skill que aprende com quem está à altura dela
         // o modelo cobra a mana da mente do jeito dele ("MP -10"), e o código já cobrou pela tabela: vale a tabela, numa linha só
         if (op.mente.mp && !op.dado && gastoMp && e.mp < mpAntes - op.mente.mp && !(anterior.skills || []).some(k => !op.mente.s.includes(k.nome) && String(op.msgUsuario || '').toLowerCase().includes(k.nome.toLowerCase()))) {
@@ -1906,6 +1907,11 @@ export function processar(cru, anterior, op) {
         } else if (mp && (e.mp >= mpAntes - mpOutras || !gastoMp)) e.mp = Math.min(e.mp, alvo);
         saida.push(...SB.guardar(e, op.sombra, op.dado).map(sys)); saida.push(...SE.guardar(e, op.sentido).map(sys));
         for (const x of feitos) { const k = x.res === 'sim' && (x.d ?? 0) >= 0 && e.skills.find(k => k.nome === x.s); if (!k || !metaDoRank(k) || (e.treinos ??= {})[k.nome] === e.dia) continue; e.treinos[k.nome] = e.dia; const de = k.rank; somar(k, 1); if (k.rank !== de) saida.push(sys(`SKILL RANK UP! ${k.nome} (${de} → ${k.rank}): ${efeito(k, tabela)}`)); }
+    }
+    if (m0 && e.hp > 0) {   // o remédio que ele usou fecha a condição e sai da bolsa, a faca que se perdeu também, e a peça paga na forja fica anotada
+        const rem = OF.remedio(anterior, op.msgUsuario); if (rem) { const ainda = rem.some.filter(c => e.condicoes.includes(c)); e.condicoes = e.condicoes.filter(c => !rem.some.includes(c)); e.feridas = (e.feridas || []).filter(f => !rem.some.includes(f.n)); if (!usouItem) e.itens = tirarItem(e.itens, rem.item); if (ainda.length) saida.push(sys(`Condition removed: ${ainda.join(', ')}. (${rem.item})`)); }
+        if (op.dado?.faca && e.itens.some(i => contar(i).n === op.dado.faca)) e.itens = tirarItem(e.itens, op.dado.faca);
+        OF.anotar(e, anterior, op.encomenda, prosa, e.cobre < anterior.cobre || saida.some(l => /\[System\][^\n]*[-−–]\s*\d+ (?:gold|silver)/i.test(l)));
     }
     // Regeneration: a tabela diz quanto por minuto. Numa luta a resposta dura perto de um minuto; fora dela, uns três; se a hora do dia mudou, passou muito mais
     if (m0 && e.hp > 0 && e.hp < e.hpMax) {

@@ -66,8 +66,8 @@ sk("Silent Step", "passive, stealth", "footsteps make no sound", F="on soft grou
 sk("Dirty Fighting", "active, attack", "a mean trick (sand, thumb, knee) for {d}x damage on a surprised enemy", D="leaves them blinking or limping for 3 seconds")
 sk("Dig", "active, utility", "digs with bare hands", F="soft earth", D="packed clay", B="stone, a tunnel in an hour", S="rock like water")
 sk("Acid Body", "passive, defense", "what touches the body corrodes", F="cloth", D="blades lose their edge", B="burns bare-handed attackers", S="melts steel")
-sk("Regeneration", "passive, recovery", "wounds close by themselves, and hurts of the body such as frostbite or a concussion pass in hours, not days; fire and acid heal at half speed", F="1% HP a minute", E="2% HP a minute", D="3% HP a minute",
-   C="5% HP a minute", B="8% HP a minute, regrows teeth and nails", A="12% HP a minute, regrows fingers", S="20% HP a minute, regrows a limb in a day")
+sk("Regeneration", "passive, recovery", "wounds close by themselves, and hurts of the body such as frostbite or a concussion pass in hours, not days; fire, acid and corruption heal at half speed", F="1% HP a minute", E="2% HP a minute", D="3% HP a minute",
+   C="5% HP a minute", B="8% HP a minute, regrows teeth and nails", A="12% HP a minute; a finger grows back in an hour, an arm in a day", S="20% HP a minute; a lost arm is back before the fight is over", SS="35% HP a minute; a limb grows back between two blows, and only fire, corruption or the loss of the head keeps him down")
 sk("Brute Force", "passive, attack", "melee hits {p}% harder", D="breaks doors", B="lifts a horse")
 sk("Crushing Blow", "active, attack", "an overhead blow for {d}x damage; 8 MP", D="cracks shields", B="cracks stone")
 sk("Iron Grip", "passive, control", "what he grabs stays grabbed; {p}% harder to break free", C="can crush what he holds")
@@ -373,9 +373,37 @@ sk("Lightning Resistance", "passive, defense", "lightning hurts him less, and hi
    uso="eels, storms, battle mages", funde=_DEFENDE, resiste="rshock")
 sk("Acid Resistance", "passive, defense", "acid bites slower and shallower", F="a tenth less: it itches", E="a fifth less", D="a third less: time to wash it off", C="half", B="seldom leaves a wound", A="wades through it", S="acid is only water",
    uso="slimes, ants, alchemists, the inside of something that swallowed him", funde=_DEFENDE, resiste="racid")
+sk("Corruption Resistance", "passive, defense", "corruption and decay go slower and shallower in him, and what they touched can still heal", F="a tenth less: a grey fingertip", E="a fifth less", D="a third less: the grey stops at the skin", C="half", B="seldom takes", A="walks through a dead valley", S="nothing in him knows how to rot",
+   uso="blighted beasts, cursed ground, his own black flame", funde=_DEFENDE, resiste="rblight")
 sk("Poison Resistance", "passive, defense", "venom, drugs and sickness take hold less often, hurt less and pass sooner", F="a tenth less: a bad stomach instead of a bad night", E="a fifth less", D="a third less: stays on his feet", C="half", B="common poisons do little", A="drinks what would kill a horse", S="nothing made to kill him by the blood does",
    uso="spiders, snakes, wine poured by a stranger, his own venoms", funde=_DEFENDE, resiste="rpoison")
 sk("Adamant", "passive, defense", "every defense he has taken, in one skin that never comes off: whatever it has learned to hold hurts him less, takes hold less often and passes sooner",
    F="each thing at the strength it had when it went in", E="a fifth less of every element it knows, and of every art of the mind if it knows them", D="a third less; a blade leaves a line instead of a wound", C="half; he feels who tried", B="burns, frost, venoms and tricks of the mind seldom take", A="stands where nothing alive should stand", S="what it knows cannot hurt him",
    uso="wear out something stronger, walk into fire, sit across from a mind-reader", funde="every new resistance or defense he steals feeds it", faz="defesa")
 
+# ---- ataques de elemento (27/12): fogo, gelo, raio, vento, pedra e corrupção. ef= diz o que pega no inimigo; fogo, ácido e corrupção (blight) impedem a carne de se refazer (regenera.js)
+_FOGO = "Fire Bolt or Burning Fist or Fire Breath or Cinder Spit or Searing Edge -> Black Flame"; _GRIS = "Blight Touch or Corruption Spear or Unmending Cut -> Black Flame"
+sk("Searing Edge", "active, attack", "heat runs into whatever he holds: the blade glows, cuts for {d}x a normal blow and burns the wound shut; 7 MP", F="a dull red, three breaths", E="lights what is dry; a stump does not bleed, and does not grow back", D="cuts through hide and rope as if they were wax", C="opens a mail shirt", B="water boils off it", S="the air bends around it",
+   uso="stop something that regenerates, close his own wound the hard way, cut a lock, light a camp", funde=_GRIS, ef="fire")
+sk("Ice Spear", "active, attack", "a spear of ice out of the damp in the air, thrown or held: {d}x a normal blow; 7 MP", F="as long as a hand, brittle", E="as long as an arm; pins a foot to wet ground", D="two at once", C="grows inside the wound", B="a dozen, from above", S="a winter falls on one place",
+   uso="pin, block a door, cross a stream, slow what is faster than him", funde="Frost Breath -> Hoarfrost", ef="cold")
+sk("Frost Breath", "active, attack, control", "breathes out a winter: {d}x a normal blow to all in front of him, and they slow down; 9 MP", F="1 m; white eyebrows", E="3 m", D="6 m; wet things freeze solid", B="15 m; steel turns brittle", S="a street",
+   uso="hold a corridor, put out a fire, walk over a pond", funde="Ice Spear -> Hoarfrost", ef="cold")
+sk("Hoarfrost", "active, attack, control", "the cold is his: spears, breath and floor at once, {d}x a normal blow to whatever he chooses in it; 12 MP", F="a circle of 3 m", D="8 m; whoever stands still in it stays there", B="a square; he walks on it, others fall", S="a lake in summer",
+   uso="fight many, close a pass, keep the dead from getting up", ef="cold")
+sk("Chain Lightning", "active, attack", "a spark that jumps from one body to the next: {d}x a normal blow to the first, a little less to each one after; 8 MP", F="two bodies, almost touching", E="three, within 3 m; hands open by themselves", D="five", C="finds the one in iron first", B="ten; hearts miss a beat", S="a whole company",
+   uso="packs, swarms, men in mail, anything standing in water", ef="shock")
+sk("Wind Blade", "active, attack", "a cut made of air: {d}x a normal blow from a distance, and nobody sees what did it; 6 MP", F="5 m; a branch, an ear", E="15 m; the cut bleeds", D="30 m; two in one gesture", C="turns a corner", B="through a shield", S="a mile, and the clouds part",
+   uso="bowstrings, ropes, a runner's leg, a lantern across a yard", ef="bleeding")
+sk("Stone Spikes", "active, attack", "the ground stands up: {d}x a normal blow from below; 8 MP; needs earth or stone underfoot", F="one, ankle high", E="three, knee high", D="a row 5 m long", C="where he looks, not where he stands", B="a wall of them", S="a hill with teeth",
+   uso="break a charge, block a tunnel, reach what hides behind a shield")
+sk("Blood Burst", "active, attack", "calls the blood out of a wound that is already open: {d}x a normal blow, half as much again if it was bleeding; 8 MP; does nothing to what is whole or has no blood", F="a scratch becomes a cut", D="every open wound at once", B="from 10 m away", S="old scars remember",
+   uso="finish what a small knife began, make a bite matter", ef="bleeding")
+sk("Blight Touch", "active, attack", "his hand carries corruption: flesh goes grey, dries and does not close, {d}x a normal blow over the next breaths; healing and regeneration do not work there; 7 MP", F="a coin of grey skin", E="as wide as the palm; it aches for days", D="a limb goes thin and weak", C="through cloth and leather", B="spreads by itself for a minute", S="a tree, root to leaf",
+   uso="stop something that regenerates, ruin a harvest, kill a root", funde=_FOGO, ef="blight")
+sk("Corruption Spear", "active, attack", "a shard of black rot thrown from the hand: {d}x a normal blow, and the wound stays open; 9 MP", F="5 m", E="15 m; what grows around the wound dies", D="goes in and breaks", C="passes to whoever touches the wound", B="three at once", S="the ground stays bare for a year",
+   uso="hurt from a distance what heals too well", funde=_FOGO, ef="blight")
+sk("Unmending Cut", "active, attack", "a cut that has forgotten how to close: {d}x a normal blow; no skill, stitch or potion shuts it before it chooses to; 8 MP", F="for a minute", E="for an hour", D="until dawn; what was cut off does not grow back", C="for a week", B="only the one who made it can close it", S="never",
+   uso="trolls, hydras, healers' friends, a debt that must be remembered", funde=_FOGO, ef="blight bleeding")
+sk("Black Flame", "active, attack", "a fire that eats and does not warm: {d}x a normal blow, it clings to living flesh, and nothing grows back where it burned; 13 MP; it scorches his own palm a little every time", F="a finger's breadth of it", E="a fist", D="water does not put it out", C="jumps to whoever tries to help", B="burns magic too", S="burns until there is nothing left that it was lit for",
+   uso="the things that nothing else keeps dead", ef="fire blight")

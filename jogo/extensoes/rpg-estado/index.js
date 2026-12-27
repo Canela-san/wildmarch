@@ -20,12 +20,18 @@ import { citado, genteDoMundo } from './nomes.js';
 import { skillsDaVez } from './efeitos.js';
 import { explica } from './atributos.js';
 import { comoEsta, tempoDeCura, rankDaCura } from './cura.js';
+import * as OF from './oficio.js';
 
 const PASTA = '/scripts/extensions/third-party/rpg-estado';
 const LOREBOOK = 'Ardenfall - Mundo';
 const ctx = () => SillyTavern.getContext();
 let tabela = {}; let tramas = null; let B = null; let N = null; let mundo = null;
 
+/** O que ele está usando e quanto isso ajuda, e o que ele já pagou e ainda não buscou. */
+function emUso(e) {
+    const a = OF.arma(e), b = OF.armadura(e); const l = [a && a.q > 1 && `Weapon in use: ${a.n}`, b && `Armor in use: ${b.n} (blocks ${Math.round(b.corte * 100)}% of each blow${b.pesada ? ', heavy and loud' : ''})`, ...(e.encomendas || []).map(x => `Ordered and paid: ${x.n}${x.l ? `, ${x.l}` : ''}, ready on day ${x.d}`)].filter(Boolean);
+    return l.length ? `<br><small>${l.map(esc).join('<br>')}</small>` : '';
+}
 function carta() { const c = ctx(); return c.groupId ? null : c.characters[c.characterId]; }
 function ativo() { return !!tramas && carta()?.data?.extensions?.world === LOREBOOK && ctx().chat?.length > 0; }
 const jogador = () => ctx().name1 || 'You';
@@ -120,7 +126,7 @@ function aoReceber(id, tipo) {
     try {
         const x = lerEscolhas(id); const d = x?.dado; if (d) m.extra.rpgDado = { tipo: d.tipo, res: d.res, p: d.p }; else if (!emenda) delete m.extra.rpgDado;
         if (x?.luta && !antes.luta) antes.luta = x.luta; if (x?.comeco && !antes.regiao && !antes.lugar) { antes.regiao = x.comeco; if (x.preso && !antes.condicoes.includes('Captive')) antes.condicoes.push('Captive'); }
-        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, oferta: x?.oferta, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, eu: x?.eu, mente: x?.mente, sombra: x?.sombra, sentido: x?.sentido, alvo: x?.alvo, vive: x?.vive, presas: x?.presas, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco, covil: x?.covil });
+        r = M.processar(cru, antes, { jogador: jogador(), tabela, msgUsuario: pedido, pegarSempre: /^(thief|skill plunder)/i.test(antes.unica), jaDito: (n) => chat.slice(0, id).some(x => citado(n, x.mes)), visto: visto(id), gente: GENTE, sabe: x?.sabe, oferta: x?.oferta, trocas: emenda ? m.extra.rpgTrocas : undefined, B, N, M: mundo, semente: semente(), dado: x?.dado, oficio: x?.oficio, encomenda: x?.encomenda, eu: x?.eu, mente: x?.mente, sombra: x?.sombra, sentido: x?.sentido, alvo: x?.alvo, vive: x?.vive, presas: x?.presas, sozinha: x?.sozinha, viagem: x?.viagem, berco: x?.berco, covil: x?.covil });
         D.atualizar(r.estado, r.corpo, pedido, tramas, semente(), N);
         D.marcar(r.estado, x, r.texto); D.conheceu(r.estado, x, r.corpo, tramas);
     } catch (erro) { console.error('[rpg-estado]', erro); return; }   // na dúvida, deixa a resposta como veio
@@ -305,7 +311,7 @@ function htmlPainel(e) {
         <h5>Quests</h5>${abertas.map(q => `<p>❖ <b>${esc(q.nome)}</b>${q.obj || q.paga ? `<br><small>${esc([q.obj, q.paga && `Reward: ${M.dinheiro(q.paga)}`].filter(Boolean).join(' · '))}</small>` : ''}</p>`).join('') || '<p>None.</p>'}
         ${feitas.length ? `<p><small>Done: ${feitas.map(q => esc(q.nome)).join(', ')}</small></p>` : ''}
         ${mapa(e)}
-        <h5>Bag</h5><p>${e.itens.map(i => (M.ROUPA.test(i) ? `<span class="rh-roupa">${esc(i)}</span>` : escreve(esc(i), fraseDoItem(i)))).join(' ') || 'Empty'}<br>${esc(M.dinheiro(e.cobre))}</p>
+        <h5>Bag</h5><p>${e.itens.map(i => (M.ROUPA.test(i) ? `<span class="rh-roupa">${esc(i)}</span>` : escreve(esc(i), fraseDoItem(i)))).join(' ') || 'Empty'}<br>${esc(M.dinheiro(e.cobre))}${emUso(e)}</p>
         <p><b>Titles:</b> ${esc(e.titulos.join(', ') || 'none')}${e.condicoes.length ? `<br><b>Conditions:</b> ${e.condicoes.map(c => `${esc(c)} <small>(${esc(passaQuando(e, c))})</small>`).join(', ')}` : ''}${e.dose ? `<br><b>In your blood:</b> ${esc(e.dose.s)} <small>(${e.dose.f} more)</small>` : ''}${e.mentes?.length ? `<br><b>Minds you hold:</b> ${e.mentes.map(x => `${esc(x.n)}, ${esc(MT.ARTES[x.a]?.n || x.a)} (${x.r}${x.ate === undefined ? '' : `, until day ${x.ate}`}) <small>${esc(x.q)}</small>`).join('; ')}` : ''}${e.luta ? `<br><b>Fighting:</b> ${esc(e.luta.id)} (Lv ${e.luta.lv})${e.luta.ef?.length ? ': ' + esc(e.luta.ef.map(x => `${x.t}${x.s === 'what is at hand' ? '' : ` (${x.s})`}`).join(', ')) : ''}` : ''}</p>
         <div class="rh-botoes"><div class="menu_button" data-a="editar">Editar ficha</div><div class="menu_button" data-a="fechar">Fechar</div></div>`;
 }

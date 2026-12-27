@@ -315,6 +315,27 @@ O modelo só narra. Um programa (a extensão **RPG: estado**) lê cada resposta 
 
 A descrição da persona guarda só quem você é (aparência, história). Ninguém reescreve essa parte além de você.
 
+### Comprar, vender e encomendar na cidade
+
+- **Seda:** cada rank da Silk Maker abre peças novas: fita e xale no E; carretel de fio de cirurgião e corda de arco no D; vestido, véu e avental à
+  prova de fogo no C; camisa à prova de lâmina no B. Escreva `I weave my most lucrative silk` e o jogo escolhe a que paga melhor hoje (o preço cai
+  quando você vende a mesma peça várias vezes). Pano e frasco têm contas separadas no mesmo dia.
+- **Arma por encomenda:** quatro coisas decidem o rank: uma parte de chefe, um metal raro (15 silver na cidade), reagentes (5 silver, ou os que
+  você mesmo fez) e um ferreiro que só pensa naquilo. As quatro dão rank C, que é o limite de um bom ferreiro de cidade pequena; duas ou três dão D.
+- **Encomenda paga** fica anotada na ficha, com o dia em que fica pronta. Se for buscar antes, ainda não está pronta.
+- **Armadura:** a leve tira de 4% a 24% de cada golpe, conforme o rank, e não atrapalha. A pesada segura até 35%, faz barulho e piora furtividade e manobras.
+- **Facas de arremesso:** seis por 3 silver. Ajudam na luta, e quando o golpe falha uma se perde, a não ser que esteja presa num fio da sua seda.
+- **Remédios:** antídoto, pomada de queimadura, warming draught (frio), clotting powder (sangramento), clear-head draught (cabeça), purging tonic (febre
+  e corrupção), bone-knit draught (ossos) e panaceia. Use (`I use the clotting powder`) e o jogo tira a condição na hora, também no meio da luta.
+- **Mente do comprador:** com uma skill mental que funcione, o preço anda até a metade; só na conversa, um quarto.
+
+### Inimigos que se regeneram, e a corrupção
+
+- Um inimigo com **Regeneration** D ou maior dura mais na luta (de uma a quatro respostas a mais). Fogo, ácido e corrupção param isso; frio atrasa; um golpe
+  muito maior do que ele aguenta também resolve. Pergunte na guilda: `where do the monsters with the strongest regeneration live, and what kills them?`
+- **Corrupção** (Blight Touch, Corruption Spear, Unmending Cut) deixa a ferida aberta. Não pega em morto-vivo, pedra nem espírito. Fogo + corrupção = **Black Flame**.
+- A sua: no rank A um dedo volta em uma hora e um braço em um dia; no S, o braço volta antes de a luta acabar. Fogo, ácido e corrupção também atrasam a sua.
+
 ## Força: ranks, skills e perigo
 
 Uma régua só para gente, monstros e skills (fica em `mundo/poder.py`):
@@ -347,7 +368,8 @@ Uma régua só para gente, monstros e skills (fica em `mundo/poder.py`):
   | MAG | +0,5% de chance em luta quando você usa uma skill que gasta mana | 15% |
 - **Regeneration:** além do HP, encurta o que machuca o corpo (frostbite, concussão, osso quebrado). No rank F, uma condição leve some em 4
   horas de história e uma séria em 12; no E, 3 e 8; no D, 2 e 5. Cada resposta vale pelo menos uma hora (meia, em luta), e dormir vale a noite
-  toda. Queimadura e ácido levam o dobro. Maldição, fome e prisão não passam assim. No rank A voltam dedos, e no S um membro, em um dia.
+  toda. Queimadura, ácido e corrupção levam o dobro. Maldição, fome e prisão não passam assim. No rank A um dedo volta em uma hora e um braço em um
+  dia; no S, o membro volta ainda na mesma luta.
 - **Subir o rank de uma skill:** cópia do mesmo rank vale 3 pontos e do rank logo abaixo vale 1. Mais fraca que isso não
   ensina nada, então inseto F leva uma skill no máximo até o D (12 cópias dele do E em diante). Usar a skill contra alguém do rank dela dá 1 ponto, e
   treinar também, uma vez por dia ("I practise throwing my web at a branch"). Copiar

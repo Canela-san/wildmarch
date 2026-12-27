@@ -5,7 +5,7 @@ from . import Regiao, AMOR
 R = Regiao("greywater", "Greywater and the Wildmarch", "Greywater", chamam="the frontier|the frontier town",
            parece=r"frontier|border town|goblins?|wild (?:forest|woods)|log (?:wall|palisade)|farm(?:s|ing|er)?|small (?:town|village)|poor (?:town|village)|muddy|edge of (?:a|the) forest",
     nomes="Greywater|Wildmarch|Sallow Ford|Millbrook|Mill Creek|Old Road|Kessel|Moldehall|Molde's land|Ashby|Brightwater|Hollow Barrow|Weeping Stones|Fallen Spire|Thornhollow|Gnashing Warren|Webwood|"
-          "Redroot|Beetle Grove|Hornet Cliffs|Boar Wallows|Moonbell|Hanged Oak|Red Hounds camp|Red Hounds' camp|the Red Hounds|river Grey|Hesper's hut|Wenna's farm|old logging site|old logging camp",
+          "Redroot|Beetle Grove|Hornet Cliffs|Boar Wallows|Moonbell|Hanged Oak|Red Hounds camp|Red Hounds' camp|the Red Hounds|river Grey|Scorched Bank|Coldwater|Split Pines|Grey Orchard|Hesper's hut|Wenna's farm|old logging site|old logging camp",
     visao="""A wet, stubborn frontier. Greywater, 1,200 people behind a log palisade on the river Grey; the farms of Millbrook to the east; Baron Molde's hill a day northeast; and two
     miles north the Wildmarch, a forest older than the kingdom, where the Baron's law and the Church's light both stop. People here are tired, funny and suspicious. They count children at
     dusk, trade in hides, barley and monster parts, and owe money to somebody. They talk about the missing children, goblin marks on the trees, bandits on the Old Road, the price of flour,
@@ -13,7 +13,7 @@ R = Regiao("greywater", "Greywater and the Wildmarch", "Greywater", chamam="the 
     from trappers, tracks, smoke and lost travelers. The forest's edge is rank F country; a day inside it is not.""",
     longe="A muddy frontier town on the edge of a monster forest, the last palisade before nothing. Good hides, bad roads, and lately its children go missing.")
 
-R.terra(mata="Weeping Stones|Moonbell|Hanged Oak", cidade="Reeve's Hall")
+R.terra(pantano="Scorched Bank|Coldwater", mata="Weeping Stones|Moonbell|Hanged Oak|Split Pines|Grey Orchard", cidade="Reeve's Hall")
 
 R.povoado("Greywater", "Last Lantern|Rosehip House|guild post|Reeve's Hall|Bran's forge|town square|tannery|north gate|south gate",
     chegada="""a log palisade black with rain, twelve bored guards and one dice game; mud to the ankle, tannery stink, a bell that rings before dark and makes every mother in the street look up.
@@ -21,11 +21,13 @@ R.povoado("Greywater", "Last Lantern|Rosehip House|guild post|Reeve's Hall|Bran'
     apelidos={
         "Last Lantern": "inn|innkeeper|tavern|taproom|common room|landlady|barmaid|room for the night|a bed",
         "Father Dunstan": "priest|chapel|church|confession|altar|father",
-        "Bran Oakes": "smith|blacksmith|forge|smithy|anvil|armorer|weapon shop|buy a (?:sword|dagger|spear|knife|shield|armor)",
+        "Bran Oakes": "smith|blacksmith|forge|smithy|anvil|armorer|weapon shop|throwing (?:knife|knives)|buy a (?:sword|dagger|spear|knife|shield|armor)",
+        "Sabeth Orr": "assayer|minerals?|ores?|rare metals?|star iron|cold iron|reagents?|chemicals?|alchemist|alchemy|cautery oil",
+        "Old Tam": "tanner|leather armou?r|light armou?r|leatherworker",
         "Gideon Marsh": "drunk|drunks|drunkard|old adventurer|retired adventurer|map of the forest",
         "Maddy": "receptionist|guild clerk|girl at the (?:counter|desk)", "guild post": "guild|ledger|crossbow|quest board|notice board|bounty|bounties|old ranger",
         "Pell": "fish|fishmonger|fish stall|halfling|market",
-        "Mother Hesper": "witch|hedge witch|herbalist|herbs|healer|potion|potions",
+        "Mother Hesper": "witch|hedge witch|herbalist|herbs|healer|potion|potions|antidotes?|salves?|remed(?:y|ies)",
         "Rosehip House": "brothel|courtesans?|whores?|prostitutes?|red lanterns?|house by the river",
         "Reeve Hollin": "reeve|mayor|town hall|whoever is in charge",
         "Sergeant Hob": "guards?|town guard|sergeant|captain of the guard|night watch",
@@ -61,6 +63,8 @@ R.acontece("cidade",
     "Two carters unload salt pork and curse Saltmere prices in language worth remembering.",
     "Sergeant Hob loses at dice and pays with a secret nobody asked for, about the night watch's boots.",
     "Children play a counting game at the well. When they see an adult they stop and start a different one.",
+    "Sabeth Orr the assayer and Old Tam argue in the street about which of their trades stinks more, and ask {{user}} to settle it by smell.",
+    "The forge is lit at an hour when it should not be. Through the shutter: one hammer, slow, and somebody big talking to himself.",
     em="Greywater")
 R.acontece("cidade", "Pell the fishmonger has an eel, a dare and terrible judgement.", em="Greywater")
 R.acontece("campo",
@@ -123,7 +127,15 @@ ENTRADAS = [
  "secretly wants to leave Greywater and adventure. Board: rats in the granary (2 silver), wolves killing sheep (F, "
  "30 silver), beetle nest on Hollow Barrow's first floor (F, 40 silver), Moonbell flowers (5 copper each), escort "
  "to the salt mines (E, 1 gold), scout the goblin signs on the north road (E, 1 gold), the Millbrook children (40 "
- "silver from the guild plus the reeve's reward), the Red Hounds' captain Varrick dead or alive (C, 50 gold).", 2),
+  "silver from the guild plus the reeve's reward), the Red Hounds' captain Varrick dead or alive (C, 50 gold).", 2),
+
+("Greywater: Wren's book of what does not stay dead",
+ ["Wren's book", "stay dead", "strongest regeneration", "highest regeneration", "best regeneration", "monsters that regenerate", "monsters with regeneration", "creatures that regenerate", "creatures with regeneration", "regenerating monsters", "mend hound", "mend hounds", "scab bear"],
+ "[Greywater - Wren's book]\nWren keeps a ledger that is not the guild's: beasts that got up again. He lost the leg to one of them, a mend hound, and it got up twice. He reads from it for a drink and a true "
+ "story in return. What it says: ribbon worms in the wet ground under the willows; a pair of mend hounds that den in the walls of an old fort two hours up the north fork; a scab bear on the pine ridge "
+ "above Webwood, 1 gold from the shepherds, nobody has collected; the skinless stag on the moor past Sallow Ford; trolls under the bridges of the old Dwarf Road, and an old wife of theirs whom even "
+ "they are afraid of; on the King's Road something that was hanged nine times. Fire, acid and corruption keep such flesh open. On the last page is a place name in the far north and the word 'fed'. "
+ "He closes the book there.", 0),
 
 ("Greywater: the Last Lantern inn",
  ["Last Lantern", "Nellie", "Nellie Pike"],
@@ -136,8 +148,28 @@ ENTRADAS = [
  ["Bran", "Bran Oakes", "Tobin"],
  "[NPC - Bran Oakes]\nGreywater's blacksmith, a former sergeant of General Roderic's army: huge, bald, one ear "
  "missing, few words. Lv 27, Smithing (C), Greatsword (D). Sells a dagger for 2 silver, a short sword 5, a spear 3, "
- "a leather jerkin 4, a chain shirt 25; repairs for copper. His apprentice Tobin (19) is clumsy and worships "
- "adventurers. Bran pays well for monster parts he can work: beetle shells, wolf fangs, spider silk.", 2),
+ "a leather jerkin 4, a chain shirt 25, a belt of six throwing knives 3; repairs for copper. His apprentice Tobin (19) is clumsy and worships "
+ "adventurers. Bran pays well for monster parts he can work: beetle shells, wolf fangs, spider silk. He armed eight hundred men and never made one blade that deserved a name; "
+ "a drawing of a dagger has hung behind the bellows for eleven years. Good material and a man worth it would wake that up: he would argue about the price, and then forget it.", 2),
+
+("Greywater NPC: Sabeth Orr, the assayer",
+ ["Sabeth", "Sabeth Orr", "assayer"],
+ "[NPC - Sabeth Orr]\nAssayer and dealer in ores, salts and reagents, 48, wide as her cart, grey plait, burned fingertips, a lens on a chain; stuck in Greywater since the dwarves "
+ "stopped coming, in the lean-to beside the forge. Lv 12, Appraisal (D), Haggle (C). Sells star iron (15 silver for a dagger's worth), cold iron (6), black iron (2), quenching salts and "
+ "etching reagents (5 the lot), borax, quicksilver. Buys clean alchemy without asking whose: cautery oil, etching reagent, cooling salve, ward-dampening reagent. Tests everything on her own tongue "
+ "or a drop of acid, is honest to the grain, talks to her scales, and loses bets against Pell.", 2),
+
+("Greywater NPC: Old Tam the tanner",
+ ["Tam", "Old Tam"],
+ "[NPC - Old Tam]\nTanner by the river, 66, bow-legged, smells like death and has stopped noticing, cheerful about it. Lv 8, Leatherwork (D). Cuts light armor that a man can climb in: boiled leather, "
+ "nothing on the shoulders or the knees, 12 silver with a silk lining, ready the next day; Bran sets the rivets. He has wanted to line a coat with spider silk since his "
+ "father told him about one. He measures customers with his hands and guesses how they will die, usually right.", 2),
+
+("Greywater: who buys silk and brews",
+ ["sell silk", "sell my silk", "sell the silk", "silk gown", "silk gowns", "silk veil", "silk apron", "silk bowstring", "surgeon's silk", "buyer for silk", "who buys silk"],
+ "[Greywater - who buys silk and brews]\nGood silk is worth more than the town is used to, and few can pay. Madam Odile takes a gown (8 silver) or a veil at a glance and asks for a second in red. Bran would pay 9 for a "
+ "fireproof silk apron, and wear it to bed. Wren wants silk bowstrings, Mother Hesper surgeon's silk and salves, Sabeth Orr oils and reagents. Reeve Hollin buys to be seen buying. The Saltmere "
+ "carters take whatever is left, a third cheaper. Silk with no maker's name makes people curious: by evening three of them have asked where the worms are.", 0),
 
 ("Greywater NPC: Father Dunstan",
  ["Dunstan", "Father Dunstan"],
@@ -270,6 +302,13 @@ ENTRADAS += [
  "dead adventurers' gear.\n- Hornet Cliffs (east, 2 hours): killer hornet swarms (Lv 8-12); the queen (Lv 16) "
  "carries Flight (D).\n- Boar Wallows (west, 2 hours): wild boars and Old Tusk (Lv 15, Charge D, Thick Hide D).\n- "
  "The owlbear den (north, half a day, near the Old Road): one owlbear (Lv 24, Maul C, Terrifying Roar D).", 2),
+
+("Wildmarch: where fire, ice and corruption live",
+ ["fire skill", "fire skills", "ice skill", "ice skills", "corruption skill", "corruption skills", "lightning skill", "attack skills", "elemental", "Scorched Bank", "Coldwater", "Split Pines", "Grey Orchard"],
+ "[Wildmarch - where fire, ice and corruption live]\n- The Scorched Bank (an hour northwest, along the marsh): bellows toads in the reeds, coal badgers in the clay above them.\n- Coldwater (two hours north, a "
+ "spring-fed pool that is wrong in summer): rime herons, a family of white otters.\n- The Split Pines (the ridge above it): storm martens; razor swifts over the open slope, a boulder mole under it.\n- "
+ "The Grey Orchard (an hour east of the Hollow Barrow, a farm nobody buys): blight crows, a grave mantis among the family headstones, and at the end of the rows a withered dryad who was not "
+ "always one.\nHunters go to each of these for one thing and leave before dark. Each is a day out and back, not more.", 0),
 
 ("Wildmarch: the Fallen Spire",
  ["Fallen Spire", "sky-golem", "sky golem"],

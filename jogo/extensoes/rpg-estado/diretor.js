@@ -206,7 +206,9 @@ export function notas(e, op) {
     const so = !e.com.length && !papo && !viagem && !voltaParaGente(pedido) && (cacando || SOZINHO.test(pedido)); const luta = C.notas(e, { ...op, pedido: usa, fundindo: EF.frasesDaFusao(pedido).join(' ').toLowerCase(), so, eu, carta, podeAparecer: vem, varre, paz: papo || !!viagem || daMente || !!pausa || investiga || CALMA.test(pedido) }); Object.assign(escolhas, luta.escolhas); escolhas.luta = luta.luta; if (luta.luta) pausa = null; if (pausa) escolhas.pausa = pausa; const manso = !vem && !luta.luta && !luta.casa && C.BRAVO.has(luta.terr) && !escolhas.oferta;
     const terr = luta.terr; const povoado = ['cidade', 'corte'].includes(terr);
     linhas.push(...luta.linhas);
-    if (!luta.luta) { const of = OF.notas(e, pedido, op.tabela || {}, dinheiro, C.sorteio(`${semente}oficio${e.dia}${pedido}`)); linhas.push(...of.linhas); if (of.oficio) escolhas.oficio = of.oficio; }
+    let negocio = false;   // compra, venda ou encomenda: a resposta é o negócio, e não uma conversa a dois
+    if (!luta.luta) { const of = OF.notas(e, pedido, op.tabela || {}, dinheiro, C.sorteio(`${semente}oficio${e.dia}${pedido}`)); linhas.push(...of.linhas); negocio = of.linhas.length > 0; if (of.oficio) escolhas.oficio = of.oficio; if (of.encomenda) escolhas.encomenda = of.encomenda; }
+    const rem = OF.remedio(e, pedido); if (rem) linhas.push(OF.notaDoRemedio(rem));
     const mt = MT.notas(e, { ...op, pedido: usa, rnd, sorteio: C.sorteio, brigando: !!luta.luta, conversa: papo || FALOU.test(pedido) && e.com.length > 0 }); linhas.push(...mt.linhas); if (mt.mente) escolhas.mente = mt.mente; const alerta = 1 - (1 - MT.alerta(e, op.tabela || {})) * (1 - SB.presenca(e, op.tabela || {}) * 0.7);
     const sb = SB.notas(e, { pedido: usa, ultima, tabela: op.tabela || {}, lista: SB.usadas(e, usa, op.tabela || {}), dado: escolhas.dado, luta: luta.luta, rk: luta.luta && C.rankDoNivel(luta.luta.lv), facil: !!luta.luta && !escolhas.dado }); linhas.push(...sb.linhas); if (sb.furto) escolhas.sombra = sb.furto;
     const procura = SE.usadas(e, usa, op.tabela || {}); const gente = Object.entries(e.elenco || {}).filter(([n]) => e.com.some(c => prim(c) === prim(n))).map(([n, c]) => ({ n, i: c.i }));
@@ -259,7 +261,7 @@ export function notas(e, op) {
     if (berco && cenaDada) linhas.push(`The story begins on Day 1, in ${berco.nome}, exactly as the chosen option says: ${op.comeco.replace(/[.]?$/, '.')} Open inside that moment and stay in it: who else is there, what they want, what goes wrong first.`);
     if (berco?.chegada && !cenaDada) linhas.push(`The story begins at ${berco.nome}, on Day 1. First sight of it, unless the opening already described it: ${berco.chegada}`);
     if (berco && CORPO_NOVO.test(pedido)) linhas.push(`The player wrote about a body ("${pedido.replace(/["“”]/g, '').replace(/\s+/g, ' ').slice(0, 200)}"): that is {{user}}'s own new body, felt from the inside. Nobody else in the scene looks like that.`);
-    if (papo && !luta.luta && !forte && !calma && !naEstrada) {
+    if (papo && !negocio && !luta.luta && !forte && !calma && !naEstrada) {
         aoFim('This whole reply is the conversation the player started: words, silences, hands. The case, the monster and the road wait for another reply. It ends while they are still talking.');
         const quem = e.com.find(n => new RegExp(`\\b${prim(n)}\\b`, 'i').test(pedido)) || e.com[0];
         linhas.push(`The player wants this conversation, and it is the whole reply. ${quem} answers in her or his own way: dodges, jokes, gets angry, asks back; tells one true thing never said before and keeps one back, and you notice it. What {{user}} says lands and changes how ${quem} stands, looks or speaks. Hands stay busy with something small. Nobody arrives, no noise in the trees, no clue, no monster, no return to the case, and it does not end in a decision to leave.`);

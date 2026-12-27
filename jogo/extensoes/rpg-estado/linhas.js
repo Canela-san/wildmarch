@@ -33,7 +33,7 @@ export const tratado = (msg, prosa) => PEDIU_CURA.test(msg) && CURANDEIRO.test(`
 
 // ---------------------------------------------------------------- a bolsa: "health potion x2" é um nome e uma quantidade
 const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, a: 1, an: 1 };
-const EMPILHA = /\b(?:potions?|draughts?|elixirs?|tonics?|vials?|flasks?|antidotes?|salves?|poultices?|arrows?|bolts?|herbs?|roots?|mushrooms?|berr(?:y|ies)|rations?|jerky|apples?|loa(?:f|ves)|torch(?:es)?|candles?|fangs?|claws?|t(?:oo|ee)th|hides?|pelts?|horns?|feathers?|scales?|cores?|crystals?|gems?|ores?|ingots?|bandages?|bombs?|scrolls?|eggs?|glands?|knives|jars?|ribbons?|shawls?|yards?|gowns?|spinnerets?|trophy|trophies)\b/i;
+const EMPILHA = /\b(?:potions?|draughts?|elixirs?|tonics?|vials?|flasks?|antidotes?|salves?|poultices?|arrows?|bolts?|herbs?|roots?|mushrooms?|berr(?:y|ies)|rations?|jerky|apples?|loa(?:f|ves)|torch(?:es)?|candles?|fangs?|claws?|t(?:oo|ee)th|hides?|pelts?|horns?|feathers?|scales?|cores?|crystals?|gems?|ores?|ingots?|bandages?|bombs?|scrolls?|eggs?|glands?|knives|jars?|ribbons?|shawls?|yards?|gowns?|veils?|aprons?|spools?|bowstrings?|powders?|panaceas?|spinnerets?|trophy|trophies)\b/i;
 /** "two health potions", "health potion (x2)", "3 arrows" -> { n: 'health potion', q: 2 } */
 export function contar(i) {
     let t = String(i).trim().replace(/\.$/, ''), q = 1, m;
